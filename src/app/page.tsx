@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, CheckCircle2, Star, Zap, Flame, Gem, Users, Calendar, RadioTower, ShieldQuestion, BrainCircuit, Bot, Infinity } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Star, Zap, Flame, Gem, Users, Calendar, RadioTower, ShieldQuestion, BrainCircuit, Bot, Infinity } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { DynamicBackground } from '@/components/dynamic-background';
@@ -12,7 +12,7 @@ import { useState } from 'react';
 const PlanCard = ({ plan, isPopular, isAnnual, onTogglePeriod }) => (
   <Card
     className={cn(
-      "w-full max-w-md border-border/20 bg-background/30 backdrop-blur-sm rounded-2xl transition-all duration-300 hover:border-primary/50 hover:shadow-2xl hover:-translate-y-2 relative overflow-hidden",
+      "w-full max-w-sm border-border/20 bg-background/30 backdrop-blur-sm rounded-2xl transition-all duration-300 hover:border-primary/50 hover:shadow-2xl hover:-translate-y-2 relative overflow-hidden",
       isPopular && "border-primary/50 shadow-primary/20"
     )}
   >
@@ -103,7 +103,12 @@ export default function Home() {
   return (
     <div className="relative flex min-h-screen w-full flex-col overflow-hidden">
       <header className="fixed top-0 left-0 right-0 z-10 p-4 sm:p-6 flex justify-between items-center">
-        <h2 className="text-2xl font-bold font-headline tracking-tight animate-fade-in-down">PLANOS</h2>
+        <div className="flex items-center gap-4 animate-fade-in-down">
+            <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" onClick={() => window.history.back()}>
+                <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <h2 className="text-2xl font-bold font-headline tracking-tight">PLANOS</h2>
+        </div>
         <div className="animate-fade-in-down [animation-delay:0.2s] opacity-0">
           <ThemeToggle />
         </div>
