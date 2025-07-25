@@ -24,11 +24,17 @@ function MundoContent() {
           console.error(err);
           setError('Houve um erro ao iniciar a transformação. Tente novamente.');
         });
+    } else {
+        router.push('/');
     }
-  }, [desire]);
+  }, [desire, router]);
 
   const handleStart = () => {
-    router.push('/');
+    if (desire) {
+        router.push(`/mundo/painel?desejo=${encodeURIComponent(desire)}`);
+    } else {
+        router.push('/');
+    }
   };
 
   if (error) {
