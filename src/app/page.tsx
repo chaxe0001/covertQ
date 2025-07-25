@@ -9,10 +9,7 @@ import { DynamicBackground } from '@/components/dynamic-background';
 export default function Home() {
   return (
     <div className="relative flex min-h-screen w-full flex-col overflow-hidden">
-      <header className="fixed top-0 left-0 right-0 z-10 p-4 sm:p-6 flex justify-between items-center">
-        <div className="font-headline text-lg font-bold tracking-wider uppercase animate-fade-in-down [animation-delay:0.2s] opacity-0">
-          Quero Ser
-        </div>
+      <header className="fixed top-0 left-0 right-0 z-10 p-4 sm:p-6 flex justify-end items-center">
         <div className="animate-fade-in-down [animation-delay:0.2s] opacity-0">
           <ThemeToggle />
         </div>
@@ -37,7 +34,7 @@ export default function Home() {
               <Button
                 type="submit"
                 size="icon"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 h-9 w-9"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full"
                 aria-label="Enviar"
               >
                 <ArrowRight className="h-5 w-5" />
