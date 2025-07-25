@@ -9,9 +9,9 @@ import { DynamicBackground } from '@/components/dynamic-background';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, ArrowLeft, Target, Clock, BookOpen, Star, BrainCircuit, Bot, Palette, Music, Clapperboard, Quote } from 'lucide-react';
+import { Loader2, ArrowLeft, Target, Clock, BookOpen, Star, BrainCircuit, Bot, Palette, Music, Clapperboard, Quote, Waves } from 'lucide-react';
 
-const iconMap = {
+const iconMap: {[key: string]: React.ElementType} = {
     Vídeo: Clapperboard,
     Leitura: BookOpen,
     Prática: BrainCircuit,
@@ -198,4 +198,3 @@ export default function DashboardPage() {
         </Suspense>
     )
 }
-
