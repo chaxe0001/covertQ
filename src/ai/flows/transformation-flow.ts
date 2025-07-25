@@ -9,7 +9,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit/zod';
+import { z } from 'genkit';
 
 export const TransformationInputSchema = z.object({
   desire: z.string().describe('O desejo que o usuário digitou.'),
