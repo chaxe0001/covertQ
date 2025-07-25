@@ -31,7 +31,7 @@ export default function Home() {
               <Input
                 type="text"
                 placeholder="ex: um astronauta, ninja, mais confiante, invisível…"
-                className="h-14 pl-4 pr-16 text-base sm:text-lg bg-background/50 border-2 border-primary/20 focus:border-primary/80 focus:ring-primary/20 backdrop-blur-sm transition-all duration-300"
+                className="h-14 pl-4 pr-16 text-base sm:text-lg bg-background/50 border-2 border-primary/20 focus:border-primary/80 focus:ring-primary/20 backdrop-blur-sm transition-all duration-300 rounded-full"
                 aria-label="Sua resposta"
               />
               <Button
