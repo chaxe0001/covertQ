@@ -11,12 +11,12 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 
-export const DashboardInputSchema = z.object({
+const DashboardInputSchema = z.object({
   desire: z.string().describe('O desejo que o usuário digitou.'),
 });
 export type DashboardInput = z.infer<typeof DashboardInputSchema>;
 
-export const DashboardOutputSchema = z.object({
+const DashboardOutputSchema = z.object({
   impactMessage: z.string().describe('Uma frase poderosa, simbólica e curta, como se fosse uma convocação ou revelação.'),
   mainAction: z.string().describe('Apenas uma ação poderosa, prática e simbólica que inicia a transformação'),
   dailyRitual: z.string().describe('Um gesto ou ação temática (ex: acender algo, respirar de um jeito, escrever uma frase, observar algo). Um mini ritual simbólico que a pessoa possa executar no momento'),
