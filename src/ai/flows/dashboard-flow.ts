@@ -11,12 +11,12 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 
-export const DashboardInputSchema = z.object({
+const DashboardInputSchema = z.object({
   desire: z.string().describe('O desejo que o usuário digitou.'),
 });
 export type DashboardInput = z.infer<typeof DashboardInputSchema>;
 
-export const DashboardOutputSchema = z.object({
+const DashboardOutputSchema = z.object({
   worldName: z.string().describe('Nome oficial do mundo, criativo e simbólico.'),
   mentor: z.object({
     name: z.string().describe('Nome do mentor IA do mundo.'),
