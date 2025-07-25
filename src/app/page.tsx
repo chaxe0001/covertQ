@@ -12,7 +12,7 @@ import { useState } from 'react';
 const PlanCard = ({ plan, isPopular, isAnnual, onTogglePeriod }) => (
   <Card
     className={cn(
-      "w-full max-w-sm border-border/20 bg-background/30 backdrop-blur-sm rounded-2xl transition-all duration-300 hover:border-primary/50 hover:shadow-2xl hover:-translate-y-2 relative overflow-hidden",
+      "w-full max-w-xs border-border/20 bg-background/30 backdrop-blur-sm rounded-2xl transition-all duration-300 hover:border-primary/50 hover:shadow-2xl hover:-translate-y-2 relative overflow-hidden",
       isPopular && "border-primary/50 shadow-primary/20"
     )}
   >
@@ -115,7 +115,7 @@ export default function Home() {
       </header>
 
       <main className="flex flex-1 flex-col items-center justify-center p-4 text-center z-0 pt-24 sm:pt-32">
-        <div className="flex flex-col lg:flex-row items-center justify-center gap-8 w-full max-w-6xl">
+        <div className="flex flex-col lg:flex-row items-center justify-center gap-8 w-full max-w-5xl">
            <PlanCard plan={plans[0]} isPopular={false} isAnnual={isAnnual} onTogglePeriod={() => setIsAnnual(!isAnnual)} />
            <PlanCard plan={plans[1]} isPopular={true} isAnnual={isAnnual} onTogglePeriod={() => setIsAnnual(!isAnnual)} />
         </div>
