@@ -9,14 +9,14 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 
-export const TransformationInputSchema = z.object({
+const TransformationInputSchema = z.object({
   desire: z.string().describe('O desejo que o usuário digitou.'),
 });
 export type TransformationInput = z.infer<typeof TransformationInputSchema>;
 
-export const TransformationOutputSchema = z.object({
+const TransformationOutputSchema = z.object({
   welcomeMessage: z.string().describe('Mensagem de boas-vindas cinemática (máx. 3 linhas) com estilo, emoção e tom específico do desejo.'),
   instruction: z.string().describe('Instrução rápida sobre o que o usuário deve fazer agora (ex: aceitar o desafio, iniciar jornada, ativar simulação).'),
   worldName: z.string().optional().describe('Um nome criativo para esse mundo (ex: Dojō Sombra, Estação Órion, Domínio da Autoconfiança).'),
