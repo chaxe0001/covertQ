@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { DynamicBackground } from '@/components/dynamic-background';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 
 export default function Home() {
   const [goal, setGoal] = useState('');
@@ -26,8 +27,11 @@ export default function Home() {
 
   return (
     <div className="relative flex min-h-screen w-full flex-col overflow-hidden">
-        <header className="fixed top-0 left-0 right-0 z-10 p-4 sm:p-6 flex justify-end items-center">
-            <div className="animate-fade-in-down opacity-0 [animation-delay:0.2s]">
+        <header className="fixed top-0 left-0 right-0 z-10 p-4 sm:p-6 flex justify-between items-center">
+            <Link href="/plans" passHref>
+              <Button variant="ghost">Planos</Button>
+            </Link>
+            <div className="animate-fade-in-down opacity-0 [animation-delay:0.2s] [animation-fill-mode:forwards]">
                 <ThemeToggle />
             </div>
         </header>
