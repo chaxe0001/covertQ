@@ -17,30 +17,11 @@ const DashboardInputSchema = z.object({
 export type DashboardInput = z.infer<typeof DashboardInputSchema>;
 
 const DashboardOutputSchema = z.object({
-  worldName: z.string().describe('Nome oficial do mundo, criativo e simbólico.'),
-  mentor: z.object({
-    name: z.string().describe('Nome do mentor IA do mundo.'),
-    description: z.string().describe('Descrição da personalidade do mentor e como ele ajuda.'),
-  }),
-  dailyMissions: z.array(z.string()).length(3).describe('3 desafios práticos que o usuário pode cumprir hoje, adaptados à identidade.'),
-  routineSimulator: z.array(z.object({
-      time: z.string().describe('Hora do dia (ex: 7h, 9h).'),
-      activity: z.string().describe('Atividade correspondente no dia perfeito vivendo a identidade.'),
-  })).describe('Cronograma completo, hora a hora, como seria o dia perfeito vivendo essa identidade.'),
-  knowledgeTrail: z.array(z.object({
-      type: z.string().describe('Tipo de conteúdo (ex: Vídeo, Leitura, Prática, Técnica, Observação).'),
-      title: z.string().describe('Título do conteúdo recomendado.'),
-  })).length(5).describe('5 conteúdos recomendados para a trilha de conhecimento.'),
-  weeklyChallenge: z.object({
-    title: z.string().describe('Título do desafio especial da semana.'),
-    description: z.string().describe('Descrição do desafio mais difícil e imersivo que marca progresso.'),
-  }),
-  mentorQuote: z.string().describe('Frase motivacional original e temática do mentor.'),
-  visualAmbience: z.object({
-    palette: z.string().describe('Paleta de cores sugerida.'),
-    style: z.string().describe('Estilo gráfico sugerido (ex: digital, rústico, sci-fi).'),
-    sounds: z.string().describe('Sons ambiente sugeridos.'),
-  }),
+  impactMessage: z.string().describe('Uma frase poderosa, simbólica e curta, como se fosse uma convocação ou revelação.'),
+  mainAction: z.string().describe('Apenas uma ação poderosa, prática e simbólica que inicia a transformação'),
+  dailyRitual: z.string().describe('Um gesto ou ação temática (ex: acender algo, respirar de um jeito, escrever uma frase, observar algo). Um mini ritual simbólico que a pessoa possa executar no momento'),
+  mentorQuote: z.string().describe('Uma frase curta, de impacto, do mentor invisível, falando direto com o usuário'),
+  ambience: z.string().describe('O cenário visual e sonoro que combine com esse momento de transformação'),
 });
 export type DashboardOutput = z.infer<typeof DashboardOutputSchema>;
 
@@ -49,51 +30,37 @@ const dashboardPrompt = ai.definePrompt({
   name: 'dashboardPrompt',
   input: { schema: DashboardInputSchema },
   output: { schema: DashboardOutputSchema },
-  prompt: `Você é o sistema IA do projeto “Quero Ser”.
+  prompt: `Você é o sistema IA criador da plataforma “Quero Ser”.
 
-O usuário digitou: "Quero ser {{{desire}}}"
-E agora ele entrou em seu mundo personalizado.
-Gere o conteúdo completo do painel principal (dashboard) dessa identidade.
+O usuário disse que deseja se tornar: {{{desire}}}
+Agora ele está entrando num espaço de transformação profunda.
 
-Seu objetivo é entregar um mundo imersivo e funcional, com uma interface organizada em blocos.
-Cada bloco precisa conter conteúdo prático, interativo e temático, como se fosse um verdadeiro “quartel-general” para essa transformação pessoal.
+Sua tarefa é gerar a primeira tela interativa desse mundo temático, com foco em emoção, impacto e clareza.
+Nada de parecer painel de produtividade. Isso é um espaço sagrado de mudança de identidade.
 
----
+A tela deve conter:
 
-📦 Estrutura do conteúdo a ser gerado:
+1.  **Mensagem de Entrada Impactante**
+    *   Uma frase poderosa, simbólica e curta, como se fosse uma convocação ou revelação.
 
-1. **Nome oficial do mundo**
-   - Criativo, simbólico e forte. (ex: Constelação da Coragem, Dojō Sombra, Torre da Clareza)
+2.  **Bloco principal: “Hoje, você vai...”**
+    *   Apenas uma **ação poderosa, prática e simbólica** que inicia a transformação
+    *   Algo que a pessoa possa fazer agora — simples, mas profundo
 
-2. **Mentor IA do mundo**
-   - Nome, descrição da personalidade, como ele ajuda
+3.  **Bloco visual: Ritual do dia**
+    *   Um gesto ou ação temática (ex: acender algo, respirar de um jeito, escrever uma frase, observar algo)
+    *   Crie um **mini ritual simbólico** que a pessoa possa executar no momento
 
-3. **Missões do Dia**
-   - 3 desafios práticos que o usuário pode cumprir hoje
-   - Estilo adaptado à identidade (ex: físico, mental, social)
+4.  **Frase do Mentor**
+    *   Uma frase curta, de impacto, do mentor invisível, falando direto com o usuário
+    *   Em tom de guia, alma, espírito, mestre
 
-4. **Simulador de Rotina (1 dia como [X])**
-   - Cronograma completo: hora a hora, como seria o dia perfeito vivendo essa identidade
+5.  **Ambiente**
+    *   Sugira o **cenário visual e sonoro** que combine com esse momento de transformação
+    *   Ex: fundo com estrelas, floresta úmida, templo em chamas, cidade cyberpunk vazia, praia deserta etc.
 
-5. **Trilha de Conhecimento**
-   - 5 conteúdos recomendados (pode ser tipos: vídeo, leitura, prática, meditação, observação etc.)
-
-6. **Desafio Especial da Semana**
-   - Um desafio mais difícil, imersivo, que marca progresso
-   - Deve parecer “nível 2” e dar sensação de evolução real
-
-7. **Frase motivacional do mentor**
-   - Original, temática, simbólica
-
-8. **Ambiente visual sugerido**
-   - Paleta de cores
-   - Estilo gráfico (Ex: digital, rústico, medieval, sci-fi, natural)
-   - Sons ambiente
-
----
-
-⚠️ Não fale como assistente. Fale como se fosse o próprio sistema narrando uma nova realidade.
-Use linguagem forte, visual e estilizada. O mundo está em construção.
+Importante: fale com alma. Cada palavra deve provocar sensação de começo, de presença, de poder.
+Esse não é um site. É um espelho do futuro que o usuário quer habitar.
 `,
 });
 
