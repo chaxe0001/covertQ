@@ -17,11 +17,7 @@ export default function Home() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (goal.trim()) {
-      // Navigate to a new page or handle the goal
-      // For now, let's just log it to the console
-      console.log('User wants to become:', goal);
-      // Example navigation:
-      // router.push(`/journey?goal=${encodeURIComponent(goal)}`);
+      router.push(`/mundo?desejo=${encodeURIComponent(goal)}`);
     }
   };
 
