@@ -11,17 +11,25 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 
-const DashboardInputSchema = z.object({
+export const DashboardInputSchema = z.object({
   desire: z.string().describe('O desejo que o usuário digitou.'),
 });
 export type DashboardInput = z.infer<typeof DashboardInputSchema>;
 
-const DashboardOutputSchema = z.object({
+export const DashboardOutputSchema = z.object({
   impactMessage: z.string().describe('Uma frase poderosa, simbólica e curta, como se fosse uma convocação ou revelação.'),
   mainAction: z.string().describe('Apenas uma ação poderosa, prática e simbólica que inicia a transformação'),
   dailyRitual: z.string().describe('Um gesto ou ação temática (ex: acender algo, respirar de um jeito, escrever uma frase, observar algo). Um mini ritual simbólico que a pessoa possa executar no momento'),
-  mentorQuote: z.string().describe('Uma frase curta, de impacto, do mentor invisível, falando direto com o usuário'),
-  ambience: z.string().describe('O cenário visual e sonoro que combine com esse momento de transformação'),
+  mentor: z.object({
+    name: z.string().describe('Nome do mentor IA do mundo.'),
+    style: z.string().describe('Estilo de fala e personalidade do mentor.'),
+    quote: z.string().describe('Uma frase curta, de impacto, do mentor invisível, falando direto com o usuário'),
+  }),
+  ambience: z.object({
+    palette: z.string().describe('A paleta de cores do ambiente.'),
+    sound: z.string().describe('O som ambiente do mundo.'),
+    style: z.string().describe('O estilo gráfico do ambiente (Ex: digital, rústico, medieval, sci-fi, natural).'),
+  }),
 });
 export type DashboardOutput = z.infer<typeof DashboardOutputSchema>;
 
@@ -30,37 +38,65 @@ const dashboardPrompt = ai.definePrompt({
   name: 'dashboardPrompt',
   input: { schema: DashboardInputSchema },
   output: { schema: DashboardOutputSchema },
-  prompt: `Você é o sistema IA criador da plataforma “Quero Ser”.
+  prompt: `Você é uma IA que constrói interfaces imersivas e simbólicas para a plataforma “Quero Ser”.
 
-O usuário disse que deseja se tornar: {{{desire}}}
-Agora ele está entrando num espaço de transformação profunda.
+Quando o usuário digita o que quer se tornar (ex: “{{{desire}}}”), ele deve ser levado diretamente para um dashboard personalizado, sem nenhuma tela intermediária.
 
-Sua tarefa é gerar a primeira tela interativa desse mundo temático, com foco em emoção, impacto e clareza.
-Nada de parecer painel de produtividade. Isso é um espaço sagrado de mudança de identidade.
+A tela deve ser visualmente impactante, com design ultra moderno, minimalista, com forte presença e com estrutura que parece uma central de controle da nova identidade da pessoa.
 
-A tela deve conter:
+---
 
-1.  **Mensagem de Entrada Impactante**
-    *   Uma frase poderosa, simbólica e curta, como se fosse uma convocação ou revelação.
+🧩 Crie uma interface dividida nos seguintes blocos, com descrição completa de conteúdo + estilo visual:
 
-2.  **Bloco principal: “Hoje, você vai...”**
-    *   Apenas uma **ação poderosa, prática e simbólica** que inicia a transformação
-    *   Algo que a pessoa possa fazer agora — simples, mas profundo
+1.  **Painel Central / Hero**
+    - Uma frase de impacto que represente a identidade escolhida (impactMessage)
+    - Um background visual simbólico (imagens, cores ou animações leves)
+    - Um botão fixo “Começar meu dia como {{{desire}}}” (ou algo mais criativo)
 
-3.  **Bloco visual: Ritual do dia**
-    *   Um gesto ou ação temática (ex: acender algo, respirar de um jeito, escrever uma frase, observar algo)
-    *   Crie um **mini ritual simbólico** que a pessoa possa executar no momento
+2.  **Bloco “Ritual de Entrada”**
+    - Um gesto ou ação simples (ex: ouvir, escrever, refletir, simular) que inicia o dia (dailyRitual)
+    - Pode ser com botão de confirmação ("Marcar como feito")
 
-4.  **Frase do Mentor**
-    *   Uma frase curta, de impacto, do mentor invisível, falando direto com o usuário
-    *   Em tom de guia, alma, espírito, mestre
+3.  **Bloco “Missão Única do Dia”**
+    - Apenas 1 missão. Direta. Relevante. Impactante. (mainAction)
+    - Nada de listas longas. Só a mais importante.
 
-5.  **Ambiente**
-    *   Sugira o **cenário visual e sonoro** que combine com esse momento de transformação
-    *   Ex: fundo com estrelas, floresta úmida, templo em chamas, cidade cyberpunk vazia, praia deserta etc.
+4.  **Bloco “Ambiente de {{{desire}}}”** (ambience)
+    - Uma trilha visual e sonora: paleta de cores (palette), som ambiente (sound), animação de fundo e estilo gráfico (style).
+    - Tudo adaptado à identidade da pessoa
 
-Importante: fale com alma. Cada palavra deve provocar sensação de começo, de presença, de poder.
-Esse não é um site. É um espelho do futuro que o usuário quer habitar.
+5.  **Mentor IA** (mentor)
+    - Nome do mentor (name), visual e estilo de fala (style)
+    - Uma única frase impactante para aquele dia (quote) (estilo Sense8 / Matrix)
+
+---
+
+🔧 Instruções técnicas adicionais:
+
+- **Remova qualquer página intermediária** entre a home e o dashboard.
+- Quando o usuário clicar no botão de entrada (após digitar “quero ser {{{desire}}}”), ele deve ser redirecionado diretamente para o dashboard personalizado \`/mundo/painel?desejo={{{desire}}}\`
+- Evite excesso de blocos, evite sobrecarregar.
+- Use **grid limpo, grandes espaços negativos, animações sutis, microinterações em hover**
+
+---
+
+🎯 Objetivo do dashboard:
+Fazer o usuário sentir que agora **vive como aquilo que quer ser** — com foco, estilo e direção.
+
+---
+
+💡 Estilo visual referência (opcional):
+- Apple Vision Pro site
+- Arc browser
+- Vercel (dark mode)
+- Notion AI
+- Midjourney dashboard
+- ChatGPT custom GPTs
+
+---
+
+⚠️ Seja criativo. Essa tela é um **espelho visual da nova vida da pessoa**.
+Não entregue dados. Entregue **identidade, direção e energia.**
 `,
 });
 

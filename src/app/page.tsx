@@ -17,7 +17,7 @@ export default function Home() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (goal.trim()) {
-      router.push(`/mundo?desejo=${encodeURIComponent(goal)}`);
+      router.push(`/mundo/painel?desejo=${encodeURIComponent(goal)}`);
     }
   };
 
