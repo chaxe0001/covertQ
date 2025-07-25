@@ -3,13 +3,15 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState, Suspense } from 'react';
-import { generateTransformation, TransformationOutput } from '@/ai/flows/transformation-flow';
+import { useRouter } from 'next/navigation';
+import { generateTransformation, type TransformationOutput } from '@/ai/flows/transformation-flow';
 import { DynamicBackground } from '@/components/dynamic-background';
 import { Button } from '@/components/ui/button';
 import { Loader2, Palette, Waves, Music, Fingerprint } from 'lucide-react';
 
 function MundoContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const desire = searchParams.get('desejo');
   const [transformation, setTransformation] = useState<TransformationOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -24,6 +26,10 @@ function MundoContent() {
         });
     }
   }, [desire]);
+
+  const handleStart = () => {
+    router.push('/');
+  };
 
   if (error) {
     return (
@@ -62,7 +68,7 @@ function MundoContent() {
           {welcomeMessage}
         </p>
 
-        <Button size="lg" className="mt-12 glow-effect animate-pulse">
+        <Button size="lg" className="mt-12 glow-effect animate-pulse" onClick={handleStart}>
             <Fingerprint className="mr-2" />
             {instruction}
         </Button>
