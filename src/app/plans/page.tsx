@@ -113,7 +113,7 @@ export default function PlansPage() {
           </Link>
           <h2 className="text-2xl font-bold font-headline tracking-tight">PLANOS</h2>
         </div>
-        <div className="animate-fade-in-down [animation-delay:0.2s] opacity-0">
+        <div className="animate-fade-in-down opacity-0 [animation-delay:0.2s] [animation-fill-mode:forwards]">
           <ThemeToggle />
         </div>
       </header>
