@@ -14,7 +14,7 @@ import { useState } from 'react';
 const PlanCard = ({ plan, isPopular, isAnnual, onTogglePeriod }) => (
   <Card
     className={cn(
-      "w-full max-w-xs border-border/20 bg-background/30 backdrop-blur-sm rounded-2xl transition-all duration-300 hover:border-primary/50 hover:shadow-2xl hover:-translate-y-2 relative overflow-hidden",
+      "w-full max-w-sm border-border/20 bg-background/30 backdrop-blur-sm rounded-2xl transition-all duration-300 hover:border-primary/50 hover:shadow-2xl hover:-translate-y-2 relative overflow-hidden",
       isPopular && "border-primary/50 shadow-primary/20"
     )}
   >
