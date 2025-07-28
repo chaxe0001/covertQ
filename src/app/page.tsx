@@ -5,10 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DynamicBackground } from '@/components/dynamic-background';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { User, Type, MapPin, Hash, Paperclip, Mic, Pilcrow, Calendar, Star, FileText, MousePointerClick, BarChart, Download } from 'lucide-react';
+import { User, Type, MapPin, Hash, Paperclip, Mic, Pilcrow, Calendar, Star, FileText, MousePointerClick, BarChart, Download, ArrowLeft, CheckCircle2, Zap, Flame, Gem, Users, RadioTower, ShieldQuestion, BrainCircuit, Bot, Infinity, FileDown, Globe } from 'lucide-react';
 import Link from 'next/link';
-import { Card } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
+
 
 const dataTypes = [
   { icon: User, text: 'Nome' },
@@ -23,7 +26,78 @@ const dataTypes = [
   { icon: Star, text: 'Avaliação' },
 ];
 
+const PlanCard = ({ plan, isPopular, onSelectPlan }) => (
+  <Card
+    className={cn(
+      "w-full max-w-sm border-border/20 bg-background/30 backdrop-blur-sm rounded-2xl transition-all duration-300 hover:border-primary/50 hover:shadow-2xl hover:-translate-y-2 relative overflow-hidden",
+      isPopular && "border-primary/50 shadow-primary/20"
+    )}
+  >
+    {isPopular && (
+      <Badge variant="default" className="absolute top-4 right-4 bg-primary/80 border-primary/50 text-primary-foreground backdrop-blur-sm">
+        <Flame className="mr-2 h-4 w-4" /> Mais Popular
+      </Badge>
+    )}
+    <CardHeader className="p-8">
+      <CardTitle className="text-3xl font-bold font-headline">{plan.name}</CardTitle>
+      <div className="flex items-baseline gap-2 mt-4">
+        <span className="text-4xl font-bold">R$ {plan.price}</span>
+        <span className="text-muted-foreground">/mês</span>
+      </div>
+    </CardHeader>
+    <CardContent className="p-8 pt-0">
+      <Button className="w-full text-lg h-12 bg-primary/90 hover:bg-primary glow-effect" onClick={() => onSelectPlan(plan.name)}>
+        {plan.cta}
+      </Button>
+      <ul className="mt-8 space-y-4 text-left">
+        {plan.features.map((feature, index) => (
+          <li key={index} className="flex items-start gap-3">
+            <feature.icon className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+            <span>{feature.text}</span>
+          </li>
+        ))}
+      </ul>
+    </CardContent>
+  </Card>
+);
+
 export default function Home() {
+
+  const handleSelectPlan = (planName: string) => {
+    // Logic to handle plan selection
+    console.log(`${planName} selected`);
+    // You might want to redirect to a signup page, for example:
+    // router.push(`/signup?plan=${planName}`);
+  };
+
+  const plans = [
+    {
+      name: 'Gratuito',
+      price: '0',
+      cta: 'Começar agora',
+      features: [
+        { icon: Star, text: '1 script ativo' },
+        { icon: Users, text: '30 leads/mês' },
+        { icon: BrainCircuit, text: 'Campos essenciais' },
+        { icon: RadioTower, text: 'Dashboard básico' },
+        { icon: FileDown, text: 'CSV incluso' },
+      ],
+    },
+    {
+      name: 'PRO',
+      price: '29,90',
+      cta: 'Liberar acesso total',
+      features: [
+        { icon: Infinity, text: 'Scripts e leads ilimitados' },
+        { icon: Bot, text: 'IA para criação de formulários' },
+        { icon: Zap, text: 'Campos avançados (upload, áudio, assinatura...)' },
+        { icon: Globe, text: 'IP, localização, referrer, UTM' },
+        { icon: RadioTower, text: 'Notificações por e-mail, Slack, Zapier' },
+        { icon: Zap, text: 'Integração com SimulaFunil' },
+        { icon: ShieldQuestion, text: 'Suporte prioritário' },
+      ],
+    },
+  ];
 
   return (
     <div className="relative flex min-h-screen w-full flex-col overflow-hidden text-foreground">
@@ -153,6 +227,11 @@ export default function Home() {
                        <div className="flex items-center gap-2"><Download className="w-5 h-5 text-primary" /> Exportação em CSV</div>
                     </div>
                     <p className="mt-8 text-muted-foreground">Sem gráficos coloridos. Sem distração. Só os dados que importam.</p>
+
+                    <div className="flex flex-col lg:flex-row items-center justify-center gap-8 w-full max-w-4xl mx-auto mt-24">
+                        <PlanCard plan={plans[0]} isPopular={false} onSelectPlan={handleSelectPlan} />
+                        <PlanCard plan={plans[1]} isPopular={true} onSelectPlan={handleSelectPlan} />
+                    </div>
                 </div>
             </section>
 
