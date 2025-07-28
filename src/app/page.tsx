@@ -200,7 +200,7 @@ export default function Home() {
              {/* Tipos de Dados Suportados Section */}
             <section id="features" className="w-full py-24 sm:py-32">
                 <div className="container mx-auto max-w-5xl">
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                         {dataTypes.map((item, index) => (
                              <Card key={index} className="p-4 bg-transparent border-border/80 transition-all duration-300 hover:border-primary/50 hover:bg-muted/30 hover:-translate-y-1">
                                 <div className="flex items-center gap-3">
@@ -253,7 +253,7 @@ export default function Home() {
         <footer className="w-full py-8 text-muted-foreground text-sm z-10 border-t border-border/20">
             <div className="container mx-auto flex items-center justify-between">
                 <span className="font-bold">LeadPlug</span>
-                <div className="flex items-center gap-4">
+                <div className="hidden md:flex items-center gap-4">
                     <Link href="#" className="hover:text-foreground transition-colors">suporte</Link>
                     <Link href="#" className="hover:text-foreground transition-colors">login</Link>
                 </div>
