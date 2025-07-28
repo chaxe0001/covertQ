@@ -166,13 +166,14 @@ export default function Home() {
             </section>
         </main>
         
-        <footer className="w-full py-8 text-center text-muted-foreground text-sm z-10">
-            <div className="container mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+        <footer className="w-full py-8 text-muted-foreground text-sm z-10 border-t border-border/20">
+            <div className="container mx-auto flex items-center justify-between">
                 <span className="font-bold">LeadPlug</span>
-                <Link href="#" className="hover:text-foreground transition-colors">suporte</Link>
-                <Link href="#" className="hover:text-foreground transition-colors">login</Link>
-                <span>© 2025 LeadPlug</span>
-                <span>Todos os direitos reservados.</span>
+                <div className="flex items-center gap-4">
+                    <Link href="#" className="hover:text-foreground transition-colors">suporte</Link>
+                    <Link href="#" className="hover:text-foreground transition-colors">login</Link>
+                </div>
+                <span>© 2025 LeadPlug. Todos os direitos reservados.</span>
             </div>
         </footer>
 
