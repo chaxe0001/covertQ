@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DynamicBackground } from '@/components/dynamic-background';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { User, Type, MapPin, Hash, Paperclip, Mic, Pilcrow, Calendar, Star, FileText, MousePointerClick, BarChart, Download, ArrowLeft, CheckCircle2, Zap, Flame, Gem, Users, RadioTower, ShieldQuestion, BrainCircuit, Bot, Infinity, FileDown, Globe } from 'lucide-react';
+import { User, Type, MapPin, Hash, Paperclip, Mic, Pilcrow, Calendar, Star, FileText, MousePointerClick, BarChart, Download, ArrowLeft, CheckCircle2, Zap, Flame, Gem, Users, RadioTower, ShieldQuestion, BrainCircuit, Bot, Infinity, FileDown, Globe, Phone, Building, Briefcase, MessageSquare, List, CheckSquare, ChevronDown, Video, Link as LinkIcon, Palette, Clock, Timer, GitBranch, Terminal, Shield, Fingerprint, LocateFixed, Waypoints, Target, Scan, UserCheck } from 'lucide-react';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
@@ -13,18 +13,47 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 
-const dataTypes = [
-  { icon: User, text: 'Nome' },
-  { icon: Type, text: 'Email' },
-  { icon: MapPin, text: 'Localização' },
-  { icon: Hash, text: 'CPF' },
-  { icon: Paperclip, text: 'Arquivo' },
-  { icon: Mic, text: 'Áudio' },
-  { icon: Pilcrow, text: 'Assinatura' },
-  { icon: Calendar, text: 'Data/Hora' },
-  { icon: Type, text: 'Mensagem' },
-  { icon: Star, text: 'Avaliação' },
-];
+const dataTypes = {
+  'Campos Básicos': [
+    { icon: User, text: 'Nome completo' },
+    { icon: Type, text: 'Email' },
+    { icon: Phone, text: 'Telefone' },
+    { icon: Hash, text: 'CPF / CNPJ' },
+    { icon: Briefcase, text: 'Cargo / profissão' },
+    { icon: MessageSquare, text: 'Mensagem longa' },
+  ],
+  'Campos de Arquivo e Mídia': [
+    { icon: Paperclip, text: 'Upload de arquivos' },
+    { icon: Gem, text: 'Imagem (upload ou câmera)' },
+    { icon: Mic, text: 'Gravação de áudio' },
+    { icon: Video, text: 'Gravação de vídeo' },
+    { icon: LinkIcon, text: 'Link (URL externa)' },
+  ],
+  'Campos de Escolha / Interação': [
+    { icon: List, text: 'Escolha única (Radio)' },
+    { icon: CheckSquare, text: 'Múltipla escolha (Checkbox)' },
+    { icon: ChevronDown, text: 'Select dropdown' },
+    { icon: Star, text: 'Avaliação (estrelas / nota)' },
+    { icon: GitBranch, text: 'Slider (arrastar valor)' },
+  ],
+  'Campos de Tempo': [
+    { icon: Calendar, text: 'Data' },
+    { icon: Clock, text: 'Hora' },
+    { icon: Timer, text: 'Duração / Intervalo' },
+  ],
+  'Campos Visuais': [
+      { icon: Pilcrow, text: 'Assinatura (desenho)' },
+      { icon: Palette, text: 'Seletor de cor' },
+  ],
+  'Campos Automáticos / Invisíveis': [
+    { icon: Fingerprint, text: 'IP do visitante' },
+    { icon: LocateFixed, text: 'Localização geográfica' },
+    { icon: Waypoints, text: 'Referrer (página anterior)' },
+    { icon: Target, text: 'Página de origem (URL)' },
+    { icon: Scan, text: 'Navegador e SO' },
+    { icon: UserCheck, text: 'Visitante novo ou recorrente' },
+  ],
+};
 
 const PlanCard = ({ plan, isPopular, onSelectPlan }) => (
   <Card
@@ -199,17 +228,30 @@ export default function Home() {
 
              {/* Tipos de Dados Suportados Section */}
             <section id="features" className="w-full py-24 sm:py-32">
-                <div className="container mx-auto max-w-5xl">
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-                        {dataTypes.map((item, index) => (
-                             <Card key={index} className="p-4 bg-transparent border-border/80 transition-all duration-300 hover:border-primary/50 hover:bg-muted/30 hover:-translate-y-1">
-                                <div className="flex items-center gap-3">
-                                    <div className="p-2 bg-primary/10 rounded-md">
-                                        <item.icon className="w-5 h-5 text-primary" />
-                                    </div>
-                                    <span className="font-medium">{item.text}</span>
+                <div className="container mx-auto max-w-6xl">
+                    <div className="text-center mb-16">
+                        <h2 className="text-4xl md:text-5xl font-bold tracking-tighter">Todos os dados que você pode imaginar.</h2>
+                        <p className="mt-4 text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
+                            De campos básicos a coletas automáticas e invisíveis, o LeadPlug captura tudo.
+                        </p>
+                    </div>
+                    <div className="space-y-12">
+                        {Object.entries(dataTypes).map(([category, items]) => (
+                            <div key={category}>
+                                <h3 className="text-2xl font-bold font-headline mb-6 text-center">{category}</h3>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                    {items.map((item, index) => (
+                                        <Card key={index} className="p-4 bg-transparent border-border/80 transition-all duration-300 hover:border-primary/50 hover:bg-muted/30 hover:-translate-y-1">
+                                            <div className="flex items-center gap-3">
+                                                <div className="p-2 bg-primary/10 rounded-md">
+                                                    <item.icon className="w-5 h-5 text-primary" />
+                                                </div>
+                                                <span className="font-medium">{item.text}</span>
+                                            </div>
+                                        </Card>
+                                    ))}
                                 </div>
-                            </Card>
+                            </div>
                         ))}
                     </div>
                 </div>
