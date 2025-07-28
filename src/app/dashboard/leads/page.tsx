@@ -1,13 +1,28 @@
 
 'use client';
 
-import { FileDown, Search, Calendar } from 'lucide-react';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
+import { FileDown, Search, Calendar, ChevronDown } from 'lucide-react';
+import * as React from 'react';
+import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { 
+  DropdownMenu, 
+  DropdownMenuTrigger, 
+  DropdownMenuContent, 
+  DropdownMenuCheckboxItem 
+} from '@/components/ui/dropdown-menu';
 
 export default function LeadsPage() {
+    const [columnVisibility, setColumnVisibility] = React.useState({
+        name: true,
+        email: true,
+        ip: true,
+        origin: true,
+        sentAt: true,
+    });
+
     const leads = [
         { name: 'Ana Paula', email: 'ana@email.com', ip: '189.10.23.1', origin: 'simula.funil.com', sentAt: '27/07/2025 11:13' },
         { name: 'Lucas Bento', email: 'lucas@gmail.com', ip: '179.55.43.9', origin: '/blog/ebook', sentAt: '27/07/2025 10:59' },
@@ -33,11 +48,50 @@ export default function LeadsPage() {
                         </Button>
                     </div>
                 </div>
-                 <div className="mt-4">
-                    <div className="relative">
+                 <div className="mt-4 flex items-center gap-4">
+                    <div className="relative flex-1">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input placeholder="Filtrar por nome, email, origem..." className="pl-10"/>
                     </div>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline" className="ml-auto">
+                                Colunas <ChevronDown className="ml-2 h-4 w-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuCheckboxItem
+                                checked={columnVisibility.name}
+                                onCheckedChange={(value) => setColumnVisibility(prev => ({ ...prev, name: !!value }))}
+                            >
+                                Nome
+                            </DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem
+                                checked={columnVisibility.email}
+                                onCheckedChange={(value) => setColumnVisibility(prev => ({ ...prev, email: !!value }))}
+                            >
+                                Email
+                            </DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem
+                                checked={columnVisibility.ip}
+                                onCheckedChange={(value) => setColumnVisibility(prev => ({ ...prev, ip: !!value }))}
+                            >
+                                IP
+                            </DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem
+                                checked={columnVisibility.origin}
+                                onCheckedChange={(value) => setColumnVisibility(prev => ({ ...prev, origin: !!value }))}
+                            >
+                                Origem
+                            </DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem
+                                checked={columnVisibility.sentAt}
+                                onCheckedChange={(value) => setColumnVisibility(prev => ({ ...prev, sentAt: !!value }))}
+                            >
+                                Enviado em
+                            </DropdownMenuCheckboxItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </div>
             </header>
 
@@ -46,21 +100,21 @@ export default function LeadsPage() {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Nome</TableHead>
-                                <TableHead>Email</TableHead>
-                                <TableHead>IP</TableHead>
-                                <TableHead>Origem</TableHead>
-                                <TableHead>Enviado em</TableHead>
+                                {columnVisibility.name && <TableHead>Nome</TableHead>}
+                                {columnVisibility.email && <TableHead>Email</TableHead>}
+                                {columnVisibility.ip && <TableHead>IP</TableHead>}
+                                {columnVisibility.origin && <TableHead>Origem</TableHead>}
+                                {columnVisibility.sentAt && <TableHead>Enviado em</TableHead>}
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {leads.map((lead) => (
                                 <TableRow key={lead.email} className="cursor-pointer hover:bg-muted/40">
-                                    <TableCell className="font-medium">{lead.name}</TableCell>
-                                    <TableCell>{lead.email}</TableCell>
-                                    <TableCell className="font-mono text-xs">{lead.ip}</TableCell>
-                                    <TableCell>{lead.origin}</TableCell>
-                                    <TableCell>{lead.sentAt}</TableCell>
+                                    {columnVisibility.name && <TableCell className="font-medium">{lead.name}</TableCell>}
+                                    {columnVisibility.email && <TableCell>{lead.email}</TableCell>}
+                                    {columnVisibility.ip && <TableCell className="font-mono text-xs">{lead.ip}</TableCell>}
+                                    {columnVisibility.origin && <TableCell>{lead.origin}</TableCell>}
+                                    {columnVisibility.sentAt && <TableCell>{lead.sentAt}</TableCell>}
                                 </TableRow>
                             ))}
                         </TableBody>

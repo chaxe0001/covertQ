@@ -5,9 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DynamicBackground } from '@/components/dynamic-background';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { User, Type, MapPin, Hash, Paperclip, Mic, Pilcrow, Calendar, Star, FileText, MousePointerClick, BarChart, Download, ArrowLeft, CheckCircle2, Zap, Flame, Gem, Users, RadioTower, ShieldQuestion, BrainCircuit, Bot, Infinity, FileDown, Globe, Phone, Building, Briefcase, MessageSquare, List, CheckSquare, ChevronDown, Video, Link as LinkIcon, Palette, Clock, Timer, GitBranch, Terminal, Shield, Fingerprint, LocateFixed, Waypoints, Target, Scan, UserCheck, Mail, CaseSensitive, ListOrdered, CircleDot, Square, SlidersHorizontal, Image as ImageIcon, VideoIcon, Signature, PaintBucket, Route, UserRound, ShieldAlert } from 'lucide-react';
+import { User, Hash, Paperclip, Mic, Calendar, Star, FileText, MousePointerClick, BarChart, Download, ArrowLeft, Zap, Flame, Users, RadioTower, ShieldQuestion, BrainCircuit, Bot, Infinity, FileDown, Globe, Phone, Briefcase, MessageSquare, CheckSquare, ChevronDown, Link as LinkIcon, Palette, Clock, Timer, Shield, Fingerprint, LocateFixed, Target, Scan, UserCheck, Mail, CaseSensitive, ListOrdered, CircleDot, ImageIcon, VideoIcon, Signature, Route, UserRound, ShieldAlert, SlidersHorizontal } from 'lucide-react';
 import Link from 'next/link';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -243,9 +243,6 @@ export default function Home() {
                 <div className="container mx-auto max-w-6xl">
                     <div className="text-center mb-16">
                         <h2 className="text-4xl md:text-5xl font-bold tracking-tighter">Todos os dados que você pode imaginar.</h2>
-                        <p className="mt-4 text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
-                            De campos básicos a coletas automáticas e invisíveis, o LeadPlug captura tudo.
-                        </p>
                     </div>
                     <div className="space-y-12">
                         {Object.entries(dataTypes).map(([category, items]) => (
@@ -319,3 +316,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
