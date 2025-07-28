@@ -202,9 +202,11 @@ export default function Home() {
                 <div className="container mx-auto max-w-5xl">
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                         {dataTypes.map((item, index) => (
-                             <Card key={index} className="p-4 bg-transparent border-border/80">
+                             <Card key={index} className="p-4 bg-transparent border-border/80 transition-all duration-300 hover:border-primary/50 hover:bg-muted/30 hover:-translate-y-1">
                                 <div className="flex items-center gap-3">
-                                    <item.icon className="w-5 h-5 text-muted-foreground" />
+                                    <div className="p-2 bg-primary/10 rounded-md">
+                                        <item.icon className="w-5 h-5 text-primary" />
+                                    </div>
                                     <span className="font-medium">{item.text}</span>
                                 </div>
                             </Card>
