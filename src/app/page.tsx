@@ -247,7 +247,6 @@ export default function Home() {
                     <div className="space-y-12">
                         {Object.entries(dataTypes).map(([category, items]) => (
                             <div key={category}>
-                                <h3 className="text-2xl font-bold font-headline mb-6 text-center">{category}</h3>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
                                     {items.map((item, index) => (
                                         <Card key={index} className="p-4 bg-transparent border-border/80 transition-all duration-300 hover:border-primary/50 hover:bg-muted/30 hover:-translate-y-1">
@@ -316,5 +315,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
