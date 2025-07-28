@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle2, Star, Zap, Flame, Gem, Users, Calendar, RadioTower, ShieldQuestion, BrainCircuit, Bot, Infinity, FileDown } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Star, Zap, Flame, Gem, Users, Calendar, RadioTower, ShieldQuestion, BrainCircuit, Bot, Infinity, FileDown, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { DynamicBackground } from '@/components/dynamic-background';
@@ -109,3 +109,5 @@ export default function PlansPage() {
     </div>
   );
 }
+
+    
