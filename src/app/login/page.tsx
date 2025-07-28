@@ -9,8 +9,16 @@ import { DynamicBackground } from '@/components/dynamic-background';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
+  const router = useRouter();
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    router.push('/dashboard');
+  }
+
   return (
     <div className="relative flex min-h-screen w-full flex-col overflow-hidden">
       <header className="fixed top-0 left-0 right-0 z-10 p-4 sm:p-6 flex justify-between items-center">
@@ -33,14 +41,14 @@ export default function LoginPage() {
             <CardDescription>Use seu e-mail e senha para continuar.</CardDescription>
           </CardHeader>
           <CardContent>
-            <form className="space-y-4 text-left">
+            <form className="space-y-4 text-left" onSubmit={handleLogin}>
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="seu@email.com" required />
+                <Input id="email" type="email" placeholder="seu@email.com" required defaultValue="demo@leadplug.com" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password">Senha</Label>
-                <Input id="password" type="password" required />
+                <Input id="password" type="password" required defaultValue="password" />
               </div>
               <Button type="submit" className="w-full h-11 mt-4 glow-effect">
                 <LogIn className="mr-2 h-4 w-4"/>

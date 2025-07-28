@@ -110,11 +110,11 @@ export default function Home() {
                 <Link href="#how-it-works" className="hover:text-primary transition-colors">Como Funciona</Link>
                 <Link href="#features" className="hover:text-primary transition-colors">Recursos</Link>
                 <Link href="#" className="hover:text-primary transition-colors">Suporte</Link>
-                <Link href="#" className="hover:text-primary transition-colors">Login</Link>
+                <Link href="/login" className="hover:text-primary transition-colors">Login</Link>
             </nav>
             <div className="flex items-center gap-2">
                 <Button asChild>
-                    <Link href="/plans">Crie sua Conta Grátis</Link>
+                    <Link href="/registro">Crie sua Conta Grátis</Link>
                 </Button>
                 <ThemeToggle />
             </div>
@@ -200,7 +200,7 @@ export default function Home() {
              {/* Tipos de Dados Suportados Section */}
             <section id="features" className="w-full py-24 sm:py-32">
                 <div className="container mx-auto max-w-5xl">
-                    <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
                         {dataTypes.map((item, index) => (
                              <Card key={index} className="p-4 bg-transparent border-border/80 transition-all duration-300 hover:border-primary/50 hover:bg-muted/30 hover:-translate-y-1">
                                 <div className="flex items-center gap-3">
@@ -244,7 +244,7 @@ export default function Home() {
                     <p className="text-xl md:text-2xl mt-2">Com o LeadPlug, você tem controle.</p>
                     <p className="text-2xl md:text-4xl font-bold mt-8">Crie. Cole. Capture.</p>
                      <Button variant="ghost" size="lg" className="mt-12 text-lg">
-                        <Link href="/plans">Começar agora</Link>
+                        <Link href="/registro">Começar agora</Link>
                     </Button>
                 </div>
             </section>
@@ -253,9 +253,9 @@ export default function Home() {
         <footer className="w-full py-8 text-muted-foreground text-sm z-10 border-t border-border/20">
             <div className="container mx-auto flex items-center justify-between">
                 <span className="font-bold">LeadPlug</span>
-                <div className="hidden md:flex items-center gap-4">
+                <div className="flex items-center gap-4">
                     <Link href="#" className="hover:text-foreground transition-colors">suporte</Link>
-                    <Link href="#" className="hover:text-foreground transition-colors">login</Link>
+                    <Link href="/login" className="hover:text-foreground transition-colors">login</Link>
                 </div>
                 <span>© 2025 LeadPlug. Todos os direitos reservados.</span>
             </div>

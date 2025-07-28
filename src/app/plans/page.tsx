@@ -2,14 +2,14 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle2, Star, Zap, Flame, Gem, Users, Calendar, RadioTower, ShieldQuestion, BrainCircuit, Bot, Infinity, FileDown, Globe } from 'lucide-react';
+import { ArrowLeft, Flame, Star, Users, BrainCircuit, FileDown, Infinity, Bot, Zap, Globe, RadioTower, ShieldQuestion } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { DynamicBackground } from '@/components/dynamic-background';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 const PlanCard = ({ plan, isPopular, onSelectPlan }) => (
   <Card
@@ -47,10 +47,11 @@ const PlanCard = ({ plan, isPopular, onSelectPlan }) => (
 );
 
 export default function PlansPage() {
+  const router = useRouter();
 
   const handleSelectPlan = (planName: string) => {
-    // Logic to handle plan selection
     console.log(`${planName} selected`);
+    router.push('/registro');
   };
 
   const plans = [
@@ -109,5 +110,3 @@ export default function PlansPage() {
     </div>
   );
 }
-
-    
