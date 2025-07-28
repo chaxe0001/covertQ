@@ -126,8 +126,8 @@ export default function LeadsPage() {
     }, [columnVisibility]);
 
     return (
-        <div className="flex flex-col h-full p-4 sm:p-6 lg:p-8">
-            <header className="flex items-center justify-between pb-4 border-b border-border/20">
+        <div className="flex flex-col h-full">
+            <header className="flex items-center justify-between pb-4 border-b border-border/20 p-8">
                 <div>
                     <h1 className="text-2xl font-bold font-headline">Leads: Formulário Principal</h1>
                     <p className="text-muted-foreground">3 de 103 capturas exibidas.</p>
@@ -143,7 +143,7 @@ export default function LeadsPage() {
                     </Button>
                 </div>
             </header>
-             <div className="py-4 flex items-center gap-4">
+             <div className="py-4 flex items-center gap-4 px-8">
                 <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input placeholder="Filtrar por nome, email, origem..." className="pl-10"/>
@@ -176,7 +176,7 @@ export default function LeadsPage() {
                 </DropdownMenu>
             </div>
 
-            <div className="flex-1 overflow-x-auto">
+            <div className="flex-1 overflow-x-auto px-8">
                 <Card className="border-border/20 bg-card/30 backdrop-blur-sm min-w-full">
                     <CardContent className="p-0">
                         <Table>
