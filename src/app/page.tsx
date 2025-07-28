@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DynamicBackground } from '@/components/dynamic-background';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { User, Type, MapPin, Hash, Paperclip, Mic, Pilcrow, Calendar, Star, FileText, MousePointerClick, BarChart, Download, ArrowLeft, CheckCircle2, Zap, Flame, Gem, Users, RadioTower, ShieldQuestion, BrainCircuit, Bot, Infinity, FileDown, Globe, Phone, Building, Briefcase, MessageSquare, List, CheckSquare, ChevronDown, Video, Link as LinkIcon, Palette, Clock, Timer, GitBranch, Terminal, Shield, Fingerprint, LocateFixed, Waypoints, Target, Scan, UserCheck } from 'lucide-react';
+import { User, Type, MapPin, Hash, Paperclip, Mic, Pilcrow, Calendar, Star, FileText, MousePointerClick, BarChart, Download, ArrowLeft, CheckCircle2, Zap, Flame, Gem, Users, RadioTower, ShieldQuestion, BrainCircuit, Bot, Infinity, FileDown, Globe, Phone, Building, Briefcase, MessageSquare, List, CheckSquare, ChevronDown, Video, Link as LinkIcon, Palette, Clock, Timer, GitBranch, Terminal, Shield, Fingerprint, LocateFixed, Waypoints, Target, Scan, UserCheck, Mail, CaseSensitive, ListOrdered, CircleDot, Square, SlidersHorizontal, Image as ImageIcon, VideoIcon, Signature, PaintBucket, Route, UserRound, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
@@ -16,25 +16,27 @@ import { cn } from '@/lib/utils';
 const dataTypes = {
   'Campos Básicos': [
     { icon: User, text: 'Nome completo' },
-    { icon: Type, text: 'Email' },
+    { icon: Mail, text: 'Email' },
     { icon: Phone, text: 'Telefone' },
     { icon: Hash, text: 'CPF / CNPJ' },
     { icon: Briefcase, text: 'Cargo / profissão' },
     { icon: MessageSquare, text: 'Mensagem longa' },
+    { icon: CaseSensitive, text: 'Texto curto' },
+    { icon: ListOrdered, text: 'Número' },
   ],
   'Campos de Arquivo e Mídia': [
     { icon: Paperclip, text: 'Upload de arquivos' },
-    { icon: Gem, text: 'Imagem (upload ou câmera)' },
+    { icon: ImageIcon, text: 'Imagem (upload ou câmera)' },
     { icon: Mic, text: 'Gravação de áudio' },
-    { icon: Video, text: 'Gravação de vídeo' },
+    { icon: VideoIcon, text: 'Gravação de vídeo' },
     { icon: LinkIcon, text: 'Link (URL externa)' },
   ],
   'Campos de Escolha / Interação': [
-    { icon: List, text: 'Escolha única (Radio)' },
+    { icon: CircleDot, text: 'Escolha única (Radio)' },
     { icon: CheckSquare, text: 'Múltipla escolha (Checkbox)' },
     { icon: ChevronDown, text: 'Select dropdown' },
     { icon: Star, text: 'Avaliação (estrelas / nota)' },
-    { icon: GitBranch, text: 'Slider (arrastar valor)' },
+    { icon: SlidersHorizontal, text: 'Slider (arrastar valor)' },
   ],
   'Campos de Tempo': [
     { icon: Calendar, text: 'Data' },
@@ -42,16 +44,26 @@ const dataTypes = {
     { icon: Timer, text: 'Duração / Intervalo' },
   ],
   'Campos Visuais': [
-      { icon: Pilcrow, text: 'Assinatura (desenho)' },
+      { icon: Signature, text: 'Assinatura (desenho)' },
       { icon: Palette, text: 'Seletor de cor' },
   ],
   'Campos Automáticos / Invisíveis': [
     { icon: Fingerprint, text: 'IP do visitante' },
     { icon: LocateFixed, text: 'Localização geográfica' },
-    { icon: Waypoints, text: 'Referrer (página anterior)' },
+    { icon: Route, text: 'Referrer (URL anterior)' },
     { icon: Target, text: 'Página de origem (URL)' },
     { icon: Scan, text: 'Navegador e SO' },
+    { icon: UserRound, text: 'User Agent' },
+    { icon: Timer, text: 'Tempo na página' },
+    { icon: Route, text: 'Parâmetros UTM' },
+    { icon: Fingerprint, text: 'ID de sessão' },
     { icon: UserCheck, text: 'Visitante novo ou recorrente' },
+  ],
+   'Campos de Controle': [
+    { icon: Shield, text: 'Campo oculto (hidden)' },
+    { icon: ShieldAlert, text: 'Campo anti-spam (honeypot)' },
+    { icon: Hash, text: 'Chave de campanha ou tag' },
+    { icon: FileText, text: 'ID do formulário' },
   ],
 };
 
@@ -239,7 +251,7 @@ export default function Home() {
                         {Object.entries(dataTypes).map(([category, items]) => (
                             <div key={category}>
                                 <h3 className="text-2xl font-bold font-headline mb-6 text-center">{category}</h3>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
                                     {items.map((item, index) => (
                                         <Card key={index} className="p-4 bg-transparent border-border/80 transition-all duration-300 hover:border-primary/50 hover:bg-muted/30 hover:-translate-y-1">
                                             <div className="flex items-center gap-3">
