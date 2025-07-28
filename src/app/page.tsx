@@ -1,6 +1,7 @@
 
 'use client';
 
+import React, { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DynamicBackground } from '@/components/dynamic-background';
@@ -67,6 +68,12 @@ const dataTypes = {
   ],
 };
 
+const allItems = Object.values(dataTypes).flat();
+const row1 = allItems.slice(0, 13);
+const row2 = allItems.slice(13, 26);
+const row3 = allItems.slice(26, 38);
+
+
 const PlanCard = ({ plan, isPopular, onSelectPlan }) => (
   <Card
     className={cn(
@@ -102,13 +109,50 @@ const PlanCard = ({ plan, isPopular, onSelectPlan }) => (
   </Card>
 );
 
+const Scroller = ({ items, direction, speed }) => {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (scroller) {
+      scroller.setAttribute("data-animated", "true");
+      scroller.setAttribute("data-direction", direction);
+      scroller.style.setProperty("--animation-duration", `${speed}s`);
+
+      const scrollerInner = scroller.querySelector(".scroller__inner");
+      if (scrollerInner) {
+        Array.from(scrollerInner.children).forEach((item) => {
+          const duplicatedItem = item.cloneNode(true) as HTMLElement;
+          duplicatedItem.setAttribute("aria-hidden", "true");
+          scrollerInner.appendChild(duplicatedItem);
+        });
+      }
+    }
+  }, [direction, speed]);
+
+  return (
+    <div className="scroller" ref={scrollerRef}>
+      <div className="scroller__inner">
+        {items.map((item, index) => (
+          <Card key={index} className="p-4 bg-muted/20 border-border/50 flex-shrink-0 w-auto">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-primary/10 rounded-md">
+                <item.icon className="w-5 h-5 text-primary" />
+              </div>
+              <span className="font-medium whitespace-nowrap">{item.text}</span>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+
 export default function Home() {
 
   const handleSelectPlan = (planName: string) => {
-    // Logic to handle plan selection
     console.log(`${planName} selected`);
-    // You might want to redirect to a signup page, for example:
-    // router.push(`/signup?plan=${planName}`);
   };
 
   const plans = [
@@ -164,7 +208,6 @@ export default function Home() {
 
         <main className="flex flex-1 flex-col items-center z-10 font-headline">
 
-            {/* Hero Section */}
             <section className="flex flex-col items-center justify-center text-center min-h-screen p-4 w-full max-w-5xl mx-auto">
                 <div className="animate-fade-in-up opacity-0 [animation-fill-mode:forwards] w-full">
                     <h1 className="text-6xl md:text-7xl font-bold tracking-tighter">
@@ -187,7 +230,6 @@ export default function Home() {
                 </div>
             </section>
 
-             {/* Sobre Section */}
             <section id="about" className="w-full py-24 sm:py-32">
                 <div className="container mx-auto max-w-5xl">
                    <div className="grid md:grid-cols-2 gap-12 items-center">
@@ -214,8 +256,6 @@ export default function Home() {
                 </div>
             </section>
 
-
-            {/* Como Funciona Section */}
             <section id="how-it-works" className="w-full py-24 sm:py-32">
                 <div className="container mx-auto max-w-5xl text-center">
                     <div className="grid md:grid-cols-3 gap-8">
@@ -238,34 +278,17 @@ export default function Home() {
                 </div>
             </section>
 
-             {/* Tipos de Dados Suportados Section */}
-            <section id="features" className="w-full py-24 sm:py-32">
-                <div className="container mx-auto max-w-6xl">
-                    <div className="text-center mb-16">
-                        <h2 className="text-4xl md:text-5xl font-bold tracking-tighter">Todos os dados que você pode imaginar.</h2>
-                    </div>
-                    <div className="space-y-12">
-                        {Object.entries(dataTypes).map(([category, items]) => (
-                            <div key={category}>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                                    {items.map((item, index) => (
-                                        <Card key={index} className="p-4 bg-transparent border-border/80 transition-all duration-300 hover:border-primary/50 hover:bg-muted/30 hover:-translate-y-1">
-                                            <div className="flex items-center gap-3">
-                                                <div className="p-2 bg-primary/10 rounded-md">
-                                                    <item.icon className="w-5 h-5 text-primary" />
-                                                </div>
-                                                <span className="font-medium">{item.text}</span>
-                                            </div>
-                                        </Card>
-                                    ))}
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+            <section id="features" className="w-full py-24 sm:py-32 overflow-hidden">
+                <div className="container mx-auto max-w-6xl text-center mb-16">
+                    <h2 className="text-4xl md:text-5xl font-bold tracking-tighter">Todos os dados que você pode imaginar.</h2>
+                </div>
+                <div className="space-y-4">
+                    <Scroller items={row1} direction="right" speed={50} />
+                    <Scroller items={row2} direction="left" speed={45} />
+                    <Scroller items={row3} direction="right" speed={55} />
                 </div>
             </section>
             
-            {/* Dashboard Preview Section */}
             <section id="dashboard" className="w-full py-24 sm:py-32">
                 <div className="container mx-auto max-w-5xl text-center">
                     <div className="bg-muted/20 p-4 rounded-lg border-2 border-border/50">
@@ -287,7 +310,6 @@ export default function Home() {
                 </div>
             </section>
 
-            {/* Final CTA Section */}
             <section id="final-cta" className="w-full py-32 sm:py-48">
                 <div className="container mx-auto max-w-3xl text-center font-mono">
                     <p className="text-xl md:text-2xl">Se você tem um site, você tem tráfego.</p>
