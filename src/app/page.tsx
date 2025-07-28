@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DynamicBackground } from '@/components/dynamic-background';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { User, Type, MapPin, ShieldCheck, Hash, Paperclip, Mic, Pilcrow, Link as LinkIcon, Calendar, Star, EyeOff, FileText, MousePointerClick, BarChart, Download } from 'lucide-react';
+import { User, Type, MapPin, Hash, Paperclip, Mic, Pilcrow, Calendar, Star, FileText, MousePointerClick, BarChart, Download } from 'lucide-react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import Image from 'next/image';
@@ -14,30 +14,27 @@ const dataTypes = [
   { icon: User, text: 'Nome' },
   { icon: Type, text: 'Email' },
   { icon: MapPin, text: 'Localização' },
-  { icon: ShieldCheck, text: 'IP' },
   { icon: Hash, text: 'CPF' },
   { icon: Paperclip, text: 'Arquivo' },
   { icon: Mic, text: 'Áudio' },
   { icon: Pilcrow, text: 'Assinatura' },
-  { icon: LinkIcon, text: 'Referrer' },
   { icon: Calendar, text: 'Data/Hora' },
   { icon: Type, text: 'Mensagem' },
   { icon: Star, text: 'Avaliação' },
-  { icon: EyeOff, text: 'Campos Ocultos' },
 ];
 
 export default function Home() {
 
   return (
     <div className="relative flex min-h-screen w-full flex-col overflow-hidden text-foreground">
-        <header className="fixed top-0 left-0 right-0 z-20 p-4 sm:p-6 flex justify-between items-center">
+        <div className="absolute top-0 left-0 right-0 z-20 p-4 sm:p-6 flex justify-between items-center">
             <Link href="/plans" passHref>
               <Button variant="ghost">Planos</Button>
             </Link>
             <div className="animate-fade-in-down opacity-0 [animation-delay:0.2s] [animation-fill-mode:forwards]">
                 <ThemeToggle />
             </div>
-        </header>
+        </div>
 
         <main className="flex flex-1 flex-col items-center z-10 font-headline">
 
@@ -127,11 +124,6 @@ export default function Home() {
                                 </div>
                             </Card>
                         ))}
-                         <Card className="p-4 bg-muted/30 border-border/50 border-dashed">
-                            <div className="flex items-center gap-3">
-                                <span className="font-medium text-muted-foreground">... e mais de 20 tipos suportados</span>
-                            </div>
-                        </Card>
                     </div>
                 </div>
             </section>
