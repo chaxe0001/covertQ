@@ -26,7 +26,7 @@ const dataTypes = [
 export default function Home() {
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col overflow-hidden text-foreground bg-background">
+    <div className="relative flex min-h-screen w-full flex-col overflow-hidden text-foreground">
       <header className="absolute top-0 left-0 right-0 z-20 p-4 sm:p-6">
         <div className="container mx-auto flex justify-between items-center">
             <Link href="/" passHref>
