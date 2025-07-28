@@ -165,6 +165,17 @@ export default function Home() {
                 </div>
             </section>
         </main>
+        
+        <footer className="w-full py-8 text-center text-muted-foreground text-sm z-10">
+            <div className="container mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+                <span className="font-bold">LeadPlug</span>
+                <Link href="#" className="hover:text-foreground transition-colors">suporte</Link>
+                <Link href="#" className="hover:text-foreground transition-colors">login</Link>
+                <span>© 2025 LeadPlug</span>
+                <span>Todos os direitos reservados.</span>
+            </div>
+        </footer>
+
         <DynamicBackground />
     </div>
   );
