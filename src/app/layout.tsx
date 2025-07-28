@@ -4,8 +4,8 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Quero Ser',
-  description: 'O que você quer se tornar?',
+  title: 'LeadPlug',
+  description: 'Dados que conectam. Scripts que capturam.',
 };
 
 export default function RootLayout({
