@@ -26,15 +26,26 @@ const dataTypes = [
 export default function Home() {
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col overflow-hidden text-foreground">
-        <div className="absolute top-0 left-0 right-0 z-20 p-4 sm:p-6 flex justify-between items-center">
-            <Link href="/plans" passHref>
-              <Button variant="ghost">Planos</Button>
+    <div className="relative flex min-h-screen w-full flex-col overflow-hidden text-foreground bg-background">
+      <header className="absolute top-0 left-0 right-0 z-20 p-4 sm:p-6">
+        <div className="container mx-auto flex justify-between items-center">
+            <Link href="/" passHref>
+                <span className="text-xl font-bold">LeadPlug</span>
             </Link>
-            <div className="animate-fade-in-down opacity-0 [animation-delay:0.2s] [animation-fill-mode:forwards]">
+            <nav className="hidden md:flex items-center gap-6 text-sm">
+                <Link href="#how-it-works" className="hover:text-primary transition-colors">Como Funciona</Link>
+                <Link href="#features" className="hover:text-primary transition-colors">Recursos</Link>
+                <Link href="#" className="hover:text-primary transition-colors">Suporte</Link>
+                <Link href="#" className="hover:text-primary transition-colors">Login</Link>
+            </nav>
+            <div className="flex items-center gap-2">
+                <Button asChild>
+                    <Link href="/plans">Crie sua Conta Grátis</Link>
+                </Button>
                 <ThemeToggle />
             </div>
         </div>
+    </header>
 
         <main className="flex flex-1 flex-col items-center z-10 font-headline">
 
