@@ -5,9 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DynamicBackground } from '@/components/dynamic-background';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { ArrowRight, Check, Code, Mic, MousePointerClick, Paperclip, Pilcrow, Star, Type, User, MapPin, Hash, Link as LinkIcon, Calendar, Clock, EyeOff, ShieldCheck, FileText, BarChart, Download } from 'lucide-react';
+import { User, Type, MapPin, ShieldCheck, Hash, Paperclip, Mic, Pilcrow, Link as LinkIcon, Calendar, Star, EyeOff, FileText, MousePointerClick, BarChart, Download } from 'lucide-react';
 import Link from 'next/link';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import Image from 'next/image';
 
 const dataTypes = [
