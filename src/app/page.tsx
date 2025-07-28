@@ -29,8 +29,7 @@ const dataTypes = [
 export default function Home() {
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-transparent text-foreground">
-        <DynamicBackground />
+    <div className="relative flex min-h-screen w-full flex-col overflow-hidden text-foreground">
         <header className="fixed top-0 left-0 right-0 z-20 p-4 sm:p-6 flex justify-between items-center">
             <Link href="/plans" passHref>
               <Button variant="ghost">Planos</Button>
@@ -66,7 +65,7 @@ export default function Home() {
             </section>
 
              {/* Sobre Section */}
-            <section id="about" className="w-full py-24 sm:py-32 bg-background/90">
+            <section id="about" className="w-full py-24 sm:py-32">
                 <div className="container mx-auto max-w-5xl">
                    <div className="grid md:grid-cols-2 gap-12 items-center">
                         <div className="text-left">
@@ -94,7 +93,7 @@ export default function Home() {
 
 
             {/* Como Funciona Section */}
-            <section id="how-it-works" className="w-full py-24 sm:py-32 bg-background/90">
+            <section id="how-it-works" className="w-full py-24 sm:py-32">
                 <div className="container mx-auto max-w-5xl text-center">
                     <div className="grid md:grid-cols-3 gap-8">
                         <Card className="p-8 bg-transparent border-border text-left">
@@ -117,7 +116,7 @@ export default function Home() {
             </section>
 
              {/* Tipos de Dados Suportados Section */}
-            <section id="features" className="w-full py-24 sm:py-32 bg-background/90">
+            <section id="features" className="w-full py-24 sm:py-32">
                 <div className="container mx-auto max-w-5xl">
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                         {dataTypes.map((item, index) => (
@@ -138,7 +137,7 @@ export default function Home() {
             </section>
             
             {/* Dashboard Preview Section */}
-            <section id="dashboard" className="w-full py-24 sm:py-32 bg-background/90">
+            <section id="dashboard" className="w-full py-24 sm:py-32">
                 <div className="container mx-auto max-w-5xl text-center">
                     <div className="bg-muted/20 p-4 rounded-lg border-2 border-border/50">
                         <Image src="https://placehold.co/1200x600.png" alt="Dashboard Preview" width={1200} height={600} className="rounded-lg shadow-2xl filter grayscale" data-ai-hint="dashboard analytics" />
@@ -155,7 +154,7 @@ export default function Home() {
             </section>
 
             {/* Final CTA Section */}
-            <section id="final-cta" className="w-full py-32 sm:py-48 bg-background/90">
+            <section id="final-cta" className="w-full py-32 sm:py-48">
                 <div className="container mx-auto max-w-3xl text-center font-mono">
                     <p className="text-xl md:text-2xl">Se você tem um site, você tem tráfego.</p>
                     <p className="text-xl md:text-2xl mt-2">Com o LeadPlug, você tem controle.</p>
@@ -166,8 +165,7 @@ export default function Home() {
                 </div>
             </section>
         </main>
+        <DynamicBackground />
     </div>
   );
 }
-
-    
