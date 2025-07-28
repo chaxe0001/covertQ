@@ -126,11 +126,11 @@ export default function Home() {
             {/* Hero Section */}
             <section className="flex flex-col items-center justify-center text-center min-h-screen p-4 w-full max-w-5xl mx-auto">
                 <div className="animate-fade-in-up opacity-0 [animation-fill-mode:forwards] w-full">
-                    <h1 className="text-8xl md:text-9xl font-bold tracking-tighter">
-                        LeadPlug
-                    </h1>
-                    <p className="mt-4 text-2xl md:text-3xl text-muted-foreground tracking-tight">
+                    <h1 className="text-6xl md:text-7xl font-bold tracking-tighter">
                         Cole um script. Capture tudo.
+                    </h1>
+                    <p className="mt-4 text-xl md:text-2xl text-muted-foreground tracking-tight max-w-2xl mx-auto">
+                        O sistema de captura de dados que funciona em qualquer site, com qualquer formulário.
                     </p>
 
                     <div className="mt-12 w-full max-w-md mx-auto">
