@@ -230,32 +230,6 @@ export default function Home() {
                 </div>
             </section>
 
-            <section id="about" className="w-full py-24 sm:py-32">
-                <div className="container mx-auto max-w-5xl">
-                   <div className="grid md:grid-cols-2 gap-12 items-center">
-                        <div className="text-left">
-                            <p className="text-2xl md:text-3xl leading-tight">
-                                O LeadPlug é um sistema de coleta embutida.
-                                Crie um formulário. Cole um script. Veja os dados fluírem para o seu painel.
-                            </p>
-                        </div>
-                        <div className="bg-muted/30 p-4 rounded-lg border border-border">
-                            <pre className="text-sm text-foreground overflow-x-auto">
-                                <code>
-                                    &lt;script src="https://leadplug.io/v1/script.js"&gt;&lt;/script&gt;<br/>
-                                    &lt;script&gt;<br/>
-                                    &nbsp;&nbsp;LeadPlug.init(&#123;<br/>
-                                    &nbsp;&nbsp;&nbsp;&nbsp;formId: 'seu-id-unico',<br/>
-                                    &nbsp;&nbsp;&nbsp;&nbsp;target: '#meu-form-div'<br/>
-                                    &nbsp;&nbsp;&#125;);<br/>
-                                    &lt;/script&gt;
-                                </code>
-                            </pre>
-                        </div>
-                   </div>
-                </div>
-            </section>
-
             <section id="how-it-works" className="w-full py-24 sm:py-32">
                 <div className="container mx-auto max-w-5xl text-center">
                     <div className="grid md:grid-cols-3 gap-8">
@@ -325,5 +299,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
