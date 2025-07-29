@@ -289,21 +289,9 @@ export default function Home() {
                 </div>
             </section>
             
-            <section id="dashboard" className="w-full py-24 sm:py-32">
+            <section id="plans" className="w-full py-24 sm:py-32">
                 <div className="container mx-auto max-w-5xl text-center">
-                    <div className="bg-muted/20 p-4 rounded-lg border-2 border-border/50">
-                        <Image src="https://placehold.co/1200x600.png" alt="Dashboard Preview" width={1200} height={600} className="rounded-lg shadow-2xl filter grayscale" data-ai-hint="dashboard analytics" />
-                    </div>
-                    <h2 className="text-2xl md:text-3xl font-bold mt-12">📊 Painel de leads com:</h2>
-                    <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4 text-left">
-                       <div className="flex items-center gap-2"><FileText className="w-5 h-5 text-primary" /> Histórico completo</div>
-                       <div className="flex items-center gap-2"><MousePointerClick className="w-5 h-5 text-primary" /> Filtros por formulário</div>
-                       <div className="flex items-center gap-2"><BarChart className="w-5 h-5 text-primary" /> Origem da captura</div>
-                       <div className="flex items-center gap-2"><Download className="w-5 h-5 text-primary" /> Exportação em CSV</div>
-                    </div>
-                    <p className="mt-8 text-muted-foreground">Sem gráficos coloridos. Sem distração. Só os dados que importam.</p>
-
-                    <div className="flex flex-col lg:flex-row items-center justify-center gap-8 w-full max-w-4xl mx-auto mt-24">
+                    <div className="flex flex-col lg:flex-row items-center justify-center gap-8 w-full max-w-4xl mx-auto">
                         <PlanCard plan={plans[0]} isPopular={false} onSelectPlan={handleSelectPlan} />
                         <PlanCard plan={plans[1]} isPopular={true} onSelectPlan={handleSelectPlan} />
                     </div>
@@ -337,3 +325,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
