@@ -22,9 +22,11 @@ export default function DashboardPage() {
                     <h1 className="text-3xl font-bold font-headline">Meus Formulários</h1>
                     <p className="text-muted-foreground">Gerencie e visualize todos os seus formulários.</p>
                 </div>
-                <Button>
-                    <PlusCircle className="mr-2" />
-                    Novo Formulário
+                <Button asChild>
+                    <Link href="/dashboard/formulario">
+                        <PlusCircle className="mr-2" />
+                        Novo Formulário
+                    </Link>
                 </Button>
             </header>
 

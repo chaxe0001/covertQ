@@ -51,9 +51,11 @@ export function DashboardSidebar() {
                     })}
                 </nav>
                 <div className="px-2 lg:px-4 py-4 mt-auto border-t border-border/20">
-                     <Button variant="default" className="w-full justify-center lg:justify-start">
-                        <PlusCircle className="h-5 w-5" />
-                        <span className="hidden lg:inline ml-4">Novo Formulário</span>
+                     <Button variant="default" className="w-full justify-center lg:justify-start" asChild>
+                        <Link href="/dashboard/formulario">
+                            <PlusCircle className="h-5 w-5" />
+                            <span className="hidden lg:inline ml-4">Novo Formulário</span>
+                        </Link>
                     </Button>
                 </div>
             </TooltipProvider>
