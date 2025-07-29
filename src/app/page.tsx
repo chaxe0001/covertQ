@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DynamicBackground } from '@/components/dynamic-background';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { User, Hash, Paperclip, Mic, Calendar, Star, FileText, MousePointerClick, BarChart, Download, ArrowLeft, Zap, Flame, Users, RadioTower, ShieldQuestion, BrainCircuit, Bot, Infinity, FileDown, Globe, Phone, Briefcase, MessageSquare, CheckSquare, ChevronDown, Link as LinkIcon, Palette, Clock, Timer, Shield, Fingerprint, LocateFixed, Target, Scan, UserCheck, Mail, CaseSensitive, ListOrdered, CircleDot, ImageIcon, VideoIcon, Signature, Route, UserRound, ShieldAlert, SlidersHorizontal } from 'lucide-react';
+import { User, Hash, Paperclip, Mic, Calendar, Star, FileText, MousePointerClick, BarChart, Download, ArrowLeft, Zap, Flame, Users, RadioTower, ShieldQuestion, BrainCircuit, Bot, Infinity, FileDown, Globe, Phone, Briefcase, MessageSquare, CheckSquare, ChevronDown, Link as LinkIcon, Palette, Clock, Timer, Shield, Fingerprint, LocateFixed, Target, Scan, UserCheck, Mail, CaseSensitive, ListOrdered, CircleDot, ImageIcon, VideoIcon, Signature, Route, UserRound, ShieldAlert, SlidersHorizontal, Filter } from 'lucide-react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
@@ -230,6 +230,26 @@ export default function Home() {
                 </div>
             </section>
 
+            <section id="plans" className="w-full py-24 sm:py-32">
+              <div className="container mx-auto max-w-5xl text-center mb-16">
+                <h2 className="text-4xl md:text-5xl font-bold tracking-tighter mb-4 flex items-center justify-center gap-4">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-primary"><path d="M12 2L2 7V17L12 22L22 17V7L12 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M2 7L12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M12 12V22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M22 7L12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M17 4.5L7 9.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  Painel de leads com:
+                </h2>
+                <div className="flex justify-center flex-wrap gap-x-8 gap-y-2 text-muted-foreground">
+                  <span className="flex items-center gap-2"><FileText size={16} /> Histórico completo</span>
+                  <span className="flex items-center gap-2"><Filter size={16} /> Filtros por formulário</span>
+                  <span className="flex items-center gap-2"><BarChart size={16} /> Origem da captura</span>
+                  <span className="flex items-center gap-2"><Download size={16} /> Exportação em CSV</span>
+                </div>
+                <p className="mt-4 text-md text-muted-foreground">Sem gráficos coloridos. Sem distração. Só os dados que importam.</p>
+              </div>
+              <div className="container mx-auto flex flex-col lg:flex-row items-center justify-center gap-8 w-full max-w-4xl">
+                <PlanCard plan={plans[0]} isPopular={false} onSelectPlan={handleSelectPlan} />
+                <PlanCard plan={plans[1]} isPopular={true} onSelectPlan={handleSelectPlan} />
+              </div>
+            </section>
+
             <section id="how-it-works" className="w-full py-24 sm:py-32">
                 <div className="container mx-auto max-w-5xl text-center">
                     <div className="grid md:grid-cols-3 gap-8">
@@ -290,3 +310,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
