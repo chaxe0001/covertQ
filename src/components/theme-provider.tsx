@@ -11,26 +11,20 @@ type ThemeProviderState = {
 
 const ThemeProviderContext = createContext<ThemeProviderState | undefined>(undefined)
 
-export function ThemeProvider({ children, defaultTheme = 'dark' }: { children: React.ReactNode; defaultTheme?: Theme }) {
-  const [theme, setTheme] = useState<Theme>(defaultTheme);
+export function ThemeProvider({ children, defaultTheme = 'dark', storageKey = 'vite-ui-theme' }: { children: React.ReactNode; defaultTheme?: Theme, storageKey?: string }) {
+  const [theme, setTheme] = useState<Theme>(
+    () => (typeof window !== 'undefined' ? (localStorage.getItem(storageKey) as Theme) : undefined) || defaultTheme
+  )
 
   useEffect(() => {
-    const storedTheme = localStorage.getItem('theme') as Theme | null
-    if (storedTheme) {
-        setTheme(storedTheme)
-    } else {
-        setTheme(defaultTheme);
-    }
-  }, [defaultTheme]);
-
-  useEffect(() => {
-    document.documentElement.classList.remove('light', 'dark');
-    document.documentElement.classList.add(theme);
-    localStorage.setItem('theme', theme);
-  }, [theme]);
+    const root = window.document.documentElement
+    root.classList.remove('light', 'dark')
+    root.classList.add(theme)
+    localStorage.setItem(storageKey, theme)
+  }, [theme, storageKey])
 
   const toggleTheme = () => {
-    setTheme((prevTheme) => (prevTheme === 'light' ? 'dark' : 'light'));
+    setTheme((prevTheme) => (prevTheme === 'light' ? 'dark' : 'light'))
   }
   
   const value = useMemo(() => ({ theme, setTheme, toggleTheme }), [theme]);
