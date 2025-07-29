@@ -263,15 +263,6 @@ export default function Home() {
                 </div>
             </section>
             
-            <section id="plans" className="w-full py-24 sm:py-32">
-                <div className="container mx-auto max-w-5xl text-center">
-                    <div className="flex flex-col lg:flex-row items-center justify-center gap-8 w-full max-w-4xl mx-auto">
-                        <PlanCard plan={plans[0]} isPopular={false} onSelectPlan={handleSelectPlan} />
-                        <PlanCard plan={plans[1]} isPopular={true} onSelectPlan={handleSelectPlan} />
-                    </div>
-                </div>
-            </section>
-
             <section id="final-cta" className="w-full py-32 sm:py-48">
                 <div className="container mx-auto max-w-3xl text-center font-mono">
                     <p className="text-xl md:text-2xl">Se você tem um site, você tem tráfego.</p>
