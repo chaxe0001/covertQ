@@ -10,6 +10,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 
 const navItems = [
     { href: '/dashboard', icon: LayoutGrid, label: 'Meus Formulários' },
+    { href: '/dashboard/formulario', icon: FileText, label: 'Novo Formulário' },
     { href: '/dashboard/leads', icon: Users, label: 'Leads' },
     { href: '/dashboard/settings', icon: Settings, label: 'Configurações' },
 ];
@@ -29,6 +30,29 @@ export function DashboardSidebar() {
                 <nav className="flex-1 px-2 lg:px-4 py-4 space-y-2">
                     {navItems.map((item) => {
                         const isActive = pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard');
+                        
+                        if (item.href === '/dashboard/formulario') {
+                           return (
+                             <Tooltip key={item.href} delayDuration={0}>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        asChild
+                                        variant={'default'}
+                                        className="w-full justify-center lg:justify-start bg-primary/90 hover:bg-primary glow-effect"
+                                    >
+                                        <Link href={item.href}>
+                                            <PlusCircle className="h-5 w-5" />
+                                            <span className="hidden lg:inline ml-4">{item.label}</span>
+                                        </Link>
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="right" className="flex items-center gap-4 lg:hidden">
+                                    {item.label}
+                                </TooltipContent>
+                            </Tooltip>
+                           )
+                        }
+
                         return (
                             <Tooltip key={item.href} delayDuration={0}>
                                 <TooltipTrigger asChild>
@@ -50,14 +74,6 @@ export function DashboardSidebar() {
                         );
                     })}
                 </nav>
-                <div className="px-2 lg:px-4 py-4 mt-auto border-t border-border/20">
-                     <Button variant="default" className="w-full justify-center lg:justify-start" asChild>
-                        <Link href="/dashboard/formulario">
-                            <PlusCircle className="h-5 w-5" />
-                            <span className="hidden lg:inline ml-4">Novo Formulário</span>
-                        </Link>
-                    </Button>
-                </div>
             </TooltipProvider>
         </aside>
     );
