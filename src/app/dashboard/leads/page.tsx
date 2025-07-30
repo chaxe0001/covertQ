@@ -126,7 +126,7 @@ export default function LeadsPage() {
     }, [columnVisibility]);
 
     return (
-        <div className="flex flex-col p-8">
+        <div className="p-8">
             <header className="flex items-center justify-between pb-4 border-b border-border/20">
                 <div>
                     <h1 className="text-2xl font-bold font-headline">Leads: Formulário Principal</h1>

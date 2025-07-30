@@ -16,7 +16,7 @@ export default function DashboardPage() {
     ];
 
     return (
-        <div className="flex flex-col p-8">
+        <div className="p-8">
             <header className="flex items-center justify-between pb-4 border-b border-border/20">
                 <div>
                     <h1 className="text-3xl font-bold font-headline">Meus Formulários</h1>

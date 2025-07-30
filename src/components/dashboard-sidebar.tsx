@@ -29,7 +29,7 @@ export function DashboardSidebar() {
     const { state } = useSidebar();
 
     return (
-        <Sidebar collapsible="icon">
+        <Sidebar>
           <SidebarHeader>
              <Link href="/dashboard" className="flex items-center gap-2">
                 <Bot className="h-6 w-6 text-primary" />
@@ -46,19 +46,19 @@ export function DashboardSidebar() {
                   const isActive = pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard');
                   return (
                     <SidebarMenuItem key={item.href}>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <SidebarMenuButton asChild variant={isActive ? 'secondary' : 'ghost'} className="w-full justify-center lg:justify-start">
-                                    <Link href={item.href}>
-                                        <item.icon className="h-5 w-5" />
-                                        <span className={cn("transition-opacity duration-200", state === 'collapsed' ? 'lg:opacity-0' : 'lg:opacity-100 ml-4')}>{item.label}</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                            </TooltipTrigger>
-                            <TooltipContent side="right" hidden={state !== 'collapsed'}>
-                                {item.label}
-                            </TooltipContent>
-                        </Tooltip>
+                      <Tooltip>
+                          <TooltipTrigger asChild>
+                              <SidebarMenuButton asChild variant={isActive ? 'secondary' : 'ghost'} className="w-full justify-start">
+                                  <Link href={item.href}>
+                                      <item.icon className="h-5 w-5" />
+                                      <span className={cn("transition-opacity duration-200 ml-4", state === 'collapsed' ? 'opacity-0' : 'opacity-100')}>{item.label}</span>
+                                  </Link>
+                              </SidebarMenuButton>
+                          </TooltipTrigger>
+                          <TooltipContent side="right" hidden={state !== 'collapsed'}>
+                              {item.label}
+                          </TooltipContent>
+                      </Tooltip>
                     </SidebarMenuItem>
                   )
               })}
