@@ -26,6 +26,8 @@ import {
   Signature,
   Calendar,
   X,
+  Monitor,
+  Smartphone,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -112,8 +114,8 @@ const FormCard = () => (
 );
 
 const WebsitePreview = ({ children }) => (
-  <div className="w-full h-full bg-slate-100 dark:bg-gray-900/30 overflow-y-auto p-4 sm:p-8">
-    <div className="max-w-5xl mx-auto bg-background/50 rounded-lg border border-border/30 shadow-2xl overflow-hidden">
+  <div className="w-full h-full bg-slate-100 dark:bg-gray-900/30 overflow-y-auto">
+    <div className="w-full h-full mx-auto bg-background/50 rounded-lg border border-border/30 shadow-2xl overflow-hidden">
       <header className="flex justify-between items-center py-3 px-6 border-b border-border/30">
         <div className="flex items-center gap-2">
             <span className="w-3 h-3 bg-red-500 rounded-full"></span>
@@ -139,21 +141,62 @@ const WebsitePreview = ({ children }) => (
 
 export default function EditorPage() {
   const [isPreview, setIsPreview] = useState(false);
+  const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
 
   if (isPreview) {
       return (
-        <div className="w-screen h-screen flex flex-col items-center justify-center relative bg-muted/50">
-             <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={() => setIsPreview(false)}
-                className="absolute top-4 right-4 z-20 bg-background/80 backdrop-blur-sm"
-              >
-                <X className="mr-2 h-4 w-4" /> Voltar ao Editor
-            </Button>
-            <WebsitePreview>
-                <FormCard />
-            </WebsitePreview>
+        <div className="w-screen h-screen flex flex-col items-center justify-center relative bg-muted/50 p-4 overflow-hidden">
+             <div className="absolute top-4 right-4 z-30 flex items-center gap-4">
+                <div className="flex items-center gap-1 bg-background p-1 rounded-lg border border-border/30">
+                    <Button 
+                        variant={previewDevice === 'pc' ? 'secondary' : 'ghost'} 
+                        size="icon" 
+                        onClick={() => setPreviewDevice('pc')}
+                        className="h-9 w-9"
+                    >
+                        <Monitor className="h-5 w-5" />
+                    </Button>
+                    <Button 
+                        variant={previewDevice === 'mobile' ? 'secondary' : 'ghost'} 
+                        size="icon" 
+                        onClick={() => setPreviewDevice('mobile')}
+                        className="h-9 w-9"
+                    >
+                        <Smartphone className="h-5 w-5" />
+                    </Button>
+                </div>
+                <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => setIsPreview(false)}
+                    className="bg-background/80 backdrop-blur-sm"
+                >
+                    <X className="mr-2 h-4 w-4" /> Voltar ao Editor
+                </Button>
+            </div>
+            
+            <div className={cn(
+              "transition-all duration-300 ease-in-out flex items-center justify-center",
+              previewDevice === 'pc' ? 'w-full h-full' : 'w-auto h-full'
+            )}>
+              <div className={cn(
+                "relative transition-all duration-300 ease-in-out",
+                 previewDevice === 'pc' 
+                    ? 'w-full h-full' 
+                    : 'w-[390px] h-[844px] border-[14px] border-black rounded-[50px] shadow-2xl bg-black'
+              )}>
+                {previewDevice === 'mobile' && (
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-8 bg-black rounded-b-2xl z-20">
+                      <div className="w-16 h-2 bg-gray-800 rounded-full mx-auto mt-2"></div>
+                    </div>
+                )}
+                 <div className={cn("w-full h-full", previewDevice === 'mobile' && 'rounded-[36px] overflow-hidden')}>
+                    <WebsitePreview>
+                        <FormCard />
+                    </WebsitePreview>
+                 </div>
+              </div>
+            </div>
         </div>
       )
   }
