@@ -146,7 +146,7 @@ export default function EditorPage() {
   if (isPreview) {
       return (
         <div className="w-screen h-screen flex flex-col bg-muted/50 overflow-hidden">
-             <div className="w-full p-4 flex justify-end items-center gap-4 z-30 bg-background/20 backdrop-blur-sm border-b border-border/30">
+             <header className="w-full p-4 flex justify-end items-center gap-4 z-30 bg-background/20 backdrop-blur-sm border-b border-border/30">
                 <div className="flex items-center gap-1 bg-background p-1 rounded-lg border border-border/30">
                     <Button 
                         variant={previewDevice === 'pc' ? 'secondary' : 'ghost'} 
@@ -173,7 +173,7 @@ export default function EditorPage() {
                 >
                     <X className="mr-2 h-4 w-4" /> Voltar ao Editor
                 </Button>
-            </div>
+            </header>
             
             <div className="flex-1 flex items-center justify-center p-4">
               <div className={cn(
