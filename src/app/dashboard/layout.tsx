@@ -9,9 +9,9 @@ export default function DashboardLayout({
 }) {
   return (
     <SidebarProvider>
-      <div className="bg-background min-h-screen">
+      <div className="bg-background min-h-screen flex">
         <DashboardSidebar />
-        <main className="pl-0 md:pl-16 lg:pl-64 transition-all duration-300 ease-in-out">
+        <main className="flex-1 pl-16 lg:pl-64 transition-all duration-300 ease-in-out">
           {children}
         </main>
       </div>

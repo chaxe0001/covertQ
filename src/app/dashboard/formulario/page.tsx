@@ -10,7 +10,7 @@ import Link from 'next/link';
 
 export default function FormularioPage() {
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex flex-col h-full">
       <header className="flex items-center justify-between pb-4 border-b border-border/20 p-8">
         <div className="flex items-center gap-4">
             <Button variant="outline" size="icon" asChild>

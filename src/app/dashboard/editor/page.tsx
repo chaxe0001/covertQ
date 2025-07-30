@@ -99,7 +99,7 @@ const fieldGroups = [
 
 export default function EditorPage() {
   return (
-    <div className="flex h-screen bg-background">
+    <div className="flex h-full bg-background">
       {/* Sidebar com os campos */}
       <aside className="w-80 border-r border-border/20 flex flex-col">
         <header className="p-4 border-b border-border/20">

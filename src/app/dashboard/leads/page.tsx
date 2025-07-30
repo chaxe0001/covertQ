@@ -126,7 +126,7 @@ export default function LeadsPage() {
     }, [columnVisibility]);
 
     return (
-        <div className="flex flex-col h-screen">
+        <div className="flex flex-col h-full">
             <header className="flex items-center justify-between pb-4 border-b border-border/20 p-8">
                 <div>
                     <h1 className="text-2xl font-bold font-headline">Leads: Formulário Principal</h1>
@@ -176,7 +176,7 @@ export default function LeadsPage() {
                 </DropdownMenu>
             </div>
 
-            <div className="flex-1 overflow-x-auto px-8">
+            <div className="flex-1 overflow-x-auto px-8 pb-8">
                 <Card className="border-border/20 bg-card/30 backdrop-blur-sm min-w-full">
                     <CardContent className="p-0">
                         <Table>
