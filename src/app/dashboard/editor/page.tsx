@@ -103,7 +103,7 @@ const allFields = fieldGroups.flatMap(g => g.fields);
 
 const DraggableField = ({ field }) => {
     const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
-        id: `draggable-${field.id}`,
+        id: field.id, // Use the static ID for initial drag
         data: { field, isDraggableField: true },
     });
 
@@ -281,31 +281,83 @@ export default function EditorPage() {
   const [isPreview, setIsPreview] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
   const [formFields, setFormFields] = useState([]);
+  const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
+
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveId(event.active.id);
+  };
   
-  const handleDragEnd = (event: DragEndEvent) => {
+  const handleDragOver = (event: DragOverEvent) => {
     const { active, over } = event;
 
     if (!over) return;
     
-    // Handle adding a new field from the sidebar
     const isDraggableField = active.data.current?.isDraggableField;
-    if (isDraggableField && over.id === 'droppable-form') {
+    const isOverForm = over.id === 'droppable-form';
+
+    // Check if it's a new field being dragged over the form
+    if (isDraggableField && isOverForm) {
         const fieldData = active.data.current.field;
-        setFormFields(fields => [...fields, {
-            ...fieldData,
-            id: `${fieldData.id}-${Date.now()}` // Ensure unique ID
-        }]);
+        
+        // Check if this field type is already being dragged
+        const isAlreadyInForm = formFields.some(f => f.id === active.id);
+        
+        if (!isAlreadyInForm) {
+            const newField = {
+                ...fieldData,
+                id: active.id // Temporarily use the original ID
+            };
+            // Add a placeholder
+            setFormFields(currentFields => [...currentFields, newField]);
+        }
+    }
+  };
+
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    setActiveId(null);
+
+    if (!over) {
+        // If dragged to a non-droppable area, remove it if it was a temporary add
+         if (active.data.current?.isDraggableField) {
+            setFormFields(fields => fields.filter(f => f.id !== active.id));
+        }
         return;
     }
+    
+    const isDraggableField = active.data.current?.isDraggableField;
+
+    // Finalize adding a new field
+    if (isDraggableField) {
+        const fieldData = active.data.current.field;
+        const newId = `${fieldData.id}-${Date.now()}`;
+        
+        setFormFields(fields => {
+            const tempItemIndex = fields.findIndex(f => f.id === active.id);
+            if(tempItemIndex > -1) {
+                const newFields = [...fields];
+                newFields[tempItemIndex] = { ...fieldData, id: newId };
+                return newFields;
+            }
+            // If it wasn't added in dragOver for some reason, add it now
+            if (over.id === 'droppable-form') {
+                 return [...fields, { ...fieldData, id: newId }];
+            }
+            return fields;
+        });
+        return;
+    }
+
 
     // Handle reordering existing fields
     const activeId = active.id;
     const overId = over.id;
 
-    if (activeId !== overId) {
+    if (activeId !== overId && over.id !== 'droppable-form') {
         const oldIndex = formFields.findIndex((f) => f.id === activeId);
         const newIndex = formFields.findIndex((f) => f.id === overId);
-
+        
         if (oldIndex !== -1 && newIndex !== -1) {
             setFormFields((items) => arrayMove(items, oldIndex, newIndex));
         }
@@ -372,7 +424,12 @@ export default function EditorPage() {
   }
 
   return (
-    <DndContext onDragEnd={handleDragEnd} collisionDetection={closestCenter}>
+    <DndContext 
+        onDragStart={handleDragStart}
+        onDragOver={handleDragOver}
+        onDragEnd={handleDragEnd}
+        collisionDetection={closestCenter}
+    >
     <div className="flex h-screen bg-background">
       {/* Sidebar com os campos */}
       <aside className="w-80 border-r border-border/20 flex flex-col bg-card">
@@ -432,3 +489,4 @@ export default function EditorPage() {
     </DndContext>
   );
 }
+
