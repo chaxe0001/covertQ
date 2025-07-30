@@ -162,16 +162,15 @@ export default function EditorPage() {
                     >
                         <Smartphone className="h-5 w-5" />
                     </Button>
+                    <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => setIsPreview(false)}
+                        className="bg-background/80 backdrop-blur-sm"
+                    >
+                        <X className="mr-2 h-4 w-4" /> Voltar ao Editor
+                    </Button>
                 </div>
-                
-                <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={() => setIsPreview(false)}
-                    className="bg-background/80 backdrop-blur-sm ml-auto"
-                >
-                    <X className="mr-2 h-4 w-4" /> Voltar ao Editor
-                </Button>
             </header>
             
             <div className="flex items-center justify-center overflow-auto">
