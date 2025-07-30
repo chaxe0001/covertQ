@@ -128,10 +128,6 @@ const WebsitePreview = ({ children }) => (
         </div>
       </header>
       <main className="p-8 sm:p-16">
-        <h1 className="text-4xl font-bold font-headline text-foreground">Fale Conosco</h1>
-        <p className="mt-4 max-w-2xl text-muted-foreground">
-          Adoraríamos ouvir de você. Preencha o formulário abaixo e nossa equipe entrará em contato o mais breve possível.
-        </p>
         <div className="mt-12">
             {children}
         </div>
