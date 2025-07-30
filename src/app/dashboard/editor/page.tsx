@@ -239,8 +239,10 @@ const FormCard = ({ formFields, setFormFields, styles }) => {
         maxWidth: `${styles.maxWidth}%`,
     };
 
+    const hasBorder = styles.formBgColor !== '#0f0f0f';
+
     return (
-        <Card ref={setNodeRef} style={formStyle} className={cn("w-full bg-card/80 backdrop-blur-sm border-border/30 mx-auto transition-all m-4", isOver && "border-primary shadow-primary/20 shadow-lg")}>
+        <Card ref={setNodeRef} style={formStyle} className={cn("w-full bg-card/80 backdrop-blur-sm mx-auto transition-all m-4", isOver && "border-primary shadow-primary/20 shadow-lg", hasBorder && "border-border/30")}>
             <CardHeader>
                 <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor }}>Contato</CardTitle>
                 <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor }}>
@@ -273,7 +275,7 @@ const FormCard = ({ formFields, setFormFields, styles }) => {
 
 
 const WebsitePreview = ({ children }) => (
-  <div className="w-full h-full bg-background overflow-y-auto rounded-lg border border-border/30 shadow-2xl">
+  <div className="w-full h-full bg-background overflow-y-auto rounded-lg border border-border/30 shadow-2xl" style={{ backgroundColor: '#0f0f0f' }}>
       <header className="flex justify-between items-center py-3 px-6 border-b border-border/30 sticky top-0 bg-background/80 backdrop-blur-sm z-10">
         <div className="flex items-center gap-2">
             <span className="w-3 h-3 bg-red-500 rounded-full"></span>
@@ -340,11 +342,14 @@ export default function EditorPage() {
     const isDraggableField = active.data.current?.isDraggableField;
     const isOverForm = over.id === 'droppable-form';
     
-    const isPlaceholder = formFields.some(f => f.id === active.id);
-
-    if (isDraggableField && isOverForm && !isPlaceholder) {
+    // Check if it's a new field being dragged over the form
+    if (isDraggableField && isOverForm) {
         const fieldData = active.data.current.field;
-        setFormFields(currentFields => [...currentFields, { ...fieldData, id: active.id }]);
+        // Check if a temporary placeholder for this field already exists
+        const isPlaceholder = formFields.some(f => f.id === active.id);
+        if (!isPlaceholder) {
+             setFormFields(currentFields => [...currentFields, { ...fieldData, id: active.id }]);
+        }
     }
   };
 
@@ -352,12 +357,11 @@ export default function EditorPage() {
       const { active, over } = event;
       setActiveId(null);
   
-      if (active.data.current?.isDraggableField && !over) {
-          setFormFields((fields) => fields.filter((f) => f.id !== active.id));
+      // Dragged outside of any droppable area
+      if (!over) {
+          setFormFields((fields) => fields.filter((f) => f.id !== active.id || !active.data.current?.isDraggableField));
           return;
       }
-  
-      if (!over) return;
   
       const isDraggableField = active.data.current?.isDraggableField;
       const activeId = active.id;
@@ -366,26 +370,30 @@ export default function EditorPage() {
       setFormFields((fields) => {
           const oldIndex = fields.findIndex((f) => f.id === activeId);
           
-          if (isDraggableField && oldIndex !== -1) {
-              const fieldData = active.data.current.field;
-              const newId = `${fieldData.id}-${Date.now()}`;
-              const newFields = [...fields];
-              
-              const overIndex = fields.findIndex((f) => f.id === overId);
-              
-              const finalIndex = overIndex !== -1 ? overIndex : newFields.length -1;
-              newFields[oldIndex] = { ...fieldData, id: newId };
-              
-              if (oldIndex !== finalIndex) {
-                   return arrayMove(newFields, oldIndex, finalIndex);
-              }
+          if (oldIndex !== -1) {
+              if (isDraggableField) {
+                  // Finalizing a new field drop
+                  const fieldData = active.data.current.field;
+                  const newId = `${fieldData.id}-${Date.now()}`;
+                  const newFields = [...fields];
+                  
+                  // Find drop position
+                   const overIndex = fields.findIndex((f) => f.id === overId);
+                   const finalIndex = overIndex !== -1 ? (overId === 'droppable-form' ? newFields.length-1 : overIndex) : newFields.length -1;
+                 
+                  newFields[oldIndex] = { ...fieldData, id: newId };
+                  
+                  if (oldIndex !== finalIndex) {
+                       return arrayMove(newFields, oldIndex, finalIndex);
+                  }
+                  return newFields;
 
-              return newFields;
-
-          } else if (!isDraggableField && activeId !== overId) { 
-              const newIndex = fields.findIndex((item) => item.id === overId);
-              if (oldIndex !== -1 && newIndex !== -1) {
-                  return arrayMove(fields, oldIndex, newIndex);
+              } else if (activeId !== overId) { 
+                  // Reordering an existing field
+                  const newIndex = fields.findIndex((item) => item.id === overId);
+                  if (newIndex !== -1) {
+                      return arrayMove(fields, oldIndex, newIndex);
+                  }
               }
           }
           return fields;
