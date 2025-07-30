@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowLeft,
   Save,
@@ -39,79 +39,210 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui/accordion"
+} from "@/components/ui/accordion";
 import { cn } from '@/lib/utils';
+import { DndContext, useDraggable, useDroppable, closestCenter, DragEndEvent, DragStartEvent, DragOverEvent } from '@dnd-kit/core';
+import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 const fieldGroups = [
     {
         name: 'Campos de Contato',
         icon: User,
         fields: [
-            { name: 'Nome', icon: User },
-            { name: 'Email', icon: Mail },
-            { name: 'Telefone', icon: Phone },
+            { id: 'contact-name', name: 'Nome', icon: User, type: 'text' },
+            { id: 'contact-email', name: 'Email', icon: Mail, type: 'email' },
+            { id: 'contact-phone', name: 'Telefone', icon: Phone, type: 'tel' },
         ]
     },
     {
         name: 'Campos de Texto',
         icon: CaseSensitive,
         fields: [
-            { name: 'Texto Curto', icon: CaseSensitive },
-            { name: 'Texto Longo', icon: MessageSquare },
-            { name: 'Número', icon: ListOrdered },
+            { id: 'text-short', name: 'Texto Curto', icon: CaseSensitive, type: 'text' },
+            { id: 'text-long', name: 'Texto Longo', icon: MessageSquare, type: 'textarea' },
+            { id: 'text-number', name: 'Número', icon: ListOrdered, type: 'number' },
         ]
     },
     {
         name: 'Campos de Escolha',
         icon: CheckSquare,
         fields: [
-            { name: 'Escolha Única', icon: CircleDot },
-            { name: 'Múltipla Escolha', icon: CheckSquare },
-            { name: 'Dropdown', icon: ChevronDown },
+            { id: 'choice-single', name: 'Escolha Única', icon: CircleDot, type: 'radio' },
+            { id: 'choice-multiple', name: 'Múltipla Escolha', icon: CheckSquare, type: 'checkbox' },
+            { id: 'choice-dropdown', name: 'Dropdown', icon: ChevronDown, type: 'select' },
         ]
     },
     {
         name: 'Campos de Mídia',
         icon: ImageIcon,
         fields: [
-            { name: 'Upload de Arquivo', icon: Paperclip },
-            { name: 'Upload de Imagem', icon: ImageIcon },
-            { name: 'Gravação de Vídeo', icon: VideoIcon },
+            { id: 'media-file', name: 'Upload de Arquivo', icon: Paperclip, type: 'file' },
+            { id: 'media-image', name: 'Upload de Imagem', icon: ImageIcon, type: 'file', accept: 'image/*' },
+            { id: 'media-video', name: 'Gravação de Vídeo', icon: VideoIcon, type: 'unsupported' },
         ]
     },
     {
         name: 'Outros Campos',
         icon: PlusCircle,
         fields: [
-            { name: 'Data', icon: Calendar },
-            { name: 'Avaliação', icon: Star },
-            { name: 'Assinatura', icon: Signature },
-            { name: 'Link', icon: LinkIcon },
+            { id: 'other-date', name: 'Data', icon: Calendar, type: 'date' },
+            { id: 'other-rating', name: 'Avaliação', icon: Star, type: 'rating' },
+            { id: 'other-signature', name: 'Assinatura', icon: Signature, type: 'unsupported' },
+            { id: 'other-link', name: 'Link', icon: LinkIcon, type: 'url' },
         ]
     }
 ];
 
-const FormCard = () => (
-    <Card className="max-w-xl w-full bg-card/80 backdrop-blur-sm border-border/30 mx-auto">
-        <CardHeader>
-            <CardTitle>Contato</CardTitle>
-            <CardDescription>Preencha os campos abaixo para entrar em contato.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-            <div className="space-y-2">
-                <Label htmlFor="name">Nome Completo</Label>
-                <Input id="name" placeholder="Digite seu nome completo" />
+const allFields = fieldGroups.flatMap(g => g.fields);
+
+const DraggableField = ({ field }) => {
+    const { attributes, listeners, setNodeRef, transform } = useDraggable({
+        id: `draggable-${field.id}`,
+        data: { field },
+    });
+
+    const style = transform ? {
+        transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
+        zIndex: 999,
+    } : undefined;
+
+    return (
+        <div 
+            ref={setNodeRef} 
+            style={style} 
+            {...listeners} 
+            {...attributes}
+            className="flex items-center gap-3 p-3 rounded-md bg-muted/50 cursor-grab active:cursor-grabbing border border-transparent hover:border-primary/50 transition-colors"
+        >
+            <GripVertical className="h-5 w-5 text-muted-foreground" />
+            <field.icon className="h-5 w-5 text-muted-foreground" />
+            <span className="text-sm font-medium">{field.name}</span>
+        </div>
+    );
+};
+
+
+const FormFieldComponent = ({ field }) => {
+    const commonProps = {
+        id: field.id,
+        placeholder: field.name,
+    };
+    switch (field.type) {
+        case 'textarea':
+            return <Textarea {...commonProps} />;
+        case 'select':
+            return (
+                <Select>
+                    <SelectTrigger id={field.id}>
+                        <SelectValue placeholder={`Selecione ${field.name.toLowerCase()}`} />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="option1">Opção 1</SelectItem>
+                        <SelectItem value="option2">Opção 2</SelectItem>
+                    </SelectContent>
+                </Select>
+            );
+        case 'checkbox':
+            return <div className="flex items-center space-x-2"><Checkbox id={field.id} /><label htmlFor={field.id}>{field.name}</label></div>;
+        case 'radio':
+            return (
+                <RadioGroup defaultValue="option-one">
+                    <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="option-one" id="r1" />
+                        <Label htmlFor="r1">Opção 1</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="option-two" id="r2" />
+                        <Label htmlFor="r2">Opção 2</Label>
+                    </div>
+                </RadioGroup>
+            );
+        case 'rating':
+            return <div className="flex items-center gap-1">{[...Array(5)].map((_, i) => <Star key={i} className="h-6 w-6 text-yellow-400" />)}</div>;
+        default:
+            return <Input {...commonProps} type={field.type} accept={field.accept} />;
+    }
+};
+
+const SortableFormField = ({ field, onRemove }) => {
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+    } = useSortable({ id: field.id });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+    };
+
+    return (
+        <div ref={setNodeRef} style={style} {...attributes} className="p-4 bg-muted/30 rounded-lg relative group">
+            <div className="flex items-start gap-4">
+                <div {...listeners} className="cursor-grab pt-2">
+                   <GripVertical className="h-5 w-5 text-muted-foreground" />
+                </div>
+                <div className="w-full space-y-2">
+                    <Label htmlFor={field.id}>{field.name}</Label>
+                    <FormFieldComponent field={field} />
+                </div>
             </div>
-            <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="seu.email@exemplo.com" />
-            </div>
-        </CardContent>
-        <CardFooter>
-            <Button type="submit" className="w-full">Enviar Mensagem</Button>
-        </CardFooter>
-    </Card>
-);
+            <Button
+                variant="ghost"
+                size="icon"
+                className="absolute top-2 right-2 h-6 w-6 opacity-0 group-hover:opacity-100"
+                onClick={() => onRemove(field.id)}
+            >
+                <X className="h-4 w-4" />
+            </Button>
+        </div>
+    );
+};
+
+const FormCard = ({ formFields, setFormFields }) => {
+    const { setNodeRef, isOver } = useDroppable({
+        id: 'droppable-form',
+    });
+
+    const removeField = (id) => {
+        setFormFields(fields => fields.filter(f => f.id !== id));
+    };
+
+    return (
+        <Card ref={setNodeRef} className={cn("max-w-xl w-full bg-card/80 backdrop-blur-sm border-border/30 mx-auto transition-all", isOver && "border-primary shadow-primary/20 shadow-lg")}>
+            <CardHeader>
+                <CardTitle>Contato</CardTitle>
+                <CardDescription>Preencha os campos abaixo para entrar em contato.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                {formFields.length === 0 ? (
+                    <div className="text-center text-muted-foreground py-12 border-2 border-dashed border-border/50 rounded-lg">
+                        <p>Arraste e solte os campos aqui</p>
+                    </div>
+                ) : (
+                    <SortableContext items={formFields.map(f => f.id)} strategy={verticalListSortingStrategy}>
+                        <div className="space-y-4">
+                            {formFields.map(field => (
+                                <SortableFormField key={field.id} field={field} onRemove={removeField} />
+                            ))}
+                        </div>
+                    </SortableContext>
+                )}
+            </CardContent>
+            <CardFooter>
+                <Button type="submit" className="w-full">Enviar Mensagem</Button>
+            </CardFooter>
+        </Card>
+    );
+};
+
 
 const WebsitePreview = ({ children }) => (
   <div className="w-full h-full bg-background overflow-y-auto rounded-lg border border-border/30 shadow-2xl">
@@ -140,43 +271,87 @@ const WebsitePreview = ({ children }) => (
 export default function EditorPage() {
   const [isPreview, setIsPreview] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
+  const [formFields, setFormFields] = useState([]);
+  const [activeDragId, setActiveDragId] = useState(null);
+
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveDragId(event.active.id);
+  };
+  
+  const handleDragOver = (event: DragOverEvent) => {
+      const { active, over } = event;
+      if (!over || !active.id.toString().startsWith('draggable-')) return;
+      
+      const isOverDroppable = over.id === 'droppable-form';
+      if (!isOverDroppable) return;
+
+      const fieldExists = formFields.some(f => f.id === active.data.current.field.id);
+      if (!fieldExists) {
+        setFormFields(fields => [...fields, active.data.current.field]);
+      }
+  }
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    setActiveDragId(null);
+    if (active.id.toString().startsWith('draggable-') && over?.id !== 'droppable-form') {
+        const fieldId = active.data.current.field.id;
+        setFormFields(fields => fields.filter(f => f.id !== fieldId));
+    }
+    
+    if (active.id !== over?.id && over?.id) {
+        const oldIndex = formFields.findIndex(f => f.id === active.id);
+        const newIndex = formFields.findIndex(f => f.id === over.id);
+
+        if (oldIndex !== -1 && newIndex !== -1) {
+            setFormFields(fields => {
+                const newFields = [...fields];
+                const [movedItem] = newFields.splice(oldIndex, 1);
+                newFields.splice(newIndex, 0, movedItem);
+                return newFields;
+            });
+        }
+    }
+  };
 
   if (isPreview) {
       return (
         <div className="flex flex-col h-screen bg-muted/30">
-            <header className="w-full p-4 flex items-center gap-2 z-10 bg-background/20 backdrop-blur-sm border-b border-border/30">
-                <Button 
-                    variant={previewDevice === 'pc' ? 'secondary' : 'ghost'} 
-                    size="icon" 
-                    onClick={() => setPreviewDevice('pc')}
-                    className="h-9 w-9"
-                >
-                    <Monitor className="h-5 w-5" />
-                </Button>
-                <Button 
-                    variant={previewDevice === 'mobile' ? 'secondary' : 'ghost'} 
-                    size="icon" 
-                    onClick={() => setPreviewDevice('mobile')}
-                    className="h-9 w-9"
-                >
-                    <Smartphone className="h-5 w-5" />
-                </Button>
+            <header className="w-full p-4 flex items-center gap-4 z-10 bg-background/20 backdrop-blur-sm border-b border-border/30">
+                 <div className="flex items-center gap-2">
+                    <Button 
+                        variant={previewDevice === 'pc' ? 'secondary' : 'ghost'} 
+                        size="icon" 
+                        onClick={() => setPreviewDevice('pc')}
+                        className="h-9 w-9"
+                    >
+                        <Monitor className="h-5 w-5" />
+                    </Button>
+                    <Button 
+                        variant={previewDevice === 'mobile' ? 'secondary' : 'ghost'} 
+                        size="icon" 
+                        onClick={() => setPreviewDevice('mobile')}
+                        className="h-9 w-9"
+                    >
+                        <Smartphone className="h-5 w-5" />
+                    </Button>
+                </div>
                 <Button 
                     variant="outline" 
                     size="sm" 
                     onClick={() => setIsPreview(false)}
-                    className="bg-background/80 backdrop-blur-sm"
+                    className="bg-background/80 backdrop-blur-sm ml-auto"
                 >
                     <X className="mr-2 h-4 w-4" /> Voltar ao Editor
                 </Button>
             </header>
             
-            <div className="flex-1 flex items-center justify-center overflow-auto p-4">
+             <div className="flex-1 flex items-center justify-center p-4">
               <div className={cn(
-                  "transition-all duration-300 ease-in-out flex-shrink-0",
+                  "transition-all duration-300 ease-in-out flex-shrink-0 bg-background shadow-2xl",
                   previewDevice === 'pc' 
-                      ? 'w-full max-w-7xl h-full' 
-                      : 'w-[390px] h-[844px] border-[14px] border-black rounded-[50px] shadow-2xl bg-black relative'
+                      ? 'w-full max-w-7xl h-[90vh] rounded-lg' 
+                      : 'w-[390px] h-[844px] border-[14px] border-black rounded-[50px] relative'
               )}>
                   {previewDevice === 'mobile' && (
                       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-8 bg-black rounded-b-2xl z-20">
@@ -188,7 +363,7 @@ export default function EditorPage() {
                      previewDevice === 'mobile' ? 'rounded-[36px] overflow-hidden' : ''
                    )}>
                       <WebsitePreview>
-                          <FormCard />
+                          <FormCard formFields={formFields} setFormFields={setFormFields} />
                       </WebsitePreview>
                    </div>
               </div>
@@ -198,6 +373,7 @@ export default function EditorPage() {
   }
 
   return (
+    <DndContext onDragStart={handleDragStart} onDragOver={handleDragOver} onDragEnd={handleDragEnd} collisionDetection={closestCenter}>
     <div className="flex h-screen bg-background">
       {/* Sidebar com os campos */}
       <aside className="w-80 border-r border-border/20 flex flex-col bg-card">
@@ -217,11 +393,7 @@ export default function EditorPage() {
                         <AccordionContent className="pb-3">
                            <div className="space-y-2">
                              {group.fields.map(field => (
-                                <div key={field.name} className="flex items-center gap-3 p-3 rounded-md bg-muted/50 cursor-grab active:cursor-grabbing border border-transparent hover:border-primary/50 transition-colors">
-                                    <GripVertical className="h-5 w-5 text-muted-foreground" />
-                                    <field.icon className="h-5 w-5 text-muted-foreground" />
-                                    <span className="text-sm font-medium">{field.name}</span>
-                                </div>
+                                <DraggableField key={field.id} field={field} />
                              ))}
                            </div>
                         </AccordionContent>
@@ -254,9 +426,11 @@ export default function EditorPage() {
         </header>
 
         <div className="flex-1 p-8 overflow-y-auto bg-muted/20 flex items-center justify-center">
-             <FormCard />
+             <FormCard formFields={formFields} setFormFields={setFormFields} />
         </div>
       </main>
     </div>
+    </DndContext>
   );
 }
+
