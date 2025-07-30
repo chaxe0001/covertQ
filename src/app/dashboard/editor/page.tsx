@@ -41,8 +41,8 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { cn } from '@/lib/utils';
-import { DndContext, useDraggable, useDroppable, closestCenter, DragEndEvent, DragStartEvent, DragOverEvent } from '@dnd-kit/core';
-import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { DndContext, useDraggable, useDroppable, closestCenter, DragEndEvent, DragStartEvent, DragOverEvent, UniqueIdentifier } from '@dnd-kit/core';
+import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -101,15 +101,16 @@ const fieldGroups = [
 const allFields = fieldGroups.flatMap(g => g.fields);
 
 const DraggableField = ({ field }) => {
-    const { attributes, listeners, setNodeRef, transform } = useDraggable({
+    const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
         id: `draggable-${field.id}`,
         data: { field },
     });
 
-    const style = transform ? {
-        transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
-        zIndex: 999,
-    } : undefined;
+    const style = {
+        transform: CSS.Translate.toString(transform),
+        zIndex: isDragging ? 999 : 'auto',
+        opacity: isDragging ? 0.5 : 1,
+    };
 
     return (
         <div 
@@ -272,7 +273,7 @@ export default function EditorPage() {
   const [isPreview, setIsPreview] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
   const [formFields, setFormFields] = useState([]);
-  const [activeDragId, setActiveDragId] = useState(null);
+  const [activeDragId, setActiveDragId] = useState<UniqueIdentifier | null>(null);
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveDragId(event.active.id);
@@ -280,94 +281,97 @@ export default function EditorPage() {
   
   const handleDragOver = (event: DragOverEvent) => {
       const { active, over } = event;
+      
       if (!over || !active.id.toString().startsWith('draggable-')) return;
       
       const isOverDroppable = over.id === 'droppable-form';
       if (!isOverDroppable) return;
 
-      const fieldExists = formFields.some(f => f.id === active.data.current.field.id);
+      const fieldData = active.data.current?.field;
+      if (!fieldData) return;
+
+      const fieldExists = formFields.some(f => f.id === fieldData.id);
       if (!fieldExists) {
-        setFormFields(fields => [...fields, active.data.current.field]);
+        setFormFields(fields => [...fields, fieldData]);
       }
   }
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveDragId(null);
-    if (active.id.toString().startsWith('draggable-') && over?.id !== 'droppable-form') {
-        const fieldId = active.data.current.field.id;
-        setFormFields(fields => fields.filter(f => f.id !== fieldId));
-    }
     
-    if (active.id !== over?.id && over?.id) {
-        const oldIndex = formFields.findIndex(f => f.id === active.id);
-        const newIndex = formFields.findIndex(f => f.id === over.id);
-
-        if (oldIndex !== -1 && newIndex !== -1) {
-            setFormFields(fields => {
-                const newFields = [...fields];
-                const [movedItem] = newFields.splice(oldIndex, 1);
-                newFields.splice(newIndex, 0, movedItem);
-                return newFields;
-            });
-        }
+    // This function now only handles reordering
+    if (active.id && over?.id && active.id !== over.id && !active.id.toString().startsWith('draggable-')) {
+        setFormFields((items) => {
+            const oldIndex = items.findIndex((item) => item.id === active.id);
+            const newIndex = items.findIndex((item) => item.id === over.id);
+            return arrayMove(items, oldIndex, newIndex);
+        });
     }
   };
-
-  if (isPreview) {
-      return (
-        <div className="flex flex-col h-screen bg-muted/30">
-            <header className="w-full p-4 flex items-center gap-4 z-10 bg-background/20 backdrop-blur-sm border-b border-border/30">
-                 <div className="flex items-center gap-2">
-                    <Button 
-                        variant={previewDevice === 'pc' ? 'secondary' : 'ghost'} 
-                        size="icon" 
-                        onClick={() => setPreviewDevice('pc')}
-                        className="h-9 w-9"
-                    >
-                        <Monitor className="h-5 w-5" />
-                    </Button>
-                    <Button 
-                        variant={previewDevice === 'mobile' ? 'secondary' : 'ghost'} 
-                        size="icon" 
-                        onClick={() => setPreviewDevice('mobile')}
-                        className="h-9 w-9"
-                    >
-                        <Smartphone className="h-5 w-5" />
-                    </Button>
-                </div>
+  
+  const renderPreview = () => (
+    <div className="flex flex-col h-screen bg-muted/30 w-full">
+        <header className="p-4 flex items-center justify-between z-10 bg-background/20 backdrop-blur-sm border-b border-border/30">
+             <div className="flex items-center gap-2">
+                <Button 
+                    variant={previewDevice === 'pc' ? 'secondary' : 'ghost'} 
+                    size="icon" 
+                    onClick={() => setPreviewDevice('pc')}
+                    className="h-9 w-9"
+                >
+                    <Monitor className="h-5 w-5" />
+                </Button>
+                <Button 
+                    variant={previewDevice === 'mobile' ? 'secondary' : 'ghost'} 
+                    size="icon" 
+                    onClick={() => setPreviewDevice('mobile')}
+                    className="h-9 w-9"
+                >
+                    <Smartphone className="h-5 w-5" />
+                </Button>
                 <Button 
                     variant="outline" 
                     size="sm" 
                     onClick={() => setIsPreview(false)}
-                    className="bg-background/80 backdrop-blur-sm ml-auto"
+                    className="bg-background/80 backdrop-blur-sm"
                 >
                     <X className="mr-2 h-4 w-4" /> Voltar ao Editor
                 </Button>
-            </header>
-            
-             <div className="flex-1 flex items-center justify-center p-4">
-              <div className={cn(
-                  "transition-all duration-300 ease-in-out flex-shrink-0 bg-background shadow-2xl",
-                  previewDevice === 'pc' 
-                      ? 'w-full max-w-7xl h-[90vh] rounded-lg' 
-                      : 'w-[390px] h-[844px] border-[14px] border-black rounded-[50px] relative'
-              )}>
-                  {previewDevice === 'mobile' && (
-                      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-8 bg-black rounded-b-2xl z-20">
-                        <div className="w-16 h-2 bg-gray-800 rounded-full mx-auto mt-2"></div>
-                      </div>
-                  )}
-                   <div className={cn(
-                     "w-full h-full", 
-                     previewDevice === 'mobile' ? 'rounded-[36px] overflow-hidden' : ''
-                   )}>
-                      <WebsitePreview>
-                          <FormCard formFields={formFields} setFormFields={setFormFields} />
-                      </WebsitePreview>
-                   </div>
-              </div>
             </div>
+        </header>
+        
+         <div className="flex-1 flex items-center justify-center overflow-auto">
+          <div className={cn(
+              "transition-all duration-300 ease-in-out flex-shrink-0",
+              previewDevice === 'pc' 
+                  ? 'w-full max-w-7xl h-full p-4' 
+                  : 'w-[390px] h-[844px] border-[14px] border-black rounded-[50px] relative'
+          )}>
+              {previewDevice === 'mobile' && (
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-8 bg-black rounded-b-2xl z-20">
+                    <div className="w-16 h-2 bg-gray-800 rounded-full mx-auto mt-2"></div>
+                  </div>
+              )}
+               <div className={cn(
+                 "w-full h-full", 
+                 previewDevice === 'pc' ? 'bg-background shadow-2xl' : '',
+                 previewDevice === 'mobile' ? 'rounded-[36px] overflow-hidden' : ''
+               )}>
+                  <WebsitePreview>
+                      <FormCard formFields={formFields} setFormFields={setFormFields} />
+                  </WebsitePreview>
+               </div>
+          </div>
+        </div>
+    </div>
+  )
+
+  if (isPreview) {
+      return (
+        <div className="flex w-full h-screen">
+            {/* The sidebar is part of the layout, so it will be here */}
+            {renderPreview()}
         </div>
       )
   }
@@ -433,4 +437,3 @@ export default function EditorPage() {
     </DndContext>
   );
 }
-
