@@ -242,7 +242,7 @@ const FormCard = ({ formFields, setFormFields, styles }) => {
     const hasBorder = styles.formBgColor !== '#0f0f0f';
 
     return (
-        <Card ref={setNodeRef} style={formStyle} className={cn("w-full bg-card/80 backdrop-blur-sm mx-auto transition-all m-4", isOver && "border-primary shadow-primary/20 shadow-lg", hasBorder && "border-border/30")}>
+        <Card ref={setNodeRef} style={formStyle} className={cn("w-full bg-card/80 backdrop-blur-sm mx-auto transition-all", isOver && "border-primary shadow-primary/20 shadow-lg", hasBorder && "border-border/30")}>
             <CardHeader>
                 <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor }}>Contato</CardTitle>
                 <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor }}>
