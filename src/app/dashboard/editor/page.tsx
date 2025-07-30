@@ -280,7 +280,7 @@ const WebsitePreview = ({ children }) => (
 export default function EditorPage() {
   const [isPreview, setIsPreview] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
-  const [formFields, setFormFields] = useState([]);
+  const [formFields, setFormFields] = useState<any[]>([]);
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -299,15 +299,14 @@ export default function EditorPage() {
     if (isDraggableField && isOverForm) {
         const fieldData = active.data.current.field;
         
-        // Check if this field type is already being dragged
-        const isAlreadyInForm = formFields.some(f => f.id === active.id);
+        // Check if the placeholder is already there
+        const isPlaceholderPresent = formFields.some(f => f.id === active.id);
         
-        if (!isAlreadyInForm) {
+        if (!isPlaceholderPresent) {
             const newField = {
                 ...fieldData,
-                id: active.id // Temporarily use the original ID
+                id: active.id, // Temporarily use the original ID as placeholder ID
             };
-            // Add a placeholder
             setFormFields(currentFields => [...currentFields, newField]);
         }
     }
@@ -318,13 +317,13 @@ export default function EditorPage() {
     const { active, over } = event;
     setActiveId(null);
 
-    if (!over) {
-        // If dragged to a non-droppable area, remove it if it was a temporary add
-         if (active.data.current?.isDraggableField) {
-            setFormFields(fields => fields.filter(f => f.id !== active.id));
-        }
+    // If dragged to a non-droppable area, remove it if it was a temporary add
+    if (active.data.current?.isDraggableField && !over) {
+        setFormFields(fields => fields.filter(f => f.id !== active.id));
         return;
     }
+
+    if (!over) return;
     
     const isDraggableField = active.data.current?.isDraggableField;
 
@@ -344,11 +343,10 @@ export default function EditorPage() {
             if (over.id === 'droppable-form') {
                  return [...fields, { ...fieldData, id: newId }];
             }
-            return fields;
+            return fields.filter(f => f.id !== active.id); // clean up placeholder if dropped outside
         });
         return;
     }
-
 
     // Handle reordering existing fields
     const activeId = active.id;
@@ -369,7 +367,7 @@ export default function EditorPage() {
       return (
         <div className="flex flex-col h-screen bg-muted/30">
              <header className="p-4 flex items-center justify-between z-10 bg-background/20 backdrop-blur-sm border-b border-border/30">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-4">
                     <Button
                         variant={previewDevice === 'pc' ? 'secondary' : 'ghost'}
                         size="icon"
@@ -489,4 +487,3 @@ export default function EditorPage() {
     </DndContext>
   );
 }
-
