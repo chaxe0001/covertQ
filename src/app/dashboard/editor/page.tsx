@@ -143,41 +143,39 @@ export default function EditorPage() {
 
   if (isPreview) {
       return (
-        <div className="w-screen h-screen grid grid-rows-[auto_1fr] bg-muted/50 overflow-hidden">
-            <header className="w-full p-4 flex items-center z-10 bg-background/20 backdrop-blur-sm border-b border-border/30">
-                <div className="flex items-center gap-2">
-                    <Button 
-                        variant={previewDevice === 'pc' ? 'secondary' : 'ghost'} 
-                        size="icon" 
-                        onClick={() => setPreviewDevice('pc')}
-                        className="h-9 w-9"
-                    >
-                        <Monitor className="h-5 w-5" />
-                    </Button>
-                    <Button 
-                        variant={previewDevice === 'mobile' ? 'secondary' : 'ghost'} 
-                        size="icon" 
-                        onClick={() => setPreviewDevice('mobile')}
-                        className="h-9 w-9"
-                    >
-                        <Smartphone className="h-5 w-5" />
-                    </Button>
-                    <Button 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={() => setIsPreview(false)}
-                        className="bg-background/80 backdrop-blur-sm"
-                    >
-                        <X className="mr-2 h-4 w-4" /> Voltar ao Editor
-                    </Button>
-                </div>
+        <div className="flex flex-col h-screen bg-muted/30">
+            <header className="w-full p-4 flex items-center gap-2 z-10 bg-background/20 backdrop-blur-sm border-b border-border/30">
+                <Button 
+                    variant={previewDevice === 'pc' ? 'secondary' : 'ghost'} 
+                    size="icon" 
+                    onClick={() => setPreviewDevice('pc')}
+                    className="h-9 w-9"
+                >
+                    <Monitor className="h-5 w-5" />
+                </Button>
+                <Button 
+                    variant={previewDevice === 'mobile' ? 'secondary' : 'ghost'} 
+                    size="icon" 
+                    onClick={() => setPreviewDevice('mobile')}
+                    className="h-9 w-9"
+                >
+                    <Smartphone className="h-5 w-5" />
+                </Button>
+                <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => setIsPreview(false)}
+                    className="bg-background/80 backdrop-blur-sm"
+                >
+                    <X className="mr-2 h-4 w-4" /> Voltar ao Editor
+                </Button>
             </header>
             
-            <div className="flex items-center justify-center overflow-auto">
+            <div className="flex-1 flex items-center justify-center overflow-auto p-4">
               <div className={cn(
                   "transition-all duration-300 ease-in-out flex-shrink-0",
                   previewDevice === 'pc' 
-                      ? 'w-full max-w-7xl h-full p-4' 
+                      ? 'w-full max-w-7xl h-full' 
                       : 'w-[390px] h-[844px] border-[14px] border-black rounded-[50px] shadow-2xl bg-black relative'
               )}>
                   {previewDevice === 'mobile' && (
