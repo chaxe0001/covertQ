@@ -4,19 +4,15 @@
 import {
   ArrowLeft,
   Save,
-  Trash2,
   Eye,
-  Settings,
   PlusCircle,
   GripVertical,
   ChevronDown,
   User,
   Mail,
   Phone,
-  Hash,
-  Briefcase,
-  MessageSquare,
   CaseSensitive,
+  MessageSquare,
   ListOrdered,
   Paperclip,
   ImageIcon,
@@ -26,12 +22,8 @@ import {
   CircleDot,
   CheckSquare,
   Star,
-  SlidersHorizontal,
-  Calendar,
-  Clock,
-  Timer,
   Signature,
-  Palette
+  Calendar,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -44,7 +36,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
-import { Separator } from '@/components/ui/separator';
 
 const fieldGroups = [
     {
@@ -81,7 +72,6 @@ const fieldGroups = [
             { name: 'Upload de Arquivo', icon: Paperclip },
             { name: 'Upload de Imagem', icon: ImageIcon },
             { name: 'Gravação de Vídeo', icon: VideoIcon },
-            { name: 'Gravação de Áudio', icon: Mic },
         ]
     },
     {
@@ -99,7 +89,7 @@ const fieldGroups = [
 
 export default function EditorPage() {
   return (
-    <div className="flex h-screen">
+    <div className="flex h-screen bg-background">
       {/* Sidebar com os campos */}
       <aside className="w-80 border-r border-border/20 flex flex-col bg-card">
         <header className="p-4 border-b border-border/20">
@@ -107,22 +97,21 @@ export default function EditorPage() {
           <p className="text-sm text-muted-foreground">Arraste para adicionar ao seu formulário</p>
         </header>
         <div className="flex-1 overflow-y-auto">
-           <Accordion type="multiple" defaultValue={['Campos de Contato', 'Campos de Texto']} className="w-full">
+           <Accordion type="multiple" defaultValue={['Campos de Contato', 'Campos de Texto', 'Campos de Escolha', 'Campos de Mídia']} className="w-full">
                 {fieldGroups.map(group => (
-                    <AccordionItem value={group.name} key={group.name}>
-                        <AccordionTrigger className="px-4 py-2 text-sm font-medium hover:no-underline">
+                    <AccordionItem value={group.name} key={group.name} className="border-b-0 px-2">
+                        <AccordionTrigger className="px-2 py-3 text-sm font-medium hover:no-underline text-muted-foreground">
                            <div className="flex items-center gap-2">
-                             <group.icon className="h-4 w-4" />
                              {group.name}
                            </div>
                         </AccordionTrigger>
-                        <AccordionContent>
-                           <div className="space-y-2 p-2">
+                        <AccordionContent className="pb-3">
+                           <div className="space-y-2">
                              {group.fields.map(field => (
-                                <div key={field.name} className="flex items-center gap-2 p-2 rounded-md bg-muted/50 cursor-grab active:cursor-grabbing">
-                                    <GripVertical className="h-4 w-4 text-muted-foreground" />
-                                    <field.icon className="h-4 w-4 text-muted-foreground" />
-                                    <span className="text-sm">{field.name}</span>
+                                <div key={field.name} className="flex items-center gap-3 p-3 rounded-md bg-muted/50 cursor-grab active:cursor-grabbing border border-transparent hover:border-primary/50 transition-colors">
+                                    <GripVertical className="h-5 w-5 text-muted-foreground" />
+                                    <field.icon className="h-5 w-5 text-muted-foreground" />
+                                    <span className="text-sm font-medium">{field.name}</span>
                                 </div>
                              ))}
                            </div>
@@ -135,7 +124,7 @@ export default function EditorPage() {
 
       {/* Main Content - Editor/Preview */}
       <main className="flex-1 flex flex-col">
-        <header className="flex items-center justify-between p-4 border-b border-border/20 bg-background">
+        <header className="flex items-center justify-between p-4 border-b border-border/20 bg-background/50 backdrop-blur-sm sticky top-0">
           <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
                 <Link href="/dashboard">
@@ -153,8 +142,8 @@ export default function EditorPage() {
           </div>
         </header>
 
-        <div className="flex-1 p-8 overflow-y-auto bg-muted/20">
-            <Card className="max-w-xl mx-auto bg-card/80 backdrop-blur-sm border-border/30">
+        <div className="flex-1 p-8 overflow-y-auto bg-muted/20 flex items-center justify-center">
+            <Card className="max-w-xl w-full bg-card/80 backdrop-blur-sm border-border/30">
                 <CardHeader>
                     <CardTitle>Contato</CardTitle>
                     <CardDescription>Preencha os campos abaixo para entrar em contato.</CardDescription>
@@ -162,7 +151,7 @@ export default function EditorPage() {
                 <CardContent className="space-y-6">
                     <div className="space-y-2">
                         <Label htmlFor="name">Nome Completo</Label>
-                        <Input id="name" placeholder="Digite seu nome" />
+                        <Input id="name" placeholder="Digite seu nome completo" />
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="email">Email</Label>
@@ -170,7 +159,7 @@ export default function EditorPage() {
                     </div>
                 </CardContent>
                 <CardFooter>
-                    <Button type="submit">Enviar Mensagem</Button>
+                    <Button type="submit" className="w-full">Enviar Mensagem</Button>
                 </CardFooter>
             </Card>
         </div>
