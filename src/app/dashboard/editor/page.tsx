@@ -314,54 +314,60 @@ export default function EditorPage() {
 
 
   const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    setActiveId(null);
+      const { active, over } = event;
+      setActiveId(null);
+  
+      // Cleanup placeholder if dropped outside
+      if (active.data.current?.isDraggableField && !over) {
+          setFormFields((fields) => fields.filter((f) => f.id !== active.id));
+          return;
+      }
+  
+      if (!over) return;
+  
+      const isDraggableField = active.data.current?.isDraggableField;
+      const activeId = active.id;
+      const overId = over.id;
+  
+      // Finalize adding a new field or reorder
+      if (isDraggableField) {
+          const fieldData = active.data.current.field;
+          const newId = `${fieldData.id}-${Date.now()}`;
+          
+          setFormFields((fields) => {
+              const oldIndex = fields.findIndex((f) => f.id === activeId);
+              if (oldIndex === -1) { // This should not happen if dragOver works
+                  if (overId === 'droppable-form') {
+                     return [...fields, { ...fieldData, id: newId }];
+                  }
+                  return fields;
+              }
+              
+              const newFields = [...fields];
+              newFields[oldIndex] = { ...fieldData, id: newId };
+              
+              const overIndex = fields.findIndex((f) => f.id === overId);
 
-    // If dragged to a non-droppable area, remove it if it was a temporary add
-    if (active.data.current?.isDraggableField && !over) {
-        setFormFields(fields => fields.filter(f => f.id !== active.id));
-        return;
-    }
-
-    if (!over) return;
-    
-    const isDraggableField = active.data.current?.isDraggableField;
-
-    // Finalize adding a new field
-    if (isDraggableField) {
-        const fieldData = active.data.current.field;
-        const newId = `${fieldData.id}-${Date.now()}`;
-        
-        setFormFields(fields => {
-            const tempItemIndex = fields.findIndex(f => f.id === active.id);
-            if(tempItemIndex > -1) {
-                const newFields = [...fields];
-                newFields[tempItemIndex] = { ...fieldData, id: newId };
-                return newFields;
-            }
-            // If it wasn't added in dragOver for some reason, add it now
-            if (over.id === 'droppable-form') {
-                 return [...fields, { ...fieldData, id: newId }];
-            }
-            return fields.filter(f => f.id !== active.id); // clean up placeholder if dropped outside
-        });
-        return;
-    }
-
-    // Handle reordering existing fields
-    const activeId = active.id;
-    const overId = over.id;
-
-    if (activeId !== overId && over.id !== 'droppable-form') {
-        const oldIndex = formFields.findIndex((f) => f.id === activeId);
-        const newIndex = formFields.findIndex((f) => f.id === overId);
-        
-        if (oldIndex !== -1 && newIndex !== -1) {
-            setFormFields((items) => arrayMove(items, oldIndex, newIndex));
-        }
-    }
+              if (overIndex !== -1 && oldIndex !== overIndex) {
+                   return arrayMove(newFields, oldIndex, overIndex);
+              }
+              
+              return newFields;
+          });
+      } else { 
+          // Reordering existing fields
+          if (activeId !== overId && over.id !== 'droppable-form') {
+              setFormFields((items) => {
+                  const oldIndex = items.findIndex((item) => item.id === activeId);
+                  const newIndex = items.findIndex((item) => item.id === overId);
+                  if (oldIndex !== -1 && newIndex !== -1) {
+                      return arrayMove(items, oldIndex, newIndex);
+                  }
+                  return items;
+              });
+          }
+      }
   };
-
 
   if (isPreview) {
       return (
@@ -394,11 +400,11 @@ export default function EditorPage() {
                     </Button>
                 </div>
             </header>
-             <div className="flex-1 flex items-center justify-center overflow-auto p-4">
+            <div className="flex-1 flex items-center justify-center overflow-auto p-4">
                <div className={cn(
                   "transition-all duration-300 ease-in-out flex-shrink-0",
                   previewDevice === 'pc'
-                      ? 'w-full max-w-7xl h-full'
+                      ? 'w-full max-w-7xl h-full p-4'
                       : 'w-[390px] h-[844px] border-[14px] border-black rounded-[50px] relative'
               )}>
                   {previewDevice === 'mobile' && (
@@ -408,7 +414,6 @@ export default function EditorPage() {
                   )}
                    <div className={cn(
                      "w-full h-full",
-                     previewDevice === 'pc' ? '' : '',
                      previewDevice === 'mobile' ? 'rounded-[36px] overflow-hidden' : ''
                    )}>
                       <WebsitePreview>
@@ -487,3 +492,5 @@ export default function EditorPage() {
     </DndContext>
   );
 }
+
+    
