@@ -7,7 +7,6 @@ import {
   Save,
   Eye,
   PlusCircle,
-  GripVertical,
   ChevronDown,
   User,
   Mail,
@@ -241,7 +240,7 @@ const FormCard = ({ formFields, setFormFields, styles }) => {
     };
 
     return (
-        <Card ref={setNodeRef} style={formStyle} className={cn("w-full bg-card/80 backdrop-blur-sm border-border/30 mx-auto transition-all", isOver && "border-primary shadow-primary/20 shadow-lg")}>
+        <Card ref={setNodeRef} style={formStyle} className={cn("w-full bg-card/80 backdrop-blur-sm border-border/30 mx-auto transition-all m-4", isOver && "border-primary shadow-primary/20 shadow-lg")}>
             <CardHeader>
                 <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor }}>Contato</CardTitle>
                 <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor }}>
@@ -288,7 +287,7 @@ const WebsitePreview = ({ children }) => (
           <span className="text-primary font-bold">Contato</span>
         </div>
       </header>
-      <main className="p-6 sm:p-12">
+      <main className="p-0">
         <div className="mt-12 flex items-center justify-center">
             {children}
         </div>
@@ -341,12 +340,10 @@ export default function EditorPage() {
     const isDraggableField = active.data.current?.isDraggableField;
     const isOverForm = over.id === 'droppable-form';
     
-    // Check if the item is not already a temporary placeholder
     const isPlaceholder = formFields.some(f => f.id === active.id);
 
     if (isDraggableField && isOverForm && !isPlaceholder) {
         const fieldData = active.data.current.field;
-        // Add a temporary field to show in UI
         setFormFields(currentFields => [...currentFields, { ...fieldData, id: active.id }]);
     }
   };
@@ -375,16 +372,14 @@ export default function EditorPage() {
               const newFields = [...fields];
               
               const overIndex = fields.findIndex((f) => f.id === overId);
-
+              
+              const finalIndex = overIndex !== -1 ? overIndex : newFields.length -1;
               newFields[oldIndex] = { ...fieldData, id: newId };
               
-              if (over.id === 'droppable-form' && overIndex === -1) {
-                  return newFields;
+              if (oldIndex !== finalIndex) {
+                   return arrayMove(newFields, oldIndex, finalIndex);
               }
-              
-              if (overIndex !== -1 && oldIndex !== overIndex) {
-                   return arrayMove(newFields, oldIndex, overIndex);
-              }
+
               return newFields;
 
           } else if (!isDraggableField && activeId !== overId) { 
@@ -428,7 +423,7 @@ export default function EditorPage() {
                     </Button>
                 </div>
             </header>
-            <div className="flex-1 flex items-center justify-center p-4 overflow-auto">
+            <div className="flex-1 flex items-center justify-center overflow-auto">
                <div className={cn(
                   "transition-all duration-300 ease-in-out flex-shrink-0",
                   previewDevice === 'pc'
