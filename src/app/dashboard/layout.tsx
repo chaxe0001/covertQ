@@ -1,6 +1,6 @@
 
 import { DashboardSidebar } from '@/components/dashboard-sidebar';
-import { SidebarProvider } from '@/components/ui/sidebar';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 
 export default function DashboardLayout({
   children,
@@ -9,11 +9,11 @@ export default function DashboardLayout({
 }) {
   return (
     <SidebarProvider>
-      <div className="bg-background min-h-screen flex">
+       <div className="bg-background min-h-screen">
         <DashboardSidebar />
-        <main className="flex-1 flex flex-col">
+        <SidebarInset>
           {children}
-        </main>
+        </SidebarInset>
       </div>
     </SidebarProvider>
   );

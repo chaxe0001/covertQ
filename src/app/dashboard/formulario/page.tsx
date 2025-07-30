@@ -10,8 +10,8 @@ import Link from 'next/link';
 
 export default function FormularioPage() {
   return (
-    <div className="flex flex-col h-full">
-      <header className="flex items-center justify-between pb-4 border-b border-border/20 p-8">
+    <div className="flex flex-col h-full p-8">
+      <header className="flex items-center justify-between pb-4 border-b border-border/20">
         <div className="flex items-center gap-4">
             <Button variant="outline" size="icon" asChild>
                 <Link href="/dashboard">
@@ -25,7 +25,7 @@ export default function FormularioPage() {
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto mt-6 px-8">
+      <div className="mt-6">
         <Card className="max-w-2xl mx-auto border-border/20 bg-card/30 backdrop-blur-sm">
             <CardHeader>
                 <CardTitle>Detalhes do Formulário</CardTitle>

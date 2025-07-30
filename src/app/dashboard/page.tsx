@@ -16,15 +16,15 @@ export default function DashboardPage() {
     ];
 
     return (
-        <div className="flex flex-col h-full">
-            <header className="flex items-center justify-between pb-4 border-b border-border/20 p-8">
+        <div className="flex flex-col h-full p-8">
+            <header className="flex items-center justify-between pb-4 border-b border-border/20">
                 <div>
                     <h1 className="text-3xl font-bold font-headline">Meus Formulários</h1>
                     <p className="text-muted-foreground">Gerencie e visualize todos os seus formulários.</p>
                 </div>
             </header>
 
-            <div className="flex-1 overflow-y-auto mt-6 px-8">
+            <div className="mt-6">
                 <Card className="border-border/20 bg-card/30 backdrop-blur-sm">
                     <CardContent className="p-0">
                         <Table>
