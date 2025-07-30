@@ -99,9 +99,9 @@ const fieldGroups = [
 
 export default function EditorPage() {
   return (
-    <div className="flex h-full">
+    <div className="flex h-screen">
       {/* Sidebar com os campos */}
-      <aside className="w-80 border-r border-border/20 flex flex-col">
+      <aside className="w-80 border-r border-border/20 flex flex-col bg-card">
         <header className="p-4 border-b border-border/20">
           <h2 className="text-lg font-semibold">Campos Disponíveis</h2>
           <p className="text-sm text-muted-foreground">Arraste para adicionar ao seu formulário</p>
@@ -110,7 +110,7 @@ export default function EditorPage() {
            <Accordion type="multiple" defaultValue={['Campos de Contato', 'Campos de Texto']} className="w-full">
                 {fieldGroups.map(group => (
                     <AccordionItem value={group.name} key={group.name}>
-                        <AccordionTrigger className="px-4 py-2 text-sm font-medium">
+                        <AccordionTrigger className="px-4 py-2 text-sm font-medium hover:no-underline">
                            <div className="flex items-center gap-2">
                              <group.icon className="h-4 w-4" />
                              {group.name}
@@ -135,7 +135,7 @@ export default function EditorPage() {
 
       {/* Main Content - Editor/Preview */}
       <main className="flex-1 flex flex-col">
-        <header className="flex items-center justify-between p-4 border-b border-border/20">
+        <header className="flex items-center justify-between p-4 border-b border-border/20 bg-background">
           <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
                 <Link href="/dashboard">
