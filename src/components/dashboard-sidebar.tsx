@@ -13,7 +13,9 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  useSidebar
+  useSidebar,
+  SidebarFooter,
+  SidebarTrigger
 } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -68,6 +70,9 @@ export function DashboardSidebar() {
               })}
             </SidebarMenu>
           </SidebarContent>
+           <SidebarFooter>
+            <SidebarTrigger />
+          </SidebarFooter>
         </Sidebar>
     );
 }
