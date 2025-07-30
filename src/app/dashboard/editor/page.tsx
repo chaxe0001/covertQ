@@ -28,6 +28,7 @@ import {
   X,
   Monitor,
   Smartphone,
+  Ban,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -165,6 +166,13 @@ const FormFieldComponent = ({ field }) => {
             );
         case 'rating':
             return <div className="flex items-center gap-1">{[...Array(5)].map((_, i) => <Star key={i} className="h-6 w-6 text-yellow-400" />)}</div>;
+        case 'unsupported':
+             return (
+                <div className="flex items-center gap-3 p-3 rounded-md bg-muted/20 border-dashed border-border text-muted-foreground">
+                    <Ban className="h-5 w-5" />
+                    <span>{field.name} (não suportado no editor)</span>
+                </div>
+            );
         default:
             return <Input {...commonProps} type={field.type} accept={field.accept} />;
     }
@@ -280,98 +288,99 @@ export default function EditorPage() {
   };
   
   const handleDragOver = (event: DragOverEvent) => {
-      const { active, over } = event;
-      
-      if (!over || !active.id.toString().startsWith('draggable-')) return;
-      
-      const isOverDroppable = over.id === 'droppable-form';
-      if (!isOverDroppable) return;
+    const { active, over } = event;
+    if (!over || !active.id.toString().startsWith('draggable-')) return;
+    const isOverDroppable = over.id === 'droppable-form';
+    if (!isOverDroppable) return;
+    const fieldData = active.data.current?.field;
+    if (!fieldData) return;
+    const fieldExists = formFields.some(f => f.id === fieldData.id);
+    if (fieldExists) return;
 
-      const fieldData = active.data.current?.field;
-      if (!fieldData) return;
-
-      const fieldExists = formFields.some(f => f.id === fieldData.id);
-      if (!fieldExists) {
-        setFormFields(fields => [...fields, fieldData]);
-      }
-  }
+    // This part adds the item to the formFields while dragging
+    const overIndex = formFields.length;
+    setFormFields(currentFields => [...currentFields.slice(0, overIndex), fieldData, ...currentFields.slice(overIndex)]);
+  };
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveDragId(null);
+    if (!over) {
+        // If dropped outside a valid area, remove if it's a new field
+        if (active.id.toString().startsWith('draggable-')) {
+            const fieldData = active.data.current?.field;
+            if (fieldData) {
+                 setFormFields(fields => fields.filter(f => f.id !== fieldData.id));
+            }
+        }
+        return;
+    }
     
-    // This function now only handles reordering
-    if (active.id && over?.id && active.id !== over.id && !active.id.toString().startsWith('draggable-')) {
+    // This handles reordering existing items
+    if (!active.id.toString().startsWith('draggable-') && over?.id && active.id !== over.id) {
         setFormFields((items) => {
             const oldIndex = items.findIndex((item) => item.id === active.id);
             const newIndex = items.findIndex((item) => item.id === over.id);
+            if (oldIndex === -1 || newIndex === -1) return items; // should not happen
             return arrayMove(items, oldIndex, newIndex);
         });
     }
   };
   
-  const renderPreview = () => (
-    <div className="flex flex-col h-screen bg-muted/30 w-full">
-        <header className="p-4 flex items-center justify-between z-10 bg-background/20 backdrop-blur-sm border-b border-border/30">
-             <div className="flex items-center gap-2">
-                <Button 
-                    variant={previewDevice === 'pc' ? 'secondary' : 'ghost'} 
-                    size="icon" 
-                    onClick={() => setPreviewDevice('pc')}
-                    className="h-9 w-9"
-                >
-                    <Monitor className="h-5 w-5" />
-                </Button>
-                <Button 
-                    variant={previewDevice === 'mobile' ? 'secondary' : 'ghost'} 
-                    size="icon" 
-                    onClick={() => setPreviewDevice('mobile')}
-                    className="h-9 w-9"
-                >
-                    <Smartphone className="h-5 w-5" />
-                </Button>
-                <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={() => setIsPreview(false)}
-                    className="bg-background/80 backdrop-blur-sm"
-                >
-                    <X className="mr-2 h-4 w-4" /> Voltar ao Editor
-                </Button>
-            </div>
-        </header>
-        
-         <div className="flex-1 flex items-center justify-center overflow-auto">
-          <div className={cn(
-              "transition-all duration-300 ease-in-out flex-shrink-0",
-              previewDevice === 'pc' 
-                  ? 'w-full max-w-7xl h-full p-4' 
-                  : 'w-[390px] h-[844px] border-[14px] border-black rounded-[50px] relative'
-          )}>
-              {previewDevice === 'mobile' && (
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-8 bg-black rounded-b-2xl z-20">
-                    <div className="w-16 h-2 bg-gray-800 rounded-full mx-auto mt-2"></div>
-                  </div>
-              )}
-               <div className={cn(
-                 "w-full h-full", 
-                 previewDevice === 'pc' ? 'bg-background shadow-2xl' : '',
-                 previewDevice === 'mobile' ? 'rounded-[36px] overflow-hidden' : ''
-               )}>
-                  <WebsitePreview>
-                      <FormCard formFields={formFields} setFormFields={setFormFields} />
-                  </WebsitePreview>
-               </div>
-          </div>
-        </div>
-    </div>
-  )
-
   if (isPreview) {
       return (
-        <div className="flex w-full h-screen">
-            {/* The sidebar is part of the layout, so it will be here */}
-            {renderPreview()}
+        <div className="flex flex-col h-screen bg-muted/30">
+            <header className="p-4 flex items-center justify-between z-10 bg-background/20 backdrop-blur-sm border-b border-border/30">
+                 <div className="flex items-center gap-2">
+                    <Button 
+                        variant={previewDevice === 'pc' ? 'secondary' : 'ghost'} 
+                        size="icon" 
+                        onClick={() => setPreviewDevice('pc')}
+                        className="h-9 w-9"
+                    >
+                        <Monitor className="h-5 w-5" />
+                    </Button>
+                    <Button 
+                        variant={previewDevice === 'mobile' ? 'secondary' : 'ghost'} 
+                        size="icon" 
+                        onClick={() => setPreviewDevice('mobile')}
+                        className="h-9 w-9"
+                    >
+                        <Smartphone className="h-5 w-5" />
+                    </Button>
+                    <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => setIsPreview(false)}
+                        className="bg-background/80 backdrop-blur-sm"
+                    >
+                        <X className="mr-2 h-4 w-4" /> Voltar ao Editor
+                    </Button>
+                </div>
+            </header>
+            <div className="flex-1 flex items-center justify-center overflow-auto p-4">
+              <div className={cn(
+                  "transition-all duration-300 ease-in-out flex-shrink-0",
+                  previewDevice === 'pc' 
+                      ? 'w-full max-w-7xl h-full' 
+                      : 'w-[390px] h-[844px] border-[14px] border-black rounded-[50px] relative'
+              )}>
+                  {previewDevice === 'mobile' && (
+                      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-8 bg-black rounded-b-2xl z-20">
+                        <div className="w-16 h-2 bg-gray-800 rounded-full mx-auto mt-2"></div>
+                      </div>
+                  )}
+                   <div className={cn(
+                     "w-full h-full", 
+                     previewDevice === 'pc' ? 'bg-background shadow-2xl' : '',
+                     previewDevice === 'mobile' ? 'rounded-[36px] overflow-hidden' : ''
+                   )}>
+                      <WebsitePreview>
+                          <FormCard formFields={formFields} setFormFields={setFormFields} />
+                      </WebsitePreview>
+                   </div>
+              </div>
+            </div>
         </div>
       )
   }
@@ -437,3 +446,5 @@ export default function EditorPage() {
     </DndContext>
   );
 }
+
+    
