@@ -89,14 +89,83 @@ const fieldGroups = [
     }
 ];
 
+const FormCard = () => (
+    <Card className="max-w-xl w-full bg-card/80 backdrop-blur-sm border-border/30 mx-auto">
+        <CardHeader>
+            <CardTitle>Contato</CardTitle>
+            <CardDescription>Preencha os campos abaixo para entrar em contato.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+            <div className="space-y-2">
+                <Label htmlFor="name">Nome Completo</Label>
+                <Input id="name" placeholder="Digite seu nome completo" />
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" type="email" placeholder="seu.email@exemplo.com" />
+            </div>
+        </CardContent>
+        <CardFooter>
+            <Button type="submit" className="w-full">Enviar Mensagem</Button>
+        </CardFooter>
+    </Card>
+);
+
+const WebsitePreview = ({ children }) => (
+  <div className="w-full h-full bg-slate-100 dark:bg-gray-900/30 overflow-y-auto p-4 sm:p-8">
+    <div className="max-w-5xl mx-auto bg-background/50 rounded-lg border border-border/30 shadow-2xl overflow-hidden">
+      <header className="flex justify-between items-center py-3 px-6 border-b border-border/30">
+        <div className="flex items-center gap-2">
+            <span className="w-3 h-3 bg-red-500 rounded-full"></span>
+            <span className="w-3 h-3 bg-yellow-500 rounded-full"></span>
+            <span className="w-3 h-3 bg-green-500 rounded-full"></span>
+        </div>
+        <div className="text-sm font-mono bg-muted/50 px-4 py-1 rounded-md">meusiteincrivel.com</div>
+        <div className="flex items-center gap-4 text-sm font-medium">
+          <span>Home</span>
+          <span>Sobre</span>
+          <span className="text-primary font-bold">Contato</span>
+        </div>
+      </header>
+      <main className="p-8 sm:p-16">
+        <h1 className="text-4xl font-bold font-headline text-foreground">Fale Conosco</h1>
+        <p className="mt-4 max-w-2xl text-muted-foreground">
+          Adoraríamos ouvir de você. Preencha o formulário abaixo e nossa equipe entrará em contato o mais breve possível.
+        </p>
+        <div className="mt-12">
+            {children}
+        </div>
+      </main>
+    </div>
+  </div>
+);
+
 
 export default function EditorPage() {
   const [isPreview, setIsPreview] = useState(false);
 
+  if (isPreview) {
+      return (
+        <div className="w-screen h-screen flex flex-col items-center justify-center relative bg-muted/50">
+             <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => setIsPreview(false)}
+                className="absolute top-4 right-4 z-20 bg-background/80 backdrop-blur-sm"
+              >
+                <X className="mr-2 h-4 w-4" /> Voltar ao Editor
+            </Button>
+            <WebsitePreview>
+                <FormCard />
+            </WebsitePreview>
+        </div>
+      )
+  }
+
   return (
-    <div className={cn("flex h-screen bg-background", isPreview && "p-8 items-center justify-center bg-muted/20")}>
+    <div className="flex h-screen bg-background">
       {/* Sidebar com os campos */}
-      <aside className={cn("w-80 border-r border-border/20 flex-col bg-card", isPreview ? "hidden" : "flex")}>
+      <aside className="w-80 border-r border-border/20 flex flex-col bg-card">
         <header className="p-4 border-b border-border/20">
           <h2 className="text-lg font-semibold">Campos Disponíveis</h2>
           <p className="text-sm text-muted-foreground">Arraste para adicionar ao seu formulário</p>
@@ -128,7 +197,7 @@ export default function EditorPage() {
       </aside>
 
       {/* Main Content - Editor/Preview */}
-      <main className={cn("flex-1 flex-col", isPreview ? "hidden" : "flex")}>
+      <main className="flex-1 flex flex-col">
         <header className="flex items-center justify-between p-4 border-b border-border/20 bg-background/50 backdrop-blur-sm sticky top-0">
           <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
@@ -150,60 +219,9 @@ export default function EditorPage() {
         </header>
 
         <div className="flex-1 p-8 overflow-y-auto bg-muted/20 flex items-center justify-center">
-             <Card className="max-w-xl w-full bg-card/80 backdrop-blur-sm border-border/30">
-                <CardHeader>
-                    <CardTitle>Contato</CardTitle>
-                    <CardDescription>Preencha os campos abaixo para entrar em contato.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    <div className="space-y-2">
-                        <Label htmlFor="name">Nome Completo</Label>
-                        <Input id="name" placeholder="Digite seu nome completo" />
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="email">Email</Label>
-                        <Input id="email" type="email" placeholder="seu.email@exemplo.com" />
-                    </div>
-                </CardContent>
-                <CardFooter>
-                    <Button type="submit" className="w-full">Enviar Mensagem</Button>
-                </CardFooter>
-            </Card>
+             <FormCard />
         </div>
       </main>
-
-       {/* Preview-only mode */}
-       {isPreview && (
-        <div className="w-full h-full flex flex-col items-center justify-center relative">
-             <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={() => setIsPreview(false)}
-                className="absolute top-4 right-4"
-              >
-                <X className="mr-2 h-4 w-4" /> Voltar ao Editor
-            </Button>
-            <Card className="max-w-xl w-full bg-card/80 backdrop-blur-sm border-border/30">
-                <CardHeader>
-                    <CardTitle>Contato</CardTitle>
-                    <CardDescription>Preencha os campos abaixo para entrar em contato.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    <div className="space-y-2">
-                        <Label htmlFor="name-preview">Nome Completo</Label>
-                        <Input id="name-preview" placeholder="Digite seu nome completo" />
-                    </div>
-                        <div className="space-y-2">
-                        <Label htmlFor="email-preview">Email</Label>
-                        <Input id="email-preview" type="email" placeholder="seu.email@exemplo.com" />
-                    </div>
-                </CardContent>
-                <CardFooter>
-                    <Button type="submit" className="w-full">Enviar Mensagem</Button>
-                </CardFooter>
-            </Card>
-        </div>
-      )}
     </div>
   );
 }
