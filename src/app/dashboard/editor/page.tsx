@@ -291,7 +291,7 @@ const WebsitePreview = ({ children }) => (
           <span className="text-primary font-bold">Contato</span>
         </div>
       </header>
-      <main className="p-8 sm:p-16">
+      <main className="p-6 sm:p-12">
         <div className="mt-12 flex items-center justify-center">
             {children}
         </div>
