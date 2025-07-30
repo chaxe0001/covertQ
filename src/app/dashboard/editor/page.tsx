@@ -114,9 +114,8 @@ const FormCard = () => (
 );
 
 const WebsitePreview = ({ children }) => (
-  <div className="w-full h-full bg-slate-100 dark:bg-gray-900/30 overflow-y-auto">
-    <div className="w-full h-full mx-auto bg-background/50 rounded-lg border border-border/30 shadow-2xl overflow-hidden">
-      <header className="flex justify-between items-center py-3 px-6 border-b border-border/30">
+  <div className="w-full h-full bg-slate-100 dark:bg-gray-900/30 overflow-y-auto rounded-lg border border-border/30 shadow-2xl">
+      <header className="flex justify-between items-center py-3 px-6 border-b border-border/30 sticky top-0 bg-background/80 backdrop-blur-sm z-10">
         <div className="flex items-center gap-2">
             <span className="w-3 h-3 bg-red-500 rounded-full"></span>
             <span className="w-3 h-3 bg-yellow-500 rounded-full"></span>
@@ -134,7 +133,6 @@ const WebsitePreview = ({ children }) => (
             {children}
         </div>
       </main>
-    </div>
   </div>
 );
 
@@ -175,22 +173,26 @@ export default function EditorPage() {
                 </Button>
             </header>
             
-            <div className="flex-1 flex items-center justify-center p-4">
+            <div className="flex-1 flex items-center justify-center p-4 overflow-hidden">
               <div className={cn(
-                "relative transition-all duration-300 ease-in-out",
-                 previewDevice === 'pc' 
-                    ? 'w-full h-full' 
-                    : 'w-[390px] h-[844px] border-[14px] border-black rounded-[50px] shadow-2xl bg-black'
+                "relative transition-all duration-300 ease-in-out w-full h-full flex items-center justify-center"
               )}>
-                {previewDevice === 'mobile' && (
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-8 bg-black rounded-b-2xl z-20">
-                      <div className="w-16 h-2 bg-gray-800 rounded-full mx-auto mt-2"></div>
-                    </div>
-                )}
-                 <div className={cn("w-full h-full", previewDevice === 'mobile' && 'rounded-[36px] overflow-hidden')}>
-                    <WebsitePreview>
-                        <FormCard />
-                    </WebsitePreview>
+                 <div className={cn(
+                    "relative transition-all duration-300 ease-in-out",
+                    previewDevice === 'pc' 
+                        ? 'w-full h-full' 
+                        : 'w-[390px] h-[844px] border-[14px] border-black rounded-[50px] shadow-2xl bg-black flex-shrink-0'
+                 )}>
+                    {previewDevice === 'mobile' && (
+                        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-8 bg-black rounded-b-2xl z-20">
+                          <div className="w-16 h-2 bg-gray-800 rounded-full mx-auto mt-2"></div>
+                        </div>
+                    )}
+                     <div className={cn("w-full h-full bg-background", previewDevice === 'mobile' && 'rounded-[36px] overflow-hidden')}>
+                        <WebsitePreview>
+                            <FormCard />
+                        </WebsitePreview>
+                     </div>
                  </div>
               </div>
             </div>
@@ -207,7 +209,7 @@ export default function EditorPage() {
           <p className="text-sm text-muted-foreground">Arraste para adicionar ao seu formulário</p>
         </header>
         <div className="flex-1 overflow-y-auto">
-           <Accordion type="multiple" defaultValue={['Campos de Contato', 'Campos de Texto', 'Campos de Escolha', 'Campos de Mídia']} className="w-full">
+           <Accordion type="multiple" defaultValue={['Campos de Contato', 'Campos de Texto']} className="w-full">
                 {fieldGroups.map(group => (
                     <AccordionItem value={group.name} key={group.name} className="border-b-0 px-2">
                         <AccordionTrigger className="px-2 py-3 text-sm font-medium hover:no-underline text-muted-foreground">
