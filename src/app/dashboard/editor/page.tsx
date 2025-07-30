@@ -181,7 +181,7 @@ export default function EditorPage() {
                  <div className={cn(
                     "relative transition-all duration-300 ease-in-out",
                     previewDevice === 'pc' 
-                        ? 'w-full h-full max-w-7xl' 
+                        ? 'w-full max-w-7xl' 
                         : 'w-[390px] h-[844px] border-[14px] border-black rounded-[50px] shadow-2xl bg-black flex-shrink-0'
                  )}>
                     {previewDevice === 'mobile' && (
@@ -189,7 +189,10 @@ export default function EditorPage() {
                           <div className="w-16 h-2 bg-gray-800 rounded-full mx-auto mt-2"></div>
                         </div>
                     )}
-                     <div className={cn("w-full h-full bg-background", previewDevice === 'mobile' && 'rounded-[36px] overflow-hidden')}>
+                     <div className={cn(
+                       "bg-background", 
+                       previewDevice === 'mobile' ? 'w-full h-full rounded-[36px] overflow-hidden' : 'w-full h-full'
+                     )}>
                         <WebsitePreview>
                             <FormCard />
                         </WebsitePreview>
@@ -264,4 +267,3 @@ export default function EditorPage() {
     </div>
   );
 }
-
