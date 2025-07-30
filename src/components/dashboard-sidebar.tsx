@@ -51,7 +51,7 @@ export function DashboardSidebar() {
                               <SidebarMenuButton asChild variant={isActive ? 'secondary' : 'ghost'} className="w-full justify-start">
                                   <Link href={item.href}>
                                       <item.icon className="h-5 w-5" />
-                                      <span className={cn("transition-opacity duration-200 ml-4", state === 'collapsed' ? 'opacity-0' : 'opacity-100')}>{item.label}</span>
+                                      <span className={cn("transition-opacity duration-200 ml-4 text-base", state === 'collapsed' ? 'opacity-0' : 'opacity-100')}>{item.label}</span>
                                   </Link>
                               </SidebarMenuButton>
                           </TooltipTrigger>
