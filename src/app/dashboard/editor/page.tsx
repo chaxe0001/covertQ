@@ -285,35 +285,30 @@ export default function EditorPage() {
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
 
-    // Not dropping into a valid droppable
-    if (!over) {
-      return;
-    }
-
-    // This is a new field being dropped from the sidebar
-    if (active.data.current?.isDraggableField && over.id === 'droppable-form') {
-      const fieldData = active.data.current?.field;
-      if (fieldData) {
-        const newField = {
+    if (!over) return;
+    
+    // Handle adding a new field from the sidebar
+    const isDraggableField = active.data.current?.isDraggableField;
+    if (isDraggableField && over.id === 'droppable-form') {
+        const fieldData = active.data.current.field;
+        setFormFields(fields => [...fields, {
             ...fieldData,
-            id: `${fieldData.id}-${Date.now()}` // Create a unique ID
-        };
-        setFormFields((fields) => [...fields, newField]);
-      }
-      return;
+            id: `${fieldData.id}-${Date.now()}` // Ensure unique ID
+        }]);
+        return;
     }
 
-    // This handles reordering existing items within the form
-    const isSortable = formFields.some(f => f.id === active.id);
-    if (isSortable && over.id !== 'droppable-form') {
-      setFormFields((items) => {
-        const oldIndex = items.findIndex((item) => item.id === active.id);
-        const newIndex = items.findIndex((item) => item.id === over.id);
+    // Handle reordering existing fields
+    const activeId = active.id;
+    const overId = over.id;
+
+    if (activeId !== overId) {
+        const oldIndex = formFields.findIndex((f) => f.id === activeId);
+        const newIndex = formFields.findIndex((f) => f.id === overId);
+
         if (oldIndex !== -1 && newIndex !== -1) {
-          return arrayMove(items, oldIndex, newIndex);
+            setFormFields((items) => arrayMove(items, oldIndex, newIndex));
         }
-        return items;
-      });
     }
   };
 
@@ -339,7 +334,7 @@ export default function EditorPage() {
                     >
                         <Smartphone className="h-5 w-5" />
                     </Button>
-                     <Button
+                    <Button
                         variant="outline"
                         size="sm"
                         onClick={() => setIsPreview(false)}
@@ -363,7 +358,7 @@ export default function EditorPage() {
                   )}
                    <div className={cn(
                      "w-full h-full",
-                     previewDevice === 'pc' ? 'bg-background shadow-2xl p-4' : '',
+                     previewDevice === 'pc' ? '' : '',
                      previewDevice === 'mobile' ? 'rounded-[36px] overflow-hidden' : ''
                    )}>
                       <WebsitePreview>
