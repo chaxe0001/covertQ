@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useState } from 'react';
 import {
   ArrowLeft,
   Save,
@@ -24,6 +25,7 @@ import {
   Star,
   Signature,
   Calendar,
+  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -36,6 +38,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
+import { cn } from '@/lib/utils';
 
 const fieldGroups = [
     {
@@ -88,10 +91,12 @@ const fieldGroups = [
 
 
 export default function EditorPage() {
+  const [isPreview, setIsPreview] = useState(false);
+
   return (
-    <div className="flex h-screen bg-background">
+    <div className={cn("flex h-screen bg-background", isPreview && "p-8 items-center justify-center bg-muted/20")}>
       {/* Sidebar com os campos */}
-      <aside className="w-80 border-r border-border/20 flex flex-col bg-card">
+      <aside className={cn("w-80 border-r border-border/20 flex-col bg-card", isPreview ? "hidden" : "flex")}>
         <header className="p-4 border-b border-border/20">
           <h2 className="text-lg font-semibold">Campos Disponíveis</h2>
           <p className="text-sm text-muted-foreground">Arraste para adicionar ao seu formulário</p>
@@ -123,7 +128,7 @@ export default function EditorPage() {
       </aside>
 
       {/* Main Content - Editor/Preview */}
-      <main className="flex-1 flex flex-col">
+      <main className={cn("flex-1 flex-col", isPreview ? "hidden" : "flex")}>
         <header className="flex items-center justify-between p-4 border-b border-border/20 bg-background/50 backdrop-blur-sm sticky top-0">
           <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
@@ -137,13 +142,15 @@ export default function EditorPage() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm"><Eye className="mr-2 h-4 w-4" /> Pré-visualizar</Button>
+            <Button variant="outline" size="sm" onClick={() => setIsPreview(true)}>
+                <Eye className="mr-2 h-4 w-4" /> Visualizar Formulário
+            </Button>
             <Button variant="default" size="sm"><Save className="mr-2 h-4 w-4" /> Salvar Alterações</Button>
           </div>
         </header>
 
         <div className="flex-1 p-8 overflow-y-auto bg-muted/20 flex items-center justify-center">
-            <Card className="max-w-xl w-full bg-card/80 backdrop-blur-sm border-border/30">
+             <Card className="max-w-xl w-full bg-card/80 backdrop-blur-sm border-border/30">
                 <CardHeader>
                     <CardTitle>Contato</CardTitle>
                     <CardDescription>Preencha os campos abaixo para entrar em contato.</CardDescription>
@@ -164,6 +171,39 @@ export default function EditorPage() {
             </Card>
         </div>
       </main>
+
+       {/* Preview-only mode */}
+       {isPreview && (
+        <div className="w-full h-full flex flex-col items-center justify-center relative">
+             <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => setIsPreview(false)}
+                className="absolute top-4 right-4"
+              >
+                <X className="mr-2 h-4 w-4" /> Voltar ao Editor
+            </Button>
+            <Card className="max-w-xl w-full bg-card/80 backdrop-blur-sm border-border/30">
+                <CardHeader>
+                    <CardTitle>Contato</CardTitle>
+                    <CardDescription>Preencha os campos abaixo para entrar em contato.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <div className="space-y-2">
+                        <Label htmlFor="name-preview">Nome Completo</Label>
+                        <Input id="name-preview" placeholder="Digite seu nome completo" />
+                    </div>
+                        <div className="space-y-2">
+                        <Label htmlFor="email-preview">Email</Label>
+                        <Input id="email-preview" type="email" placeholder="seu.email@exemplo.com" />
+                    </div>
+                </CardContent>
+                <CardFooter>
+                    <Button type="submit" className="w-full">Enviar Mensagem</Button>
+                </CardFooter>
+            </Card>
+        </div>
+      )}
     </div>
   );
 }
