@@ -29,6 +29,10 @@ import {
   Monitor,
   Smartphone,
   Ban,
+  Palette,
+  Type,
+  Maximize,
+  LayoutPanelLeft,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -49,6 +53,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Slider } from '@/components/ui/slider';
 
 const fieldGroups = [
     {
@@ -103,7 +109,7 @@ const allFields = fieldGroups.flatMap(g => g.fields);
 
 const DraggableField = ({ field }) => {
     const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
-        id: field.id, // Use the static ID for initial drag
+        id: field.id, 
         data: { field, isDraggableField: true },
     });
 
@@ -129,10 +135,15 @@ const DraggableField = ({ field }) => {
 };
 
 
-const FormFieldComponent = ({ field }) => {
+const FormFieldComponent = ({ field, styles }) => {
     const commonProps = {
         id: field.id,
         placeholder: field.name,
+        style: {
+            backgroundColor: styles.inputBgColor,
+            borderColor: styles.inputBorderColor,
+            color: styles.bodyColor,
+        }
     };
     switch (field.type) {
         case 'textarea':
@@ -140,7 +151,7 @@ const FormFieldComponent = ({ field }) => {
         case 'select':
             return (
                 <Select>
-                    <SelectTrigger id={field.id}>
+                    <SelectTrigger id={field.id} style={commonProps.style}>
                         <SelectValue placeholder={`Selecione ${field.name.toLowerCase()}`} />
                     </SelectTrigger>
                     <SelectContent>
@@ -150,17 +161,17 @@ const FormFieldComponent = ({ field }) => {
                 </Select>
             );
         case 'checkbox':
-            return <div className="flex items-center space-x-2"><Checkbox id={field.id} /><label htmlFor={field.id}>{field.name}</label></div>;
+            return <div className="flex items-center space-x-2"><Checkbox id={field.id} /><label htmlFor={field.id} style={{ color: styles.bodyColor }}>{field.name}</label></div>;
         case 'radio':
             return (
                 <RadioGroup defaultValue="option-one">
                     <div className="flex items-center space-x-2">
                         <RadioGroupItem value="option-one" id="r1" />
-                        <Label htmlFor="r1">Opção 1</Label>
+                        <Label htmlFor="r1" style={{ color: styles.bodyColor }}>Opção 1</Label>
                     </div>
                     <div className="flex items-center space-x-2">
                         <RadioGroupItem value="option-two" id="r2" />
-                        <Label htmlFor="r2">Opção 2</Label>
+                        <Label htmlFor="r2" style={{ color: styles.bodyColor }}>Opção 2</Label>
                     </div>
                 </RadioGroup>
             );
@@ -178,7 +189,7 @@ const FormFieldComponent = ({ field }) => {
     }
 };
 
-const SortableFormField = ({ field, onRemove }) => {
+const SortableFormField = ({ field, onRemove, styles }) => {
     const {
         attributes,
         listeners,
@@ -193,14 +204,14 @@ const SortableFormField = ({ field, onRemove }) => {
     };
 
     return (
-        <div ref={setNodeRef} style={style} {...attributes} className="p-4 bg-muted/30 rounded-lg relative group">
+        <div ref={setNodeRef} style={style} {...attributes} className="p-4 bg-transparent rounded-lg relative group">
             <div className="flex items-start gap-4">
                 <div {...listeners} className="cursor-grab pt-2">
                    <GripVertical className="h-5 w-5 text-muted-foreground" />
                 </div>
                 <div className="w-full space-y-2">
-                    <Label htmlFor={field.id}>{field.name}</Label>
-                    <FormFieldComponent field={field} />
+                    <Label htmlFor={field.id} style={{ fontFamily: styles.bodyFont, color: styles.bodyColor }}>{field.name}</Label>
+                    <FormFieldComponent field={field} styles={styles} />
                 </div>
             </div>
             <Button
@@ -215,7 +226,7 @@ const SortableFormField = ({ field, onRemove }) => {
     );
 };
 
-const FormCard = ({ formFields, setFormFields }) => {
+const FormCard = ({ formFields, setFormFields, styles }) => {
     const { setNodeRef, isOver } = useDroppable({
         id: 'droppable-form',
     });
@@ -223,12 +234,22 @@ const FormCard = ({ formFields, setFormFields }) => {
     const removeField = (id) => {
         setFormFields(fields => fields.filter(f => f.id !== id));
     };
+    
+    const formStyle = {
+        backgroundColor: styles.formBgColor,
+        fontFamily: styles.bodyFont,
+        padding: `${styles.padding}px`,
+        borderRadius: `${styles.borderRadius}px`,
+        maxWidth: `${styles.maxWidth}%`,
+    };
 
     return (
-        <Card ref={setNodeRef} className={cn("max-w-xl w-full bg-card/80 backdrop-blur-sm border-border/30 mx-auto transition-all", isOver && "border-primary shadow-primary/20 shadow-lg")}>
+        <Card ref={setNodeRef} style={formStyle} className={cn("w-full bg-card/80 backdrop-blur-sm border-border/30 mx-auto transition-all", isOver && "border-primary shadow-primary/20 shadow-lg")}>
             <CardHeader>
-                <CardTitle>Contato</CardTitle>
-                <CardDescription>Preencha os campos abaixo para entrar em contato.</CardDescription>
+                <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor }}>Contato</CardTitle>
+                <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor }}>
+                  Preencha os campos abaixo para entrar em contato.
+                </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                 {formFields.length === 0 ? (
@@ -239,14 +260,16 @@ const FormCard = ({ formFields, setFormFields }) => {
                     <SortableContext items={formFields.map(f => f.id)} strategy={verticalListSortingStrategy}>
                         <div className="space-y-4">
                             {formFields.map(field => (
-                                <SortableFormField key={field.id} field={field} onRemove={removeField} />
+                                <SortableFormField key={field.id} field={field} onRemove={removeField} styles={styles} />
                             ))}
                         </div>
                     </SortableContext>
                 )}
             </CardContent>
             <CardFooter>
-                <Button type="submit" className="w-full">Enviar Mensagem</Button>
+                <Button type="submit" className="w-full" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor }}>
+                  Enviar Mensagem
+                </Button>
             </CardFooter>
         </Card>
     );
@@ -269,11 +292,18 @@ const WebsitePreview = ({ children }) => (
         </div>
       </header>
       <main className="p-8 sm:p-16">
-        <div className="mt-12">
+        <div className="mt-12 flex items-center justify-center">
             {children}
         </div>
       </main>
   </div>
+);
+
+const StyleControl = ({ label, children, icon: Icon }) => (
+    <div className="space-y-2">
+        <Label className="flex items-center gap-2 text-sm text-muted-foreground"><Icon className="h-4 w-4" /> {label}</Label>
+        {children}
+    </div>
 );
 
 
@@ -282,6 +312,25 @@ export default function EditorPage() {
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
   const [formFields, setFormFields] = useState<any[]>([]);
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
+  const [styles, setStyles] = useState({
+      formBgColor: '#121212',
+      titleColor: '#FFFFFF',
+      descriptionColor: '#A0A0A0',
+      bodyColor: '#FFFFFF',
+      buttonBgColor: '#7DF9FF',
+      buttonTextColor: '#121212',
+      inputBgColor: '#1F1F1F',
+      inputBorderColor: '#333333',
+      titleFont: 'Space Grotesk',
+      bodyFont: 'Inter',
+      maxWidth: 100,
+      padding: 24,
+      borderRadius: 8
+  });
+
+  const handleStyleChange = (key, value) => {
+    setStyles(prev => ({ ...prev, [key]: value }));
+  };
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveId(event.active.id);
@@ -295,29 +344,21 @@ export default function EditorPage() {
     const isDraggableField = active.data.current?.isDraggableField;
     const isOverForm = over.id === 'droppable-form';
 
-    // Check if it's a new field being dragged over the form
     if (isDraggableField && isOverForm) {
-        const fieldData = active.data.current.field;
-        
-        // Check if the placeholder is already there
         const isPlaceholderPresent = formFields.some(f => f.id === active.id);
         
         if (!isPlaceholderPresent) {
-            const newField = {
-                ...fieldData,
-                id: active.id, // Temporarily use the original ID as placeholder ID
-            };
+            const fieldData = active.data.current.field;
+            const newField = { ...fieldData, id: active.id }; // Use original ID as temp
             setFormFields(currentFields => [...currentFields, newField]);
         }
     }
   };
 
-
   const handleDragEnd = (event: DragEndEvent) => {
       const { active, over } = event;
       setActiveId(null);
   
-      // Cleanup placeholder if dropped outside
       if (active.data.current?.isDraggableField && !over) {
           setFormFields((fields) => fields.filter((f) => f.id !== active.id));
           return;
@@ -329,44 +370,33 @@ export default function EditorPage() {
       const activeId = active.id;
       const overId = over.id;
   
-      // Finalize adding a new field or reorder
-      if (isDraggableField) {
-          const fieldData = active.data.current.field;
-          const newId = `${fieldData.id}-${Date.now()}`;
+      setFormFields((fields) => {
+          const oldIndex = fields.findIndex((f) => f.id === activeId);
           
-          setFormFields((fields) => {
-              const oldIndex = fields.findIndex((f) => f.id === activeId);
-              if (oldIndex === -1) { // This should not happen if dragOver works
-                  if (overId === 'droppable-form') {
-                     return [...fields, { ...fieldData, id: newId }];
-                  }
-                  return fields;
-              }
-              
+          if (isDraggableField) {
+              const fieldData = active.data.current.field;
+              const newId = `${fieldData.id}-${Date.now()}`;
               const newFields = [...fields];
-              newFields[oldIndex] = { ...fieldData, id: newId };
-              
-              const overIndex = fields.findIndex((f) => f.id === overId);
 
-              if (overIndex !== -1 && oldIndex !== overIndex) {
-                   return arrayMove(newFields, oldIndex, overIndex);
-              }
-              
-              return newFields;
-          });
-      } else { 
-          // Reordering existing fields
-          if (activeId !== overId && over.id !== 'droppable-form') {
-              setFormFields((items) => {
-                  const oldIndex = items.findIndex((item) => item.id === activeId);
-                  const newIndex = items.findIndex((item) => item.id === overId);
-                  if (oldIndex !== -1 && newIndex !== -1) {
-                      return arrayMove(items, oldIndex, newIndex);
+              if (oldIndex !== -1) {
+                  newFields[oldIndex] = { ...fieldData, id: newId };
+                  const overIndex = over.id === 'droppable-form' ? newFields.length -1 : fields.findIndex((f) => f.id === overId);
+                  
+                  if (overIndex !== -1 && oldIndex !== overIndex) {
+                      return arrayMove(newFields, oldIndex, overIndex);
                   }
-                  return items;
-              });
+                  return newFields;
+              }
+          } else { 
+              if (activeId !== overId && over.id !== 'droppable-form') {
+                  const newIndex = fields.findIndex((item) => item.id === overId);
+                  if (oldIndex !== -1 && newIndex !== -1) {
+                      return arrayMove(fields, oldIndex, newIndex);
+                  }
+              }
           }
-      }
+          return fields;
+      });
   };
 
   if (isPreview) {
@@ -400,7 +430,7 @@ export default function EditorPage() {
                     </Button>
                 </div>
             </header>
-            <div className="flex-1 flex items-center justify-center overflow-auto p-4">
+            <div className="flex-1 flex items-center justify-center p-4 overflow-auto">
                <div className={cn(
                   "transition-all duration-300 ease-in-out flex-shrink-0",
                   previewDevice === 'pc'
@@ -417,7 +447,7 @@ export default function EditorPage() {
                      previewDevice === 'mobile' ? 'rounded-[36px] overflow-hidden' : ''
                    )}>
                       <WebsitePreview>
-                          <FormCard formFields={formFields} setFormFields={setFormFields} />
+                          <FormCard formFields={formFields} setFormFields={setFormFields} styles={styles} />
                       </WebsitePreview>
                    </div>
               </div>
@@ -434,37 +464,89 @@ export default function EditorPage() {
         collisionDetection={closestCenter}
     >
     <div className="flex h-screen bg-background">
-      {/* Sidebar com os campos */}
       <aside className="w-80 border-r border-border/20 flex flex-col bg-card">
-        <header className="p-4 border-b border-border/20">
-          <h2 className="text-lg font-semibold">Campos Disponíveis</h2>
-          <p className="text-sm text-muted-foreground">Arraste para adicionar ao seu formulário</p>
-        </header>
-        <div className="flex-1 overflow-y-auto">
-           <Accordion type="multiple" defaultValue={['Campos de Contato', 'Campos de Texto']} className="w-full">
-                {fieldGroups.map(group => (
-                    <AccordionItem value={group.name} key={group.name} className="border-b-0 px-2">
-                        <AccordionTrigger className="px-2 py-3 text-sm font-medium hover:no-underline text-muted-foreground">
-                           <div className="flex items-center gap-2">
-                             {group.name}
-                           </div>
-                        </AccordionTrigger>
-                        <AccordionContent className="pb-3">
-                           <div className="space-y-2">
-                             {group.fields.map(field => (
-                                <DraggableField key={field.id} field={field} />
-                             ))}
-                           </div>
-                        </AccordionContent>
-                    </AccordionItem>
-                ))}
-            </Accordion>
-        </div>
+        <Tabs defaultValue="fields" className="w-full flex flex-col flex-1">
+          <TabsList className="grid w-full grid-cols-2 m-2">
+            <TabsTrigger value="fields">Campos</TabsTrigger>
+            <TabsTrigger value="style">Estilo</TabsTrigger>
+          </TabsList>
+          <TabsContent value="fields" className="flex-1 overflow-y-auto">
+             <header className="p-4 border-b border-border/20">
+                <h2 className="text-lg font-semibold">Campos Disponíveis</h2>
+                <p className="text-sm text-muted-foreground">Arraste para adicionar ao seu formulário</p>
+             </header>
+             <Accordion type="multiple" defaultValue={['Campos de Contato', 'Campos de Texto']} className="w-full">
+                  {fieldGroups.map(group => (
+                      <AccordionItem value={group.name} key={group.name} className="border-b-0 px-2">
+                          <AccordionTrigger className="px-2 py-3 text-sm font-medium hover:no-underline text-muted-foreground">
+                             <div className="flex items-center gap-2">{group.name}</div>
+                          </AccordionTrigger>
+                          <AccordionContent className="pb-3">
+                             <div className="space-y-2">
+                               {group.fields.map(field => (
+                                  <DraggableField key={field.id} field={field} />
+                               ))}
+                             </div>
+                          </AccordionContent>
+                      </AccordionItem>
+                  ))}
+              </Accordion>
+          </TabsContent>
+          <TabsContent value="style" className="flex-1 overflow-y-auto p-4 space-y-6">
+                <div className="space-y-4">
+                    <StyleControl label="Cores" icon={Palette}>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div><Label className="text-xs">Fundo Form.</Label><Input type="color" value={styles.formBgColor} onChange={e => handleStyleChange('formBgColor', e.target.value)} /></div>
+                            <div><Label className="text-xs">Título</Label><Input type="color" value={styles.titleColor} onChange={e => handleStyleChange('titleColor', e.target.value)} /></div>
+                            <div><Label className="text-xs">Descrição</Label><Input type="color" value={styles.descriptionColor} onChange={e => handleStyleChange('descriptionColor', e.target.value)} /></div>
+                            <div><Label className="text-xs">Texto Corpo</Label><Input type="color" value={styles.bodyColor} onChange={e => handleStyleChange('bodyColor', e.target.value)} /></div>
+                            <div><Label className="text-xs">Fundo Botão</Label><Input type="color" value={styles.buttonBgColor} onChange={e => handleStyleChange('buttonBgColor', e.target.value)} /></div>
+                            <div><Label className="text-xs">Texto Botão</Label><Input type="color" value={styles.buttonTextColor} onChange={e => handleStyleChange('buttonTextColor', e.target.value)} /></div>
+                            <div><Label className="text-xs">Fundo Campo</Label><Input type="color" value={styles.inputBgColor} onChange={e => handleStyleChange('inputBgColor', e.target.value)} /></div>
+                            <div><Label className="text-xs">Borda Campo</Label><Input type="color" value={styles.inputBorderColor} onChange={e => handleStyleChange('inputBorderColor', e.target.value)} /></div>
+                        </div>
+                    </StyleControl>
+                    <StyleControl label="Fontes" icon={Type}>
+                        <Select value={styles.titleFont} onValueChange={value => handleStyleChange('titleFont', value)}>
+                            <SelectTrigger><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
+                                <SelectItem value="Inter">Inter</SelectItem>
+                                <SelectItem value="system-ui">System UI</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <Select value={styles.bodyFont} onValueChange={value => handleStyleChange('bodyFont', value)}>
+                            <SelectTrigger><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="Inter">Inter</SelectItem>
+                                <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
+                                <SelectItem value="system-ui">System UI</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </StyleControl>
+                    <StyleControl label="Tamanho" icon={Maximize}>
+                        <div className="space-y-1">
+                            <Label className="text-xs">Largura Máx. ({styles.maxWidth}%)</Label>
+                            <Slider value={[styles.maxWidth]} onValueChange={([val]) => handleStyleChange('maxWidth', val)} max={100} min={30} step={1} />
+                        </div>
+                        <div className="space-y-1">
+                            <Label className="text-xs">Bordas ({styles.borderRadius}px)</Label>
+                            <Slider value={[styles.borderRadius]} onValueChange={([val]) => handleStyleChange('borderRadius', val)} max={32} min={0} step={1} />
+                        </div>
+                    </StyleControl>
+                    <StyleControl label="Espaçamento" icon={LayoutPanelLeft}>
+                        <div className="space-y-1">
+                            <Label className="text-xs">Padding Interno ({styles.padding}px)</Label>
+                            <Slider value={[styles.padding]} onValueChange={([val]) => handleStyleChange('padding', val)} max={64} min={8} step={1} />
+                        </div>
+                    </StyleControl>
+                </div>
+          </TabsContent>
+        </Tabs>
       </aside>
 
-      {/* Main Content - Editor/Preview */}
       <main className="flex-1 flex flex-col">
-        <header className="flex items-center justify-between p-4 border-b border-border/20 bg-background/50 backdrop-blur-sm sticky top-0">
+        <header className="flex items-center justify-between p-4 border-b border-border/20 bg-background/50 backdrop-blur-sm sticky top-0 z-20">
           <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
                 <Link href="/dashboard">
@@ -485,12 +567,10 @@ export default function EditorPage() {
         </header>
 
         <div className="flex-1 p-8 overflow-y-auto bg-muted/20 flex items-center justify-center">
-             <FormCard formFields={formFields} setFormFields={setFormFields} />
+             <FormCard formFields={formFields} setFormFields={setFormFields} styles={styles} />
         </div>
       </main>
     </div>
     </DndContext>
   );
 }
-
-    
