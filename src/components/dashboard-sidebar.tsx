@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FileText, Settings, Users, PlusCircle, LayoutGrid, Bot } from 'lucide-react';
+import { FileText, Settings, Users, PlusCircle, LayoutGrid, Bot, Link2, Sliders, Gem } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { 
@@ -19,8 +19,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 
 const navItems = [
     { href: '/dashboard', icon: LayoutGrid, label: 'Meus Formulários' },
-    { href: '/dashboard/leads', icon: Users, label: 'Leads' },
     { href: '/dashboard/formulario', icon: PlusCircle, label: 'Novo Formulário' },
+    { href: '/dashboard/leads', icon: Users, label: 'Leads' },
+    { href: '/dashboard/integrations', icon: Link2, label: 'Integrações' },
+    { href: '/dashboard/plan', icon: Gem, label: 'Plano' },
     { href: '/dashboard/settings', icon: Settings, label: 'Configurações' },
 ];
 
@@ -31,27 +33,29 @@ export function DashboardSidebar() {
     return (
         <Sidebar>
           <SidebarHeader>
-             <Link href="/dashboard" className="flex items-center gap-2">
-                <Bot className="h-6 w-6 text-primary" />
+             <Link href="/dashboard" className="flex items-center gap-3">
+                <div className="p-2 bg-primary/20 rounded-lg">
+                  <LayoutGrid className="h-6 w-6 text-primary" />
+                </div>
                 <span 
-                  className={cn("font-bold text-lg font-headline transition-opacity duration-200", state === 'collapsed' ? 'opacity-0' : 'opacity-100')}
+                  className={cn("font-bold text-xl font-headline transition-opacity duration-200", state === 'collapsed' ? 'opacity-0' : 'opacity-100')}
                 >
                   LeadPlug
                 </span>
             </Link>
           </SidebarHeader>
           <SidebarContent>
-            <SidebarMenu>
+            <SidebarMenu className="space-y-2">
               {navItems.map((item) => {
                   const isActive = pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard');
                   return (
                     <SidebarMenuItem key={item.href}>
                       <Tooltip>
                           <TooltipTrigger asChild>
-                              <SidebarMenuButton asChild variant={isActive ? 'secondary' : 'ghost'} className="w-full justify-start">
+                              <SidebarMenuButton asChild variant={isActive ? 'secondary' : 'ghost'} className="w-full justify-start h-12">
                                   <Link href={item.href}>
                                       <item.icon className="h-5 w-5" />
-                                      <span className={cn("transition-opacity duration-200 ml-4 text-base", state === 'collapsed' ? 'opacity-0' : 'opacity-100')}>{item.label}</span>
+                                      <span className={cn("transition-opacity duration-200 ml-3 text-base", state === 'collapsed' ? 'opacity-0' : 'opacity-100')}>{item.label}</span>
                                   </Link>
                               </SidebarMenuButton>
                           </TooltipTrigger>

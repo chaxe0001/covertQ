@@ -1,0 +1,26 @@
+
+'use client';
+
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+
+export default function PlanPage() {
+  return (
+    <div className="p-8">
+      <header className="pb-4 border-b border-border/20">
+        <h1 className="text-2xl font-bold font-headline">Plano</h1>
+        <p className="text-muted-foreground">Gerencie seu plano e assinatura.</p>
+      </header>
+      <div className="mt-6">
+        <Card className="max-w-2xl border-border/20 bg-card/30 backdrop-blur-sm">
+          <CardHeader>
+            <CardTitle>Seu Plano Atual</CardTitle>
+            <CardDescription>Em breve você poderá visualizar e alterar seu plano aqui.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p>Página em construção.</p>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
