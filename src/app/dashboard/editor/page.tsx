@@ -104,7 +104,7 @@ const allFields = fieldGroups.flatMap(g => g.fields);
 const DraggableField = ({ field }) => {
     const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
         id: `draggable-${field.id}`,
-        data: { field },
+        data: { field, isDraggableField: true },
     });
 
     const style = {
@@ -114,10 +114,10 @@ const DraggableField = ({ field }) => {
     };
 
     return (
-        <div 
-            ref={setNodeRef} 
-            style={style} 
-            {...listeners} 
+        <div
+            ref={setNodeRef}
+            style={style}
+            {...listeners}
             {...attributes}
             className="flex items-center gap-3 p-3 rounded-md bg-muted/50 cursor-grab active:cursor-grabbing border border-transparent hover:border-primary/50 transition-colors"
         >
@@ -281,76 +281,67 @@ export default function EditorPage() {
   const [isPreview, setIsPreview] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
   const [formFields, setFormFields] = useState([]);
-  const [activeDragId, setActiveDragId] = useState<UniqueIdentifier | null>(null);
-
-  const handleDragStart = (event: DragStartEvent) => {
-    setActiveDragId(event.active.id);
-  };
   
-  const handleDragOver = (event: DragOverEvent) => {
-    const { active, over } = event;
-    if (!over || !active.id.toString().startsWith('draggable-')) return;
-    const isOverDroppable = over.id === 'droppable-form';
-    if (!isOverDroppable) return;
-    const fieldData = active.data.current?.field;
-    if (!fieldData) return;
-    const fieldExists = formFields.some(f => f.id === fieldData.id);
-    if (fieldExists) return;
-
-    // This part adds the item to the formFields while dragging
-    const overIndex = formFields.length;
-    setFormFields(currentFields => [...currentFields.slice(0, overIndex), fieldData, ...currentFields.slice(overIndex)]);
-  };
-
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    setActiveDragId(null);
+
+    // Not dropping into a valid droppable
     if (!over) {
-        // If dropped outside a valid area, remove if it's a new field
-        if (active.id.toString().startsWith('draggable-')) {
-            const fieldData = active.data.current?.field;
-            if (fieldData) {
-                 setFormFields(fields => fields.filter(f => f.id !== fieldData.id));
-            }
-        }
-        return;
+      return;
     }
-    
-    // This handles reordering existing items
-    if (!active.id.toString().startsWith('draggable-') && over?.id && active.id !== over.id) {
-        setFormFields((items) => {
-            const oldIndex = items.findIndex((item) => item.id === active.id);
-            const newIndex = items.findIndex((item) => item.id === over.id);
-            if (oldIndex === -1 || newIndex === -1) return items; // should not happen
-            return arrayMove(items, oldIndex, newIndex);
-        });
+
+    // This is a new field being dropped from the sidebar
+    if (active.data.current?.isDraggableField && over.id === 'droppable-form') {
+      const fieldData = active.data.current?.field;
+      if (fieldData) {
+        const newField = {
+            ...fieldData,
+            id: `${fieldData.id}-${Date.now()}` // Create a unique ID
+        };
+        setFormFields((fields) => [...fields, newField]);
+      }
+      return;
+    }
+
+    // This handles reordering existing items within the form
+    const isSortable = formFields.some(f => f.id === active.id);
+    if (isSortable && over.id !== 'droppable-form') {
+      setFormFields((items) => {
+        const oldIndex = items.findIndex((item) => item.id === active.id);
+        const newIndex = items.findIndex((item) => item.id === over.id);
+        if (oldIndex !== -1 && newIndex !== -1) {
+          return arrayMove(items, oldIndex, newIndex);
+        }
+        return items;
+      });
     }
   };
-  
+
+
   if (isPreview) {
       return (
         <div className="flex flex-col h-screen bg-muted/30">
-            <header className="p-4 flex items-center justify-between z-10 bg-background/20 backdrop-blur-sm border-b border-border/30">
-                 <div className="flex items-center gap-2">
-                    <Button 
-                        variant={previewDevice === 'pc' ? 'secondary' : 'ghost'} 
-                        size="icon" 
+             <header className="p-4 flex items-center justify-between z-10 bg-background/20 backdrop-blur-sm border-b border-border/30">
+                <div className="flex items-center gap-2">
+                    <Button
+                        variant={previewDevice === 'pc' ? 'secondary' : 'ghost'}
+                        size="icon"
                         onClick={() => setPreviewDevice('pc')}
                         className="h-9 w-9"
                     >
                         <Monitor className="h-5 w-5" />
                     </Button>
-                    <Button 
-                        variant={previewDevice === 'mobile' ? 'secondary' : 'ghost'} 
-                        size="icon" 
+                    <Button
+                        variant={previewDevice === 'mobile' ? 'secondary' : 'ghost'}
+                        size="icon"
                         onClick={() => setPreviewDevice('mobile')}
                         className="h-9 w-9"
                     >
                         <Smartphone className="h-5 w-5" />
                     </Button>
-                    <Button 
-                        variant="outline" 
-                        size="sm" 
+                     <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => setIsPreview(false)}
                         className="bg-background/80 backdrop-blur-sm"
                     >
@@ -358,11 +349,11 @@ export default function EditorPage() {
                     </Button>
                 </div>
             </header>
-            <div className="flex-1 flex items-center justify-center overflow-auto p-4">
-              <div className={cn(
+             <div className="flex-1 flex items-center justify-center overflow-auto p-4">
+               <div className={cn(
                   "transition-all duration-300 ease-in-out flex-shrink-0",
-                  previewDevice === 'pc' 
-                      ? 'w-full max-w-7xl h-full' 
+                  previewDevice === 'pc'
+                      ? 'w-full max-w-7xl h-full'
                       : 'w-[390px] h-[844px] border-[14px] border-black rounded-[50px] relative'
               )}>
                   {previewDevice === 'mobile' && (
@@ -371,8 +362,8 @@ export default function EditorPage() {
                       </div>
                   )}
                    <div className={cn(
-                     "w-full h-full", 
-                     previewDevice === 'pc' ? 'bg-background shadow-2xl' : '',
+                     "w-full h-full",
+                     previewDevice === 'pc' ? 'bg-background shadow-2xl p-4' : '',
                      previewDevice === 'mobile' ? 'rounded-[36px] overflow-hidden' : ''
                    )}>
                       <WebsitePreview>
@@ -386,7 +377,7 @@ export default function EditorPage() {
   }
 
   return (
-    <DndContext onDragStart={handleDragStart} onDragOver={handleDragOver} onDragEnd={handleDragEnd} collisionDetection={closestCenter}>
+    <DndContext onDragEnd={handleDragEnd} collisionDetection={closestCenter}>
     <div className="flex h-screen bg-background">
       {/* Sidebar com os campos */}
       <aside className="w-80 border-r border-border/20 flex flex-col bg-card">
@@ -446,5 +437,3 @@ export default function EditorPage() {
     </DndContext>
   );
 }
-
-    
