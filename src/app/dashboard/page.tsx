@@ -16,12 +16,18 @@ export default function DashboardPage() {
     ];
 
     return (
-        <div className="flex flex-col h-full p-8">
+        <div className="flex flex-col p-8">
             <header className="flex items-center justify-between pb-4 border-b border-border/20">
                 <div>
                     <h1 className="text-3xl font-bold font-headline">Meus Formulários</h1>
                     <p className="text-muted-foreground">Gerencie e visualize todos os seus formulários.</p>
                 </div>
+                 <Button asChild>
+                    <Link href="/dashboard/formulario">
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Novo Formulário
+                    </Link>
+                </Button>
             </header>
 
             <div className="mt-6">
