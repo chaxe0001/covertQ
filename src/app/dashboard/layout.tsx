@@ -11,7 +11,7 @@ export default function DashboardLayout({
     <SidebarProvider>
       <div className="bg-background min-h-screen flex">
         <DashboardSidebar />
-        <main className="flex-1 pl-16 lg:pl-64 transition-all duration-300 ease-in-out">
+        <main className="flex-1 flex flex-col">
           {children}
         </main>
       </div>
