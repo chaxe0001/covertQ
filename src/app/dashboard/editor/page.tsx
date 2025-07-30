@@ -143,8 +143,8 @@ export default function EditorPage() {
 
   if (isPreview) {
       return (
-        <div className="w-screen h-screen flex flex-col bg-muted/50 overflow-hidden">
-             <header className="w-full p-4 flex justify-end items-center gap-4 z-30 bg-background/20 backdrop-blur-sm border-b border-border/30">
+        <div className="w-screen h-screen grid grid-rows-[auto_1fr] bg-muted/50 overflow-hidden">
+             <header className="w-full p-4 flex justify-end items-center gap-4 z-10 bg-background/20 backdrop-blur-sm border-b border-border/30">
                 <div className="flex items-center gap-1 bg-background p-1 rounded-lg border border-border/30">
                     <Button 
                         variant={previewDevice === 'pc' ? 'secondary' : 'ghost'} 
@@ -173,14 +173,12 @@ export default function EditorPage() {
                 </Button>
             </header>
             
-            <div className="flex-1 flex items-center justify-center p-4 overflow-hidden">
-              <div className={cn(
-                "relative transition-all duration-300 ease-in-out w-full h-full flex items-center justify-center"
-              )}>
+            <div className="relative overflow-y-auto p-4">
+              <div className="flex items-center justify-center min-h-full">
                  <div className={cn(
                     "relative transition-all duration-300 ease-in-out",
                     previewDevice === 'pc' 
-                        ? 'w-full h-full' 
+                        ? 'w-full h-full max-w-7xl' 
                         : 'w-[390px] h-[844px] border-[14px] border-black rounded-[50px] shadow-2xl bg-black flex-shrink-0'
                  )}>
                     {previewDevice === 'mobile' && (
