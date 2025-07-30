@@ -1,0 +1,180 @@
+
+'use client';
+
+import {
+  ArrowLeft,
+  Save,
+  Trash2,
+  Eye,
+  Settings,
+  PlusCircle,
+  GripVertical,
+  ChevronDown,
+  User,
+  Mail,
+  Phone,
+  Hash,
+  Briefcase,
+  MessageSquare,
+  CaseSensitive,
+  ListOrdered,
+  Paperclip,
+  ImageIcon,
+  Mic,
+  VideoIcon,
+  Link as LinkIcon,
+  CircleDot,
+  CheckSquare,
+  Star,
+  SlidersHorizontal,
+  Calendar,
+  Clock,
+  Timer,
+  Signature,
+  Palette
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import Link from 'next/link';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+import { Separator } from '@/components/ui/separator';
+
+const fieldGroups = [
+    {
+        name: 'Campos de Contato',
+        icon: User,
+        fields: [
+            { name: 'Nome', icon: User },
+            { name: 'Email', icon: Mail },
+            { name: 'Telefone', icon: Phone },
+        ]
+    },
+    {
+        name: 'Campos de Texto',
+        icon: CaseSensitive,
+        fields: [
+            { name: 'Texto Curto', icon: CaseSensitive },
+            { name: 'Texto Longo', icon: MessageSquare },
+            { name: 'Número', icon: ListOrdered },
+        ]
+    },
+    {
+        name: 'Campos de Escolha',
+        icon: CheckSquare,
+        fields: [
+            { name: 'Escolha Única', icon: CircleDot },
+            { name: 'Múltipla Escolha', icon: CheckSquare },
+            { name: 'Dropdown', icon: ChevronDown },
+        ]
+    },
+    {
+        name: 'Campos de Mídia',
+        icon: ImageIcon,
+        fields: [
+            { name: 'Upload de Arquivo', icon: Paperclip },
+            { name: 'Upload de Imagem', icon: ImageIcon },
+            { name: 'Gravação de Vídeo', icon: VideoIcon },
+            { name: 'Gravação de Áudio', icon: Mic },
+        ]
+    },
+    {
+        name: 'Outros Campos',
+        icon: PlusCircle,
+        fields: [
+            { name: 'Data', icon: Calendar },
+            { name: 'Avaliação', icon: Star },
+            { name: 'Assinatura', icon: Signature },
+            { name: 'Link', icon: LinkIcon },
+        ]
+    }
+];
+
+
+export default function EditorPage() {
+  return (
+    <div className="flex h-screen bg-background">
+      {/* Sidebar com os campos */}
+      <aside className="w-80 border-r border-border/20 flex flex-col">
+        <header className="p-4 border-b border-border/20">
+          <h2 className="text-lg font-semibold">Campos Disponíveis</h2>
+          <p className="text-sm text-muted-foreground">Arraste para adicionar ao seu formulário</p>
+        </header>
+        <div className="flex-1 overflow-y-auto">
+           <Accordion type="multiple" defaultValue={['Campos de Contato', 'Campos de Texto']} className="w-full">
+                {fieldGroups.map(group => (
+                    <AccordionItem value={group.name} key={group.name}>
+                        <AccordionTrigger className="px-4 py-2 text-sm font-medium">
+                           <div className="flex items-center gap-2">
+                             <group.icon className="h-4 w-4" />
+                             {group.name}
+                           </div>
+                        </AccordionTrigger>
+                        <AccordionContent>
+                           <div className="space-y-2 p-2">
+                             {group.fields.map(field => (
+                                <div key={field.name} className="flex items-center gap-2 p-2 rounded-md bg-muted/50 cursor-grab active:cursor-grabbing">
+                                    <GripVertical className="h-4 w-4 text-muted-foreground" />
+                                    <field.icon className="h-4 w-4 text-muted-foreground" />
+                                    <span className="text-sm">{field.name}</span>
+                                </div>
+                             ))}
+                           </div>
+                        </AccordionContent>
+                    </AccordionItem>
+                ))}
+            </Accordion>
+        </div>
+      </aside>
+
+      {/* Main Content - Editor/Preview */}
+      <main className="flex-1 flex flex-col">
+        <header className="flex items-center justify-between p-4 border-b border-border/20">
+          <div className="flex items-center gap-4">
+             <Button variant="outline" size="icon" asChild>
+                <Link href="/dashboard">
+                    <ArrowLeft className="h-4 w-4" />
+                </Link>
+            </Button>
+            <div>
+              <h1 className="text-xl font-bold font-headline">Editor: Formulário Principal</h1>
+              <p className="text-sm text-muted-foreground">Adicione e configure os campos abaixo</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm"><Eye className="mr-2 h-4 w-4" /> Pré-visualizar</Button>
+            <Button variant="default" size="sm"><Save className="mr-2 h-4 w-4" /> Salvar Alterações</Button>
+          </div>
+        </header>
+
+        <div className="flex-1 p-8 overflow-y-auto bg-muted/20">
+            <Card className="max-w-xl mx-auto bg-card/80 backdrop-blur-sm border-border/30">
+                <CardHeader>
+                    <CardTitle>Contato</CardTitle>
+                    <CardDescription>Preencha os campos abaixo para entrar em contato.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <div className="space-y-2">
+                        <Label htmlFor="name">Nome Completo</Label>
+                        <Input id="name" placeholder="Digite seu nome" />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="email">Email</Label>
+                        <Input id="email" type="email" placeholder="seu.email@exemplo.com" />
+                    </div>
+                </CardContent>
+                <CardFooter>
+                    <Button type="submit">Enviar Mensagem</Button>
+                </CardFooter>
+            </Card>
+        </div>
+      </main>
+    </div>
+  );
+}

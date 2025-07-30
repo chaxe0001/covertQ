@@ -40,9 +40,11 @@ export default function FormularioPage() {
                 </form>
             </CardContent>
             <CardFooter>
-                 <Button>
-                    <Save className="mr-2 h-4 w-4" />
-                    Salvar e ir para o editor
+                 <Button asChild>
+                    <Link href="/dashboard/editor">
+                        <Save className="mr-2 h-4 w-4" />
+                        Salvar e ir para o editor
+                    </Link>
                 </Button>
             </CardFooter>
         </Card>
