@@ -203,14 +203,13 @@ const SortableFormField = ({ field, onRemove, styles }) => {
     };
 
     return (
-        <div ref={setNodeRef} style={style} {...attributes} className="p-4 bg-transparent rounded-lg relative group">
-            <div className="flex items-start gap-4">
-                <div {...listeners} className="cursor-grab pt-2">
+        <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="p-4 bg-transparent rounded-lg relative group">
+            <div className="w-full space-y-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: styles.bodyColor, opacity: 0.5 }}></div>
+                  <Label htmlFor={field.id} style={{ fontFamily: styles.bodyFont, color: styles.bodyColor }}>{field.name}</Label>
                 </div>
-                <div className="w-full space-y-2">
-                    <Label htmlFor={field.id} style={{ fontFamily: styles.bodyFont, color: styles.bodyColor }}>{field.name}</Label>
-                    <FormFieldComponent field={field} styles={styles} />
-                </div>
+                <FormFieldComponent field={field} styles={styles} />
             </div>
             <Button
                 variant="ghost"
@@ -356,7 +355,6 @@ export default function EditorPage() {
       const { active, over } = event;
       setActiveId(null);
   
-      // Dragged a new field but dropped outside
       if (active.data.current?.isDraggableField && !over) {
           setFormFields((fields) => fields.filter((f) => f.id !== active.id));
           return;
@@ -376,23 +374,20 @@ export default function EditorPage() {
               const newId = `${fieldData.id}-${Date.now()}`;
               const newFields = [...fields];
               
-              // This is a new field being dropped
-              newFields[oldIndex] = { ...fieldData, id: newId };
-              
               const overIndex = fields.findIndex((f) => f.id === overId);
 
-              if (over.id === 'droppable-form') {
-                  // Dropped on the container, no reordering needed, just finalize the add
+              newFields[oldIndex] = { ...fieldData, id: newId };
+              
+              if (over.id === 'droppable-form' && overIndex === -1) {
                   return newFields;
               }
               
               if (overIndex !== -1 && oldIndex !== overIndex) {
-                  return arrayMove(newFields, oldIndex, overIndex);
+                   return arrayMove(newFields, oldIndex, overIndex);
               }
               return newFields;
 
           } else if (!isDraggableField && activeId !== overId) { 
-              // This is reordering an existing field
               const newIndex = fields.findIndex((item) => item.id === overId);
               if (oldIndex !== -1 && newIndex !== -1) {
                   return arrayMove(fields, oldIndex, newIndex);
@@ -577,5 +572,3 @@ export default function EditorPage() {
     </DndContext>
   );
 }
-
-    
