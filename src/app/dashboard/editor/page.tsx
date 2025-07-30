@@ -144,7 +144,7 @@ export default function EditorPage() {
   if (isPreview) {
       return (
         <div className="w-screen h-screen grid grid-rows-[auto_1fr] bg-muted/50 overflow-hidden">
-             <header className="w-full p-4 flex items-center gap-4 z-10 bg-background/20 backdrop-blur-sm border-b border-border/30">
+             <header className="w-full p-4 flex items-center z-10 bg-background/20 backdrop-blur-sm border-b border-border/30">
                 <div className="flex items-center gap-1 bg-background p-1 rounded-lg border border-border/30">
                     <Button 
                         variant={previewDevice === 'pc' ? 'secondary' : 'ghost'} 
