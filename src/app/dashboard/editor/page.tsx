@@ -45,7 +45,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { cn } from '@/lib/utils';
-import { DndContext, useDraggable, useDroppable, closestCenter, DragEndEvent, UniqueIdentifier } from '@dnd-kit/core';
+import { DndContext, useDraggable, useDroppable, closestCenter, DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Textarea } from '@/components/ui/textarea';
@@ -202,7 +202,7 @@ const SortableFormField = ({ field, onRemove, styles }) => {
     };
 
     return (
-        <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="p-4 bg-transparent rounded-lg relative group">
+        <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="p-0 bg-transparent rounded-lg relative group">
             <div className="w-full space-y-2">
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 rounded-full" style={{ backgroundColor: styles.bodyColor, opacity: 0.5 }}></div>
@@ -240,9 +240,9 @@ const FormCard = ({ formFields, setFormFields, styles }) => {
     };
 
     return (
-        <Card ref={setNodeRef} style={formStyle} className={cn("w-full bg-card/80 backdrop-blur-sm mx-auto transition-all border-0", isOver && "shadow-primary/20 shadow-lg")}>
-            <CardHeader>
-                <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor }}>Contato</CardTitle>
+        <Card ref={setNodeRef} style={formStyle} className={cn("w-full bg-card/80 backdrop-blur-sm mx-auto transition-all border-0", isOver && "shadow-primary/20")}>
+            <CardHeader className="text-center">
+                <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: '2rem' }}>Contato</CardTitle>
                 <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor }}>
                   Preencha os campos abaixo para entrar em contato.
                 </CardDescription>
@@ -263,7 +263,7 @@ const FormCard = ({ formFields, setFormFields, styles }) => {
                 )}
             </CardContent>
             <CardFooter>
-                <Button type="submit" className="w-full" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor }}>
+                <Button type="submit" className="w-full h-12" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: '9999px' }}>
                   Enviar Mensagem
                 </Button>
             </CardFooter>
@@ -273,22 +273,21 @@ const FormCard = ({ formFields, setFormFields, styles }) => {
 
 
 const WebsitePreview = ({ children }) => (
-  <div className="w-full h-full bg-background overflow-y-auto rounded-lg border border-border/30 shadow-2xl" style={{ backgroundColor: '#0f0f0f' }}>
-      <header className="flex justify-between items-center py-3 px-6 border-b border-border/30 sticky top-0 bg-background/80 backdrop-blur-sm z-10">
+  <div className="w-full h-full bg-background overflow-y-auto rounded-lg" style={{ backgroundColor: '#1C1C22' }}>
+      <header className="flex justify-between items-center py-3 px-6 sticky top-0 bg-transparent z-10">
         <div className="flex items-center gap-2">
             <span className="w-3 h-3 bg-red-500 rounded-full"></span>
             <span className="w-3 h-3 bg-yellow-500 rounded-full"></span>
             <span className="w-3 h-3 bg-green-500 rounded-full"></span>
         </div>
-        <div className="text-sm font-mono bg-muted/50 px-4 py-1 rounded-md">meusiteincrivel.com</div>
-        <div className="flex items-center gap-4 text-sm font-medium">
+        <div className="text-sm text-white/80">meusiteincrivel.com</div>
+        <div className="flex items-center gap-4 text-sm font-medium text-white/80">
           <span>Home</span>
           <span>Sobre</span>
-          <span className="text-primary font-bold">Contato</span>
         </div>
       </header>
       <main className="p-0">
-        <div className="flex items-center justify-center">
+        <div>
             {children}
         </div>
       </main>
@@ -308,19 +307,19 @@ export default function EditorPage() {
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
   const [formFields, setFormFields] = useState<any[]>([]);
   const [styles, setStyles] = useState({
-      formBgColor: '#0f0f0f',
+      formBgColor: '#1C1C22',
       titleColor: '#FFFFFF',
       descriptionColor: '#A0A0A0',
       bodyColor: '#FFFFFF',
-      buttonBgColor: '#7DF9FF',
+      buttonBgColor: '#00FFFF',
       buttonTextColor: '#121212',
       inputBgColor: '#1F1F1F',
-      inputBorderColor: '#333333',
+      inputBorderColor: '#444444',
       titleFont: 'Space Grotesk',
       bodyFont: 'Inter',
       maxWidth: 100,
       padding: 24,
-      borderRadius: 8
+      borderRadius: 16
   });
 
   const handleStyleChange = (key, value) => {
@@ -333,39 +332,40 @@ export default function EditorPage() {
     if (!over) {
         return;
     }
-
-    const isDraggableField = active.data.current?.isDraggableField;
-    const isDroppableForm = over.id === 'droppable-form' || formFields.some(f => f.id === over.id);
-
+    
     // Scenario 1: Dragging a new field from the sidebar to the form
-    if (isDraggableField && isDroppableForm) {
+    const isDraggableField = active.data.current?.isDraggableField;
+    if (isDraggableField) {
         const fieldData = active.data.current.field;
         const newField = {
             ...fieldData,
             id: `${fieldData.id}-${Date.now()}` // Create a unique ID
         };
         
-        const overIndex = formFields.findIndex(f => f.id === over.id);
+        // Find drop position
+        const overIndex = over.id === 'droppable-form'
+            ? formFields.length
+            : formFields.findIndex(f => f.id === over.id);
+
         if (overIndex !== -1) {
-            // Insert at a specific position
             setFormFields(currentFields => {
                 const newFields = [...currentFields];
                 newFields.splice(overIndex, 0, newField);
                 return newFields;
             });
         } else {
-            // Add to the end if dropped on the container itself
-            setFormFields(currentFields => [...currentFields, newField]);
+             setFormFields(currentFields => [...currentFields, newField]);
         }
         return;
     }
     
     // Scenario 2: Reordering existing fields within the form
     const isSortingExistingField = formFields.some(f => f.id === active.id);
-    if (isSortingExistingField && isDroppableForm) {
+    if (isSortingExistingField) {
         const activeIndex = formFields.findIndex(f => f.id === active.id);
-        const overId = over.id === 'droppable-form' ? formFields[formFields.length - 1].id : over.id;
-        const overIndex = formFields.findIndex(f => f.id === overId);
+        const overIndex = over.id === 'droppable-form'
+            ? formFields.length - 1
+            : formFields.findIndex(f => f.id === over.id);
 
         if (activeIndex !== overIndex) {
             setFormFields(fields => arrayMove(fields, activeIndex, overIndex));
@@ -406,7 +406,7 @@ export default function EditorPage() {
             </header>
             <div className="flex-1 flex items-center justify-center overflow-auto p-4">
                <div className={cn(
-                  "transition-all duration-300 ease-in-out flex-shrink-0",
+                  "transition-all duration-300 ease-in-out flex-shrink-0 shadow-2xl",
                   previewDevice === 'pc'
                       ? 'w-full max-w-7xl h-full'
                       : 'w-[390px] h-[844px] border-[14px] border-black rounded-[50px] relative'
@@ -538,7 +538,7 @@ export default function EditorPage() {
           </div>
         </header>
 
-        <div className="flex-1 p-8 overflow-y-auto bg-muted/20 flex items-center justify-center">
+        <div className="flex-1 p-8 overflow-y-auto bg-muted/20">
              <FormCard formFields={formFields} setFormFields={setFormFields} styles={styles} />
         </div>
       </main>
@@ -546,3 +546,5 @@ export default function EditorPage() {
     </DndContext>
   );
 }
+
+    
