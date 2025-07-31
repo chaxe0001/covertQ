@@ -239,10 +239,8 @@ const FormCard = ({ formFields, setFormFields, styles }) => {
         maxWidth: `${styles.maxWidth}%`,
     };
 
-    const hasBorder = styles.formBgColor !== '#0f0f0f';
-
     return (
-        <Card ref={setNodeRef} style={formStyle} className={cn("w-full bg-card/80 backdrop-blur-sm mx-auto transition-all", isOver && "border-primary shadow-primary/20 shadow-lg", hasBorder && "border-border/30")}>
+        <Card ref={setNodeRef} style={formStyle} className={cn("w-full bg-card/80 backdrop-blur-sm mx-auto transition-all border-0", isOver && "shadow-primary/20 shadow-lg")}>
             <CardHeader>
                 <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor }}>Contato</CardTitle>
                 <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor }}>
@@ -290,7 +288,7 @@ const WebsitePreview = ({ children }) => (
         </div>
       </header>
       <main className="p-0">
-        <div className="mt-12 flex items-center justify-center">
+        <div className="flex items-center justify-center">
             {children}
         </div>
       </main>
@@ -310,7 +308,7 @@ export default function EditorPage() {
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
   const [formFields, setFormFields] = useState<any[]>([]);
   const [styles, setStyles] = useState({
-      formBgColor: '#121212',
+      formBgColor: '#0f0f0f',
       titleColor: '#FFFFFF',
       descriptionColor: '#A0A0A0',
       bodyColor: '#FFFFFF',
@@ -366,7 +364,8 @@ export default function EditorPage() {
     const isSortingExistingField = formFields.some(f => f.id === active.id);
     if (isSortingExistingField && isDroppableForm) {
         const activeIndex = formFields.findIndex(f => f.id === active.id);
-        const overIndex = formFields.findIndex(f => f.id === over.id);
+        const overId = over.id === 'droppable-form' ? formFields[formFields.length - 1].id : over.id;
+        const overIndex = formFields.findIndex(f => f.id === overId);
 
         if (activeIndex !== overIndex) {
             setFormFields(fields => arrayMove(fields, activeIndex, overIndex));
@@ -547,5 +546,3 @@ export default function EditorPage() {
     </DndContext>
   );
 }
-
-    
