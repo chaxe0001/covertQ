@@ -45,7 +45,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { cn } from '@/lib/utils';
-import { DndContext, useDraggable, useDroppable, closestCenter, DragEndEvent, DragStartEvent, DragOverEvent, UniqueIdentifier } from '@dnd-kit/core';
+import { DndContext, useDraggable, useDroppable, closestCenter, DragEndEvent, UniqueIdentifier } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Textarea } from '@/components/ui/textarea';
@@ -309,7 +309,6 @@ export default function EditorPage() {
   const [isPreview, setIsPreview] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
   const [formFields, setFormFields] = useState<any[]>([]);
-  const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
   const [styles, setStyles] = useState({
       formBgColor: '#121212',
       titleColor: '#FFFFFF',
@@ -330,75 +329,49 @@ export default function EditorPage() {
     setStyles(prev => ({ ...prev, [key]: value }));
   };
 
-  const handleDragStart = (event: DragStartEvent) => {
-    setActiveId(event.active.id);
-  };
-  
-  const handleDragOver = (event: DragOverEvent) => {
+  const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
 
-    if (!over) return;
-    
+    if (!over) {
+        return;
+    }
+
     const isDraggableField = active.data.current?.isDraggableField;
-    const isOverForm = over.id === 'droppable-form';
-    
-    // Check if it's a new field being dragged over the form
-    if (isDraggableField && isOverForm) {
+    const isDroppableForm = over.id === 'droppable-form' || formFields.some(f => f.id === over.id);
+
+    // Scenario 1: Dragging a new field from the sidebar to the form
+    if (isDraggableField && isDroppableForm) {
         const fieldData = active.data.current.field;
-        // Check if a temporary placeholder for this field already exists
-        const isPlaceholder = formFields.some(f => f.id === active.id);
-        if (!isPlaceholder) {
-             setFormFields(currentFields => [...currentFields, { ...fieldData, id: active.id, isPlaceholder: true }]);
+        const newField = {
+            ...fieldData,
+            id: `${fieldData.id}-${Date.now()}` // Create a unique ID
+        };
+        
+        const overIndex = formFields.findIndex(f => f.id === over.id);
+        if (overIndex !== -1) {
+            // Insert at a specific position
+            setFormFields(currentFields => {
+                const newFields = [...currentFields];
+                newFields.splice(overIndex, 0, newField);
+                return newFields;
+            });
+        } else {
+            // Add to the end if dropped on the container itself
+            setFormFields(currentFields => [...currentFields, newField]);
+        }
+        return;
+    }
+    
+    // Scenario 2: Reordering existing fields within the form
+    const isSortingExistingField = formFields.some(f => f.id === active.id);
+    if (isSortingExistingField && isDroppableForm) {
+        const activeIndex = formFields.findIndex(f => f.id === active.id);
+        const overIndex = formFields.findIndex(f => f.id === over.id);
+
+        if (activeIndex !== overIndex) {
+            setFormFields(fields => arrayMove(fields, activeIndex, overIndex));
         }
     }
-  };
-
-  const handleDragEnd = (event: DragEndEvent) => {
-      const { active, over } = event;
-      setActiveId(null);
-  
-      // Dragged outside of any droppable area
-      if (!over) {
-          setFormFields((fields) => fields.filter((f) => !f.isPlaceholder));
-          return;
-      }
-  
-      const isDraggableField = active.data.current?.isDraggableField;
-      const activeId = active.id;
-  
-      setFormFields((fields) => {
-          const oldIndex = fields.findIndex((f) => f.id === activeId);
-          if (oldIndex === -1) return fields;
-
-          // Finalizing a new field drop
-          if (isDraggableField) {
-            const fieldData = active.data.current.field;
-            const newId = `${fieldData.id}-${Date.now()}`;
-            const newFields = [...fields];
-            
-            const overIndex = fields.findIndex((f) => f.id === over.id || (f.isPlaceholder && over.id === 'droppable-form'));
-            const finalIndex = overIndex !== -1 ? overIndex : newFields.length - 1;
-
-            newFields[oldIndex] = { ...fieldData, id: newId }; // Replace placeholder
-            
-            if (oldIndex !== finalIndex) {
-                 return arrayMove(newFields, oldIndex, finalIndex);
-            }
-            return newFields;
-
-          } else { 
-            // Reordering an existing field
-            const overId = over.id;
-            if (activeId !== overId) {
-                const newIndex = fields.findIndex((item) => item.id === overId);
-                if (newIndex !== -1) {
-                    return arrayMove(fields, oldIndex, newIndex);
-                }
-            }
-          }
-          // If it's a click or a drop in the same place, just remove the placeholder if any
-          return fields.filter(f => !f.isPlaceholder);
-      });
   };
 
   if (isPreview) {
@@ -460,8 +433,6 @@ export default function EditorPage() {
 
   return (
     <DndContext 
-        onDragStart={handleDragStart}
-        onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
         collisionDetection={closestCenter}
     >
