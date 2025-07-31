@@ -348,7 +348,7 @@ export default function EditorPage() {
         // Check if a temporary placeholder for this field already exists
         const isPlaceholder = formFields.some(f => f.id === active.id);
         if (!isPlaceholder) {
-             setFormFields(currentFields => [...currentFields, { ...fieldData, id: active.id }]);
+             setFormFields(currentFields => [...currentFields, { ...fieldData, id: active.id, isPlaceholder: true }]);
         }
     }
   };
@@ -359,44 +359,45 @@ export default function EditorPage() {
   
       // Dragged outside of any droppable area
       if (!over) {
-          setFormFields((fields) => fields.filter((f) => f.id !== active.id || !active.data.current?.isDraggableField));
+          setFormFields((fields) => fields.filter((f) => !f.isPlaceholder));
           return;
       }
   
       const isDraggableField = active.data.current?.isDraggableField;
       const activeId = active.id;
-      const overId = over.id;
   
       setFormFields((fields) => {
           const oldIndex = fields.findIndex((f) => f.id === activeId);
-          
-          if (oldIndex !== -1) {
-              if (isDraggableField) {
-                  // Finalizing a new field drop
-                  const fieldData = active.data.current.field;
-                  const newId = `${fieldData.id}-${Date.now()}`;
-                  const newFields = [...fields];
-                  
-                  // Find drop position
-                   const overIndex = fields.findIndex((f) => f.id === overId);
-                   const finalIndex = overIndex !== -1 ? (overId === 'droppable-form' ? newFields.length-1 : overIndex) : newFields.length -1;
-                 
-                  newFields[oldIndex] = { ...fieldData, id: newId };
-                  
-                  if (oldIndex !== finalIndex) {
-                       return arrayMove(newFields, oldIndex, finalIndex);
-                  }
-                  return newFields;
+          if (oldIndex === -1) return fields;
 
-              } else if (activeId !== overId) { 
-                  // Reordering an existing field
-                  const newIndex = fields.findIndex((item) => item.id === overId);
-                  if (newIndex !== -1) {
-                      return arrayMove(fields, oldIndex, newIndex);
-                  }
-              }
+          // Finalizing a new field drop
+          if (isDraggableField) {
+            const fieldData = active.data.current.field;
+            const newId = `${fieldData.id}-${Date.now()}`;
+            const newFields = [...fields];
+            
+            const overIndex = fields.findIndex((f) => f.id === over.id || (f.isPlaceholder && over.id === 'droppable-form'));
+            const finalIndex = overIndex !== -1 ? overIndex : newFields.length - 1;
+
+            newFields[oldIndex] = { ...fieldData, id: newId }; // Replace placeholder
+            
+            if (oldIndex !== finalIndex) {
+                 return arrayMove(newFields, oldIndex, finalIndex);
+            }
+            return newFields;
+
+          } else { 
+            // Reordering an existing field
+            const overId = over.id;
+            if (activeId !== overId) {
+                const newIndex = fields.findIndex((item) => item.id === overId);
+                if (newIndex !== -1) {
+                    return arrayMove(fields, oldIndex, newIndex);
+                }
+            }
           }
-          return fields;
+          // If it's a click or a drop in the same place, just remove the placeholder if any
+          return fields.filter(f => !f.isPlaceholder);
       });
   };
 
@@ -431,11 +432,11 @@ export default function EditorPage() {
                     </Button>
                 </div>
             </header>
-            <div className="flex-1 flex items-center justify-center overflow-auto">
+            <div className="flex-1 flex items-center justify-center overflow-auto p-4">
                <div className={cn(
                   "transition-all duration-300 ease-in-out flex-shrink-0",
                   previewDevice === 'pc'
-                      ? 'w-full max-w-7xl h-full p-4'
+                      ? 'w-full max-w-7xl h-full'
                       : 'w-[390px] h-[844px] border-[14px] border-black rounded-[50px] relative'
               )}>
                   {previewDevice === 'mobile' && (
@@ -575,3 +576,5 @@ export default function EditorPage() {
     </DndContext>
   );
 }
+
+    
