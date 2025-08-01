@@ -55,8 +55,8 @@ export function DashboardSidebar() {
                     <SidebarMenuItem key={item.href}>
                       <Tooltip>
                           <TooltipTrigger asChild>
-                              <SidebarMenuButton asChild variant={isActive ? 'secondary' : 'ghost'} className="w-full h-12 justify-center">
-                                  <Link href={item.href} className="flex items-center justify-center gap-2">
+                              <SidebarMenuButton asChild variant={isActive ? 'secondary' : 'ghost'} className={cn("w-full h-12", isCollapsed ? 'justify-center' : 'justify-start pl-2')}>
+                                  <Link href={item.href} className="flex items-center gap-2">
                                       <item.icon className="h-5 w-5 shrink-0" />
                                       <span className={cn(isCollapsed ? "sr-only" : "flex-1 text-left")}>{item.label}</span>
                                   </Link>
