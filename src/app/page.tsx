@@ -1,12 +1,12 @@
 
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DynamicBackground } from '@/components/dynamic-background';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { User, Hash, Paperclip, Mic, Calendar, Star, FileText, MousePointerClick, BarChart, Download, ArrowLeft, Zap, Flame, Users, RadioTower, ShieldQuestion, BrainCircuit, Bot, Infinity, FileDown, Globe, Phone, Briefcase, MessageSquare, CheckSquare, ChevronDown, Link as LinkIcon, Palette, Clock, Timer, Shield, Fingerprint, LocateFixed, Target, Scan, UserCheck, Mail, CaseSensitive, ListOrdered, CircleDot, ImageIcon, VideoIcon, Signature, Route, UserRound, ShieldAlert, SlidersHorizontal, Filter } from 'lucide-react';
+import { User, Hash, Paperclip, Mic, Calendar, Star, FileText, MousePointerClick, BarChart, Download, ArrowLeft, Zap, Flame, Users, RadioTower, ShieldQuestion, BrainCircuit, Bot, Infinity, FileDown, Globe, Phone, Briefcase, MessageSquare, CheckSquare, ChevronDown, Link as LinkIcon, Palette, Clock, Timer, Shield, Fingerprint, LocateFixed, Target, Scan, UserCheck, Mail, CaseSensitive, ListOrdered, CircleDot, ImageIcon, VideoIcon, Signature, Route, UserRound, ShieldAlert, SlidersHorizontal, Filter, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
@@ -148,6 +148,70 @@ const Scroller = ({ items, direction, speed }) => {
   );
 };
 
+const FormAnimation = () => {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [buttonState, setButtonState] = useState<'idle' | 'sending' | 'sent'>('idle');
+
+  const nameFull = 'Maria Clara';
+  const emailFull = 'maria.clara@email.com';
+
+  const type = (setter, text, index = 0, callback) => {
+    if (index < text.length) {
+      setter(prev => prev + text[index]);
+      setTimeout(() => type(setter, text, index + 1, callback), 80);
+    } else if (callback) {
+      setTimeout(callback, 500);
+    }
+  };
+
+  const runAnimation = () => {
+    setName('');
+    setEmail('');
+    setButtonState('idle');
+    setTimeout(() => {
+      type(setName, nameFull, 0, () => {
+        type(setEmail, emailFull, 0, () => {
+          setButtonState('sending');
+          setTimeout(() => {
+            setButtonState('sent');
+            setTimeout(runAnimation, 2000); // Restart after 2s
+          }, 1000);
+        });
+      });
+    }, 500);
+  };
+
+  useEffect(() => {
+    const animationTimeout = setTimeout(runAnimation, 1000);
+    return () => clearTimeout(animationTimeout);
+  }, []);
+
+  return (
+    <div className="w-full max-w-md mx-auto p-8 bg-background/30 border border-border/20 rounded-xl backdrop-blur-sm shadow-2xl shadow-primary/10">
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-muted-foreground">Nome</label>
+          <div className="w-full h-10 px-3 py-2 rounded-md bg-muted/50 border border-border/50 text-foreground flex items-center">
+            {name}<span className="animate-ping">|</span>
+          </div>
+        </div>
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-muted-foreground">Email</label>
+          <div className="w-full h-10 px-3 py-2 rounded-md bg-muted/50 border border-border/50 text-foreground flex items-center">
+            {email}{name.length === nameFull.length && <span className="animate-ping">|</span>}
+          </div>
+        </div>
+        <Button disabled className="w-full h-11 transition-all" variant={buttonState === 'sent' ? 'secondary' : 'default'}>
+          {buttonState === 'idle' && 'Enviar'}
+          {buttonState === 'sending' && <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Enviando...</>}
+          {buttonState === 'sent' && <>Enviado com sucesso!</>}
+        </Button>
+      </div>
+    </div>
+  );
+};
+
 
 export default function Home() {
 
@@ -217,15 +281,8 @@ export default function Home() {
                         O sistema de captura de dados que funciona em qualquer site, com qualquer formulário.
                     </p>
 
-                    <div className="mt-12 w-full max-w-md mx-auto">
-                        <Input
-                            type="text"
-                            placeholder="ex: nome, localização, intenção, arquivos..."
-                            className="h-12 w-full rounded-md bg-background/50 text-center text-lg border-2 border-border focus:border-primary transition-colors"
-                        />
-                        <p className="mt-4 text-xs text-muted-foreground">
-                            Nenhuma configuração. Nenhuma linha de código.
-                        </p>
+                    <div className="mt-12 w-full">
+                       <FormAnimation />
                     </div>
                 </div>
             </section>
@@ -310,3 +367,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
