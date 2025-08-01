@@ -149,7 +149,7 @@ const Scroller = ({ items, direction, speed }) => {
 };
 
 const HowItWorksAnimation = () => {
-    const [step, setStep] = useState(0); // 0: code, 1: pasting, 2: browser, 3: filling form
+    const [step, setStep] = useState(0); // 0: initial, 1: pasting, 2: browser view, 3: filling form
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [buttonState, setButtonState] = useState<'idle' | 'sending' | 'sent'>('idle');
@@ -194,19 +194,19 @@ const HowItWorksAnimation = () => {
                                     setButtonState('sent');
                                     setTimeout(() => {
                                       resetAll();
-                                      runAnimation(); // Loop animation
+                                      setTimeout(runAnimation, 500); // Loop animation
                                     }, 2000); 
                                 }, 1000);
                             });
                         });
                     }, 1000);
-                }, 1000);
+                }, 1500);
             });
-        }, 2000);
+        }, 1000); // Reduced initial delay
     };
 
     useEffect(() => {
-        const animationTimeout = setTimeout(runAnimation, 1000);
+        const animationTimeout = setTimeout(runAnimation, 500);
         return () => clearTimeout(animationTimeout);
     }, []);
 
@@ -241,7 +241,7 @@ const HowItWorksAnimation = () => {
         <div className="w-full max-w-2xl mx-auto min-h-[400px] bg-background/30 border border-border/20 rounded-xl backdrop-blur-sm shadow-2xl shadow-primary/10 transition-all duration-500 flex items-center justify-center relative overflow-hidden">
             {/* Code View */}
             <div className={cn("absolute inset-0 transition-opacity duration-500", step >= 2 ? 'opacity-0' : 'opacity-100')}>
-                <div className="p-4 bg-muted/30 h-full font-mono text-left text-sm text-gray-500">
+                <div className="p-4 bg-muted/30 h-full font-mono text-left text-sm text-gray-500 overflow-auto">
                     <pre>
                         <code>
                             {codeSnippetBefore}
@@ -444,3 +444,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
