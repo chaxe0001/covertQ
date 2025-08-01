@@ -32,6 +32,7 @@ import {
   Type,
   Maximize,
   LayoutPanelLeft,
+  PenSquare
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -222,7 +223,7 @@ const SortableFormField = ({ field, onRemove, styles }) => {
     );
 };
 
-const FormCard = ({ formFields, setFormFields, styles }) => {
+const FormCard = ({ formFields, setFormFields, styles, content }) => {
     const { setNodeRef, isOver } = useDroppable({
         id: 'droppable-form',
     });
@@ -240,11 +241,11 @@ const FormCard = ({ formFields, setFormFields, styles }) => {
     };
 
     return (
-        <Card ref={setNodeRef} style={formStyle} className={cn("w-full bg-card/80 backdrop-blur-sm mx-auto transition-all border-0", isOver && "shadow-primary/20")}>
+        <Card ref={setNodeRef} style={formStyle} className={cn("w-full bg-card/80 backdrop-blur-sm mx-auto transition-all", isOver && "shadow-primary/20", styles.formBgColor === '#1C1C22' ? 'border-0' : 'border')}>
             <CardHeader className="text-center">
-                <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: '2rem' }}>Contato</CardTitle>
+                <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: '2rem' }}>{content.title}</CardTitle>
                 <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor }}>
-                  Preencha os campos abaixo para entrar em contato.
+                  {content.description}
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -273,7 +274,7 @@ const FormCard = ({ formFields, setFormFields, styles }) => {
 
 
 const WebsitePreview = ({ children }) => (
-  <div className="w-full h-full bg-background overflow-y-auto rounded-lg" style={{ backgroundColor: '#1C1C22' }}>
+  <div className="w-full h-full overflow-y-auto rounded-lg" style={{ backgroundColor: '#1C1C22' }}>
       <header className="flex justify-between items-center py-3 px-6 sticky top-0 bg-transparent z-10">
         <div className="flex items-center gap-2">
             <span className="w-3 h-3 bg-red-500 rounded-full"></span>
@@ -321,9 +322,17 @@ export default function EditorPage() {
       padding: 24,
       borderRadius: 16
   });
+  const [content, setContent] = useState({
+    title: 'Contato',
+    description: 'Preencha os campos abaixo para entrar em contato'
+  });
 
   const handleStyleChange = (key, value) => {
     setStyles(prev => ({ ...prev, [key]: value }));
+  };
+
+  const handleContentChange = (key, value) => {
+    setContent(prev => ({ ...prev, [key]: value }));
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -334,38 +343,31 @@ export default function EditorPage() {
     }
     
     // Scenario 1: Dragging a new field from the sidebar to the form
-    const isDraggableField = active.data.current?.isDraggableField;
-    if (isDraggableField) {
+    if (active.data.current?.isDraggableField) {
         const fieldData = active.data.current.field;
         const newField = {
             ...fieldData,
             id: `${fieldData.id}-${Date.now()}` // Create a unique ID
         };
         
-        // Find drop position
-        const overIndex = over.id === 'droppable-form'
-            ? formFields.length
-            : formFields.findIndex(f => f.id === over.id);
-
-        if (overIndex !== -1) {
+        const overIndex = formFields.findIndex(f => f.id === over.id);
+        
+        if (over.id === 'droppable-form') {
+          setFormFields(currentFields => [...currentFields, newField]);
+        } else if (overIndex !== -1) {
             setFormFields(currentFields => {
                 const newFields = [...currentFields];
                 newFields.splice(overIndex, 0, newField);
                 return newFields;
             });
-        } else {
-             setFormFields(currentFields => [...currentFields, newField]);
         }
         return;
     }
     
     // Scenario 2: Reordering existing fields within the form
-    const isSortingExistingField = formFields.some(f => f.id === active.id);
-    if (isSortingExistingField) {
+    if (formFields.some(f => f.id === active.id) && over.id !== 'droppable-form') {
         const activeIndex = formFields.findIndex(f => f.id === active.id);
-        const overIndex = over.id === 'droppable-form'
-            ? formFields.length - 1
-            : formFields.findIndex(f => f.id === over.id);
+        const overIndex = formFields.findIndex(f => f.id === over.id);
 
         if (activeIndex !== overIndex) {
             setFormFields(fields => arrayMove(fields, activeIndex, overIndex));
@@ -421,7 +423,7 @@ export default function EditorPage() {
                      previewDevice === 'mobile' ? 'rounded-[36px] overflow-hidden' : ''
                    )}>
                       <WebsitePreview>
-                          <FormCard formFields={formFields} setFormFields={setFormFields} styles={styles} />
+                          <FormCard formFields={formFields} setFormFields={setFormFields} styles={styles} content={content} />
                       </WebsitePreview>
                    </div>
               </div>
@@ -466,6 +468,18 @@ export default function EditorPage() {
           </TabsContent>
           <TabsContent value="style" className="flex-1 overflow-y-auto p-4 space-y-6">
                 <div className="space-y-4">
+                    <StyleControl label="Conteúdo" icon={PenSquare}>
+                        <div className="space-y-2">
+                           <div>
+                                <Label className="text-xs">Título do Formulário</Label>
+                                <Input type="text" value={content.title} onChange={e => handleContentChange('title', e.target.value)} />
+                           </div>
+                           <div>
+                                <Label className="text-xs">Descrição</Label>
+                                <Textarea value={content.description} onChange={e => handleContentChange('description', e.target.value)} />
+                           </div>
+                        </div>
+                    </StyleControl>
                     <StyleControl label="Cores" icon={Palette}>
                         <div className="grid grid-cols-2 gap-4">
                             <div><Label className="text-xs">Fundo Form.</Label><Input type="color" value={styles.formBgColor} onChange={e => handleStyleChange('formBgColor', e.target.value)} /></div>
@@ -539,12 +553,10 @@ export default function EditorPage() {
         </header>
 
         <div className="flex-1 p-8 overflow-y-auto bg-muted/20">
-             <FormCard formFields={formFields} setFormFields={setFormFields} styles={styles} />
+             <FormCard formFields={formFields} setFormFields={setFormFields} styles={styles} content={content} />
         </div>
       </main>
     </div>
     </DndContext>
   );
 }
-
-    
