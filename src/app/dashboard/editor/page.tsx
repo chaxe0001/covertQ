@@ -241,7 +241,7 @@ const FormCard = ({ formFields, setFormFields, styles, content }) => {
     };
 
     return (
-        <Card ref={setNodeRef} style={formStyle} className={cn("w-full bg-card/80 backdrop-blur-sm mx-auto transition-all shadow-lg", isOver && "shadow-primary/20", styles.formBgColor === '#1C1C22' ? 'border-0' : 'border')}>
+        <Card ref={setNodeRef} style={formStyle} className={cn("w-full bg-card/80 backdrop-blur-sm mx-auto transition-all", isOver && "shadow-primary/20", styles.formBgColor === '#1C1C22' ? '' : '')}>
             <CardHeader className="text-center">
                 <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: '2rem' }}>{content.title}</CardTitle>
                 <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor }}>
@@ -287,7 +287,7 @@ const WebsitePreview = ({ children }) => (
           <span>Sobre</span>
         </div>
       </header>
-      <main className="flex items-center justify-center p-4">
+      <main className="p-4">
         <div>
             {children}
         </div>
@@ -371,7 +371,7 @@ export default function EditorPage() {
         const activeIndex = formFields.findIndex(f => f.id === active.id);
         const overIndex = formFields.findIndex(f => f.id === over.id);
 
-        if (activeIndex !== overIndex) {
+        if (activeIndex !== overIndex && overIndex !== -1) {
             setFormFields(fields => arrayMove(fields, activeIndex, overIndex));
         }
     }
@@ -505,6 +505,21 @@ export default function EditorPage() {
                                 <SelectItem value="Lora">Lora</SelectItem>
                                 <SelectItem value="Roboto Mono">Roboto Mono</SelectItem>
                                 <SelectItem value="Playfair Display">Playfair Display</SelectItem>
+                                <SelectItem value="Montserrat">Montserrat</SelectItem>
+                                <SelectItem value="Oswald">Oswald</SelectItem>
+                                <SelectItem value="Raleway">Raleway</SelectItem>
+                                <SelectItem value="Nunito">Nunito</SelectItem>
+                                <SelectItem value="Merriweather">Merriweather</SelectItem>
+                                <SelectItem value="Open Sans">Open Sans</SelectItem>
+                                <SelectItem value="Source Code Pro">Source Code Pro</SelectItem>
+                                <SelectItem value="Ubuntu">Ubuntu</SelectItem>
+                                <SelectItem value="PT Sans">PT Sans</SelectItem>
+                                <SelectItem value="Noto Sans">Noto Sans</SelectItem>
+                                <SelectItem value="Work Sans">Work Sans</SelectItem>
+                                <SelectItem value="Bebas Neue">Bebas Neue</SelectItem>
+                                <SelectItem value="Arimo">Arimo</SelectItem>
+                                <SelectItem value="Crimson Text">Crimson Text</SelectItem>
+                                <SelectItem value="Dancing Script">Dancing Script</SelectItem>
                                 <SelectItem value="system-ui">System UI</SelectItem>
                             </SelectContent>
                         </Select>
@@ -518,6 +533,21 @@ export default function EditorPage() {
                                 <SelectItem value="Lora">Lora</SelectItem>
                                 <SelectItem value="Roboto Mono">Roboto Mono</SelectItem>
                                 <SelectItem value="Playfair Display">Playfair Display</SelectItem>
+                                <SelectItem value="Montserrat">Montserrat</SelectItem>
+                                <SelectItem value="Oswald">Oswald</SelectItem>
+                                <SelectItem value="Raleway">Raleway</SelectItem>
+                                <SelectItem value="Nunito">Nunito</SelectItem>
+                                <SelectItem value="Merriweather">Merriweather</SelectItem>
+                                <SelectItem value="Open Sans">Open Sans</SelectItem>
+                                <SelectItem value="Source Code Pro">Source Code Pro</SelectItem>
+                                <SelectItem value="Ubuntu">Ubuntu</SelectItem>
+                                <SelectItem value="PT Sans">PT Sans</SelectItem>
+                                <SelectItem value="Noto Sans">Noto Sans</SelectItem>
+                                <SelectItem value="Work Sans">Work Sans</SelectItem>
+                                <SelectItem value="Bebas Neue">Bebas Neue</SelectItem>
+                                <SelectItem value="Arimo">Arimo</SelectItem>
+                                <SelectItem value="Crimson Text">Crimson Text</SelectItem>
+                                <SelectItem value="Dancing Script">Dancing Script</SelectItem>
                                 <SelectItem value="system-ui">System UI</SelectItem>
                             </SelectContent>
                         </Select>
