@@ -153,13 +153,13 @@ const HowItWorksAnimation = () => {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [buttonState, setButtonState] = useState<'idle' | 'sending' | 'sent'>('idle');
+    const [pastedScript, setPastedScript] = useState('');
 
     const nameFull = 'Maria Clara';
     const emailFull = 'maria.clara@email.com';
     const scriptText = '<script src="https://leadplug.app/FORM-ID.js" defer></script>';
-    const [pastedScript, setPastedScript] = useState('');
-
-    const type = (setter, text, index = 0, speed = 80, callback) => {
+    
+    const type = (setter, text, index = 0, speed = 40, callback) => {
         if (index < text.length) {
             setter(prev => prev + text[index]);
             setTimeout(() => type(setter, text, index + 1, speed, callback), speed);
@@ -177,14 +177,14 @@ const HowItWorksAnimation = () => {
     }
 
     const runAnimation = () => {
-        // Step 0: Show code, then start pasting
+        // Step 0 -> 1: Show code, then start pasting
         setTimeout(() => {
             setStep(1); // Trigger pasting animation
             type(setPastedScript, scriptText, 0, 40, () => {
-                // Step 1: After pasting, transform to browser view
+                // Step 1 -> 2: After pasting, transform to browser view
                 setTimeout(() => {
                     setStep(2); // Show browser view
-                    // Step 2: Fill the form
+                    // Step 2 -> 3: Fill the form
                     setTimeout(() => {
                         setStep(3); // Start filling
                         type(setName, nameFull, 0, 80, () => {
@@ -194,7 +194,7 @@ const HowItWorksAnimation = () => {
                                     setButtonState('sent');
                                     setTimeout(() => {
                                       resetAll();
-                                      runAnimation();
+                                      runAnimation(); // Loop animation
                                     }, 2000); 
                                 }, 1000);
                             });
@@ -231,15 +231,25 @@ const HowItWorksAnimation = () => {
   </form>
 
   `;
-    const codeSnippetAfter = `\n\n</body>\n</html>`;
+    const codeSnippetAfter = `
+
+</body>
+</html>`;
 
 
     return (
         <div className="w-full max-w-2xl mx-auto min-h-[400px] bg-background/30 border border-border/20 rounded-xl backdrop-blur-sm shadow-2xl shadow-primary/10 transition-all duration-500 flex items-center justify-center relative overflow-hidden">
-             {/* Code View */}
+            {/* Code View */}
             <div className={cn("absolute inset-0 transition-opacity duration-500", step >= 2 ? 'opacity-0' : 'opacity-100')}>
                 <div className="p-4 bg-muted/30 h-full font-mono text-left text-sm text-gray-500">
-                    <pre><code>{codeSnippetBefore}<span className="text-primary">{pastedScript}</span><span className={cn("animate-ping", step === 1 && pastedScript.length < scriptText.length ? 'inline-block' : 'hidden')}>|</span>{codeSnippetAfter}</code></pre>
+                    <pre>
+                        <code>
+                            {codeSnippetBefore}
+                            <span className="text-primary">{pastedScript}</span>
+                            <span className={cn("animate-ping", step === 1 && pastedScript.length < scriptText.length ? 'inline-block' : 'hidden')}>|</span>
+                            {codeSnippetAfter}
+                        </code>
+                    </pre>
                 </div>
             </div>
 
@@ -434,5 +444,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
