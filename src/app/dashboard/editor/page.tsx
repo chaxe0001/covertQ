@@ -32,7 +32,8 @@ import {
   Type,
   Maximize,
   LayoutPanelLeft,
-  PenSquare
+  PenSquare,
+  Trash2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -203,7 +204,7 @@ const SortableFormField = ({ field, onRemove, styles }) => {
     };
 
     return (
-        <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="p-0 bg-transparent rounded-lg relative group">
+        <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="p-4 bg-background/20 rounded-lg relative group mb-4">
             <div className="w-full space-y-2">
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 rounded-full" style={{ backgroundColor: styles.bodyColor, opacity: 0.5 }}></div>
@@ -214,10 +215,13 @@ const SortableFormField = ({ field, onRemove, styles }) => {
             <Button
                 variant="ghost"
                 size="icon"
-                className="absolute top-2 right-2 h-6 w-6 opacity-0 group-hover:opacity-100"
-                onClick={() => onRemove(field.id)}
+                className="absolute top-2 right-2 h-8 w-8 opacity-0 group-hover:opacity-100 text-red-500 hover:text-red-400"
+                onClick={(e) => {
+                    e.stopPropagation(); // Prevent dnd listeners from firing
+                    onRemove(field.id)
+                }}
             >
-                <X className="h-4 w-4" />
+                <Trash2 className="h-5 w-5" />
             </Button>
         </div>
     );
@@ -237,11 +241,10 @@ const FormCard = ({ formFields, setFormFields, styles, content }) => {
         fontFamily: styles.bodyFont,
         padding: `${styles.padding}px`,
         borderRadius: `${styles.borderRadius}px`,
-        maxWidth: `${styles.maxWidth}%`,
     };
 
     return (
-        <Card ref={setNodeRef} style={formStyle} className={cn("w-full bg-card/80 backdrop-blur-sm mx-auto transition-all", isOver && "shadow-primary/20", styles.formBgColor === '#1C1C22' ? '' : '')}>
+        <Card ref={setNodeRef} style={formStyle} className={cn("w-full mx-auto transition-all shadow-none border-none", isOver && "shadow-primary/20")}>
             <CardHeader className="text-center">
                 <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: '2rem' }}>{content.title}</CardTitle>
                 <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor }}>
@@ -255,7 +258,7 @@ const FormCard = ({ formFields, setFormFields, styles, content }) => {
                     </div>
                 ) : (
                     <SortableContext items={formFields.map(f => f.id)} strategy={verticalListSortingStrategy}>
-                        <div className="space-y-4">
+                        <div className="space-y-0">
                             {formFields.map(field => (
                                 <SortableFormField key={field.id} field={field} onRemove={removeField} styles={styles} />
                             ))}
@@ -274,7 +277,7 @@ const FormCard = ({ formFields, setFormFields, styles, content }) => {
 
 
 const WebsitePreview = ({ children }) => (
-  <div className="w-full h-full overflow-y-auto rounded-lg" style={{ backgroundColor: '#1C1C22' }}>
+  <div className="w-full h-full overflow-y-auto rounded-lg" style={{ backgroundColor: '#121212' }}>
       <header className="flex justify-between items-center py-3 px-6 sticky top-0 bg-transparent z-10">
         <div className="flex items-center gap-2">
             <span className="w-3 h-3 bg-red-500 rounded-full"></span>
@@ -308,7 +311,7 @@ export default function EditorPage() {
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
   const [formFields, setFormFields] = useState<any[]>([]);
   const [styles, setStyles] = useState({
-      formBgColor: '#1C1C22',
+      formBgColor: 'transparent',
       titleColor: '#FFFFFF',
       descriptionColor: '#A0A0A0',
       bodyColor: '#FFFFFF',
@@ -319,8 +322,8 @@ export default function EditorPage() {
       titleFont: 'Space Grotesk',
       bodyFont: 'Inter',
       maxWidth: 100,
-      padding: 24,
-      borderRadius: 16
+      padding: 16,
+      borderRadius: 0
   });
   const [content, setContent] = useState({
     title: 'Contato',
@@ -330,7 +333,7 @@ export default function EditorPage() {
   const handleStyleChange = (key, value) => {
     setStyles(prev => ({ ...prev, [key]: value }));
   };
-
+  
   const handleContentChange = (key, value) => {
     setContent(prev => ({ ...prev, [key]: value }));
   };
@@ -338,41 +341,39 @@ export default function EditorPage() {
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
 
-    if (!over) {
-        return;
-    }
+    if (!over) return;
     
-    // Scenario 1: Dragging a new field from the sidebar to the form
-    if (active.data.current?.isDraggableField && over) {
+    // Dragging from sidebar to form
+    if (active.data.current?.isDraggableField && over.id) {
         const fieldData = active.data.current.field;
-        const newField = {
-            ...fieldData,
-            id: `${fieldData.id}-${Date.now()}` // Create a unique ID
-        };
-        
-        const overIndex = formFields.findIndex(f => f.id === over.id);
-        
+        const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
+
         if (over.id === 'droppable-form') {
-          setFormFields(currentFields => [...currentFields, newField]);
-        } else if (overIndex !== -1) {
-            setFormFields(currentFields => {
-                const newFields = [...currentFields];
-                newFields.splice(overIndex, 0, newField);
-                return newFields;
-            });
+            setFormFields((current) => [...current, newField]);
         } else {
-             setFormFields(currentFields => [...currentFields, newField]);
+            const overIndex = formFields.findIndex((f) => f.id === over.id);
+            if (overIndex !== -1) {
+                setFormFields((current) => {
+                    const newItems = [...current];
+                    newItems.splice(overIndex, 0, newField);
+                    return newItems;
+                });
+            } else {
+                 setFormFields((current) => [...current, newField]);
+            }
         }
         return;
     }
-    
-    // Scenario 2: Reordering existing fields within the form
-    if (formFields.some(f => f.id === active.id) && over.id !== 'droppable-form') {
-        const activeIndex = formFields.findIndex(f => f.id === active.id);
-        const overIndex = formFields.findIndex(f => f.id === over.id);
 
-        if (activeIndex !== overIndex && overIndex !== -1) {
-            setFormFields(fields => arrayMove(fields, activeIndex, overIndex));
+    // Reordering within the form
+    const activeId = active.id;
+    const overId = over.id;
+
+    if (activeId !== overId) {
+        const activeIndex = formFields.findIndex((f) => f.id === activeId);
+        const overIndex = formFields.findIndex((f) => f.id === overId);
+        if (activeIndex !== -1 && overIndex !== -1) {
+            setFormFields((items) => arrayMove(items, activeIndex, overIndex));
         }
     }
   };
@@ -408,9 +409,9 @@ export default function EditorPage() {
                     </Button>
                 </div>
             </header>
-            <div className="flex-1 flex items-center justify-center overflow-auto p-4">
+            <div className="flex-1 p-4">
                <div className={cn(
-                  "transition-all duration-300 ease-in-out flex-shrink-0 shadow-2xl",
+                  "transition-all duration-300 ease-in-out flex-shrink-0 shadow-2xl mx-auto",
                   previewDevice === 'pc'
                       ? 'w-full max-w-7xl h-full'
                       : 'w-[390px] h-[844px] border-[14px] border-black rounded-[50px] relative'
@@ -565,7 +566,7 @@ export default function EditorPage() {
                     <StyleControl label="Espaçamento" icon={LayoutPanelLeft}>
                         <div className="space-y-1">
                             <Label className="text-xs">Padding Interno ({styles.padding}px)</Label>
-                            <Slider value={[styles.padding]} onValueChange={([val]) => handleStyleChange('padding', val)} max={64} min={8} step={1} />
+                            <Slider value={[styles.padding]} onValueChange={([val]) => handleStyleChange('padding', val)} max={64} min={0} step={1} />
                         </div>
                     </StyleControl>
                 </div>
