@@ -190,7 +190,7 @@ const HowItWorksAnimation = () => {
                                     setButtonState('sent');
                                     setTimeout(() => {
                                       resetAll();
-                                      setTimeout(runAnimation, 500);
+                                      setTimeout(runAnimation, 1000);
                                     }, 2000); 
                                 }, 1000);
                             });
@@ -213,10 +213,9 @@ const HowItWorksAnimation = () => {
 </head>
 <body>
   <h1>Bem-vindo!</h1>
-  
   `;
-    const codeSnippetAfter = `
 
+    const codeSnippetAfter = `
 </body>
 </html>`;
 
@@ -226,14 +225,9 @@ const HowItWorksAnimation = () => {
             {/* Code View */}
             <div className={cn("absolute inset-0 transition-opacity duration-500", step >= 2 ? 'opacity-0' : 'opacity-100')}>
                 <div className="p-4 bg-muted/30 h-full font-mono text-left text-sm text-gray-500 overflow-auto">
-                    <pre>
-                        <code>
-                            {codeSnippetBefore}
-                            <span className="text-primary">{pastedScript}</span>
-                            <span className={cn("animate-ping", step === 1 && pastedScript.length < scriptText.length ? 'inline-block' : 'hidden')}>|</span>
-                            {codeSnippetAfter}
-                        </code>
-                    </pre>
+                    <pre><code>{codeSnippetBefore}
+                        <span className="text-primary">{pastedScript}</span><span className={cn("animate-ping", step === 1 && pastedScript.length < scriptText.length ? 'inline-block' : 'hidden')}>|</span>{codeSnippetAfter}
+                    </code></pre>
                 </div>
             </div>
 
@@ -428,5 +422,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
