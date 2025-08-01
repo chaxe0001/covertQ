@@ -3,7 +3,6 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { DynamicBackground } from '@/components/dynamic-background';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { User, Hash, Paperclip, Mic, Calendar, Star, FileText, MousePointerClick, BarChart, Download, ArrowLeft, Zap, Flame, Users, RadioTower, ShieldQuestion, BrainCircuit, Bot, Infinity, FileDown, Globe, Phone, Briefcase, MessageSquare, CheckSquare, ChevronDown, Link as LinkIcon, Palette, Clock, Timer, Shield, Fingerprint, LocateFixed, Target, Scan, UserCheck, Mail, CaseSensitive, ListOrdered, CircleDot, ImageIcon, VideoIcon, Signature, Route, UserRound, ShieldAlert, SlidersHorizontal, Filter, Loader2, Copy, Check } from 'lucide-react';
@@ -177,16 +176,13 @@ const HowItWorksAnimation = () => {
     }
 
     const runAnimation = () => {
-        // Step 0 -> 1: Show code, then start pasting
         setTimeout(() => {
-            setStep(1); // Trigger pasting animation
+            setStep(1); 
             type(setPastedScript, scriptText, 0, 40, () => {
-                // Step 1 -> 2: After pasting, transform to browser view
                 setTimeout(() => {
-                    setStep(2); // Show browser view
-                    // Step 2 -> 3: Fill the form
+                    setStep(2); 
                     setTimeout(() => {
-                        setStep(3); // Start filling
+                        setStep(3); 
                         type(setName, nameFull, 0, 80, () => {
                             type(setEmail, emailFull, 0, 80, () => {
                                 setButtonState('sending');
@@ -194,7 +190,7 @@ const HowItWorksAnimation = () => {
                                     setButtonState('sent');
                                     setTimeout(() => {
                                       resetAll();
-                                      setTimeout(runAnimation, 500); // Loop animation
+                                      setTimeout(runAnimation, 500);
                                     }, 2000); 
                                 }, 1000);
                             });
@@ -202,7 +198,7 @@ const HowItWorksAnimation = () => {
                     }, 1000);
                 }, 1500);
             });
-        }, 1000); // Reduced initial delay
+        }, 1000);
     };
 
     useEffect(() => {
@@ -218,18 +214,6 @@ const HowItWorksAnimation = () => {
 <body>
   <h1>Bem-vindo!</h1>
   
-  <form>
-    <div>
-      <label>Nome</label>
-      <input type="text" />
-    </div>
-    <div>
-      <label>Email</label>
-      <input type="email" />
-    </div>
-    <button type="submit">Enviar</button>
-  </form>
-
   `;
     const codeSnippetAfter = `
 
@@ -261,7 +245,7 @@ const HowItWorksAnimation = () => {
                       <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
                       <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                   </header>
-                  <main className={cn("p-8 transition-opacity duration-500", step === 3 ? 'opacity-100' : 'opacity-0')}>
+                  <main className={cn("p-8 transition-opacity duration-500", step >= 2 ? 'opacity-100' : 'opacity-0')}>
                       <h2 className="text-xl font-bold text-center mb-4">Fale Conosco</h2>
                       <div className="space-y-4">
                           <div className="space-y-2">
