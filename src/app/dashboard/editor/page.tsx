@@ -217,7 +217,8 @@ const SortableFormField = ({ field, onRemove, styles }) => {
                 size="icon"
                 className="absolute top-2 right-2 h-8 w-8 opacity-0 group-hover:opacity-100 text-red-500 hover:text-red-400"
                 onClick={(e) => {
-                    e.stopPropagation(); // Prevent dnd listeners from firing
+                    e.preventDefault();
+                    e.stopPropagation();
                     onRemove(field.id)
                 }}
             >
@@ -240,7 +241,7 @@ const FormCard = ({ formFields, onRemoveField, styles, content }) => {
     };
 
     return (
-        <Card ref={setNodeRef} style={formStyle} className={cn("w-full mx-auto transition-all shadow-none border-none", isOver && "shadow-primary/20")}>
+        <div ref={setNodeRef} style={formStyle} className={cn("w-full mx-auto transition-all", isOver ? "shadow-lg shadow-primary/20" : "")}>
             <CardHeader className="text-center">
                 <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: '2rem' }}>{content.title}</CardTitle>
                 <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor }}>
@@ -267,7 +268,7 @@ const FormCard = ({ formFields, onRemoveField, styles, content }) => {
                   Enviar Mensagem
                 </Button>
             </CardFooter>
-        </Card>
+        </div>
     );
 };
 
@@ -308,7 +309,7 @@ export default function EditorPage() {
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
   const [formFields, setFormFields] = useState<any[]>([]);
   const [styles, setStyles] = useState({
-      formBgColor: 'transparent',
+      formBgColor: '#121212',
       titleColor: '#FFFFFF',
       descriptionColor: '#A0A0A0',
       bodyColor: '#FFFFFF',
@@ -320,7 +321,7 @@ export default function EditorPage() {
       bodyFont: 'Inter',
       maxWidth: 100,
       padding: 16,
-      borderRadius: 0
+      borderRadius: 12
   });
   const [content, setContent] = useState({
     title: 'Contato',
@@ -414,7 +415,7 @@ export default function EditorPage() {
                     </Button>
                 </div>
             </header>
-            <div className="flex-1 p-4">
+            <div className="flex-1 p-4 flex items-center justify-center">
                <div className={cn(
                   "transition-all duration-300 ease-in-out flex-shrink-0 shadow-2xl mx-auto",
                   previewDevice === 'pc'
@@ -612,5 +613,3 @@ export default function EditorPage() {
     </DndContext>
   );
 }
-
-    
