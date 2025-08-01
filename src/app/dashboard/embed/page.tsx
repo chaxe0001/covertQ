@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
-import { ArrowLeft, Check, Copy, Code, Eye, Settings2, Palette, Maximize, PlayCircle, MousePointerClick } from 'lucide-react';
+import { ArrowLeft, Check, Copy, Code, Eye, Settings2, PlayCircle, MousePointerClick } from 'lucide-react';
 import {
   Accordion,
   AccordionContent,
