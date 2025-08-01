@@ -273,7 +273,7 @@ const FormCard = ({ formPages, currentPageIndex, onRemoveField, styles, content,
                     <SortableContext items={formFields.map(f => f.id)} strategy={verticalListSortingStrategy}>
                         <div className="space-y-0">
                             {formFields.map(field => (
-                                <SortableFormField key={field.id} field={field} onRemove={(id) => onRemoveField(id, currentPageIndex)} styles={styles} />
+                                <SortableFormField key={field.id} field={field} onRemove={onRemoveField} styles={styles} />
                             ))}
                         </div>
                     </SortableContext>
@@ -376,10 +376,10 @@ export default function EditorPage() {
     setCurrentPageIndex(formPages.length);
   };
 
-  const removeField = (fieldId: string, pageIndex: number) => {
+  const removeField = (fieldId: string) => {
     setFormPages(pages => {
         const newPages = [...pages];
-        const page = newPages[pageIndex];
+        const page = newPages[currentPageIndex];
         if (page) {
             page.fields = page.fields.filter(f => f.id !== fieldId);
         }
@@ -409,7 +409,7 @@ export default function EditorPage() {
     // Dragging from sidebar to form
     if (active.data.current?.isDraggableField && over.id) {
         const fieldData = active.data.current.field;
-        const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
+        const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}-${Math.random()}` };
         
         const overIsDroppableArea = over.id === 'droppable-form';
         const overIsSortableItem = formPages[currentPageIndex].fields.some(f => f.id === over.id);
@@ -748,5 +748,7 @@ export default function EditorPage() {
     </DndContext>
   );
 }
+
+    
 
     
