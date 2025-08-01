@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ArrowLeft,
   Save,
@@ -303,6 +303,7 @@ const StyleControl = ({ label, children, icon: Icon }) => (
 
 
 export default function EditorPage() {
+  const [isMounted, setIsMounted] = useState(false);
   const [isPreview, setIsPreview] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
   const [formFields, setFormFields] = useState<any[]>([]);
@@ -325,6 +326,10 @@ export default function EditorPage() {
     title: 'Contato',
     description: 'Preencha os campos abaixo para entrar em contato'
   });
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const removeField = (id: string) => {
     setFormFields(fields => fields.filter(f => f.id !== id));
@@ -433,6 +438,10 @@ export default function EditorPage() {
             </div>
         </div>
       )
+  }
+
+  if (!isMounted) {
+    return null; // Or a loading spinner
   }
 
   return (
@@ -603,3 +612,5 @@ export default function EditorPage() {
     </DndContext>
   );
 }
+
+    
