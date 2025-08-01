@@ -215,22 +215,22 @@ const HowItWorksAnimation = () => {
              {/* Code View */}
             <div className={cn("absolute inset-0 transition-opacity duration-500", step >= 2 ? 'opacity-0' : 'opacity-100')}>
                 <div className="p-4 bg-muted/30 h-full font-mono text-left text-sm">
-                    <pre><code className="text-gray-500">&lt;!DOCTYPE html&gt;
-&lt;html&gt;
-&lt;head&gt;
-  &lt;title&gt;Meu Site&lt;/title&gt;
-&lt;/head&gt;
-&lt;body&gt;
-  &lt;h1&gt;Bem-vindo!&lt;/h1&gt;
-  &lt;form&gt;
-    &lt;!-- Seu formulário aqui --&gt;
-  &lt;/form&gt;
+                    <pre><code className="text-gray-500">{`<!DOCTYPE html>
+<html>
+<head>
+  <title>Meu Site</title>
+</head>
+<body>
+  <h1>Bem-vindo!</h1>
+  <form>
+    <!-- Seu formulário aqui -->
+  </form>
 
-  <span className={cn("text-primary transition-opacity duration-300", step >= 1 ? 'opacity-100': 'opacity-0')}>{pastedScript}</span><span className={cn("animate-ping", step === 1 ? 'inline-block' : 'hidden')}>|</span>
+  `}<span className={cn("text-primary transition-opacity duration-300", step >= 1 ? 'opacity-100': 'opacity-0')}>{pastedScript}</span><span className={cn("animate-ping", step === 1 ? 'inline-block' : 'hidden')}>|</span>{`
 
-&lt;/body&gt;
-&lt;/html&gt;
-</code></pre>
+</body>
+</html>
+`}</code></pre>
                 </div>
             </div>
 
