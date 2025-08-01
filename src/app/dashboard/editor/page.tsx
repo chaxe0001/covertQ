@@ -412,54 +412,54 @@ export default function EditorPage() {
         const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}-${Math.random()}` };
         
         const overIsDroppableArea = over.id === 'droppable-form';
-        const overIsSortableItem = formPages[currentPageIndex].fields.some(f => f.id === over.id);
+        const currentPageFields = formPages[currentPageIndex].fields;
+        const overIsSortableItem = currentPageFields.some(f => f.id === over.id);
 
-        setFormPages(pages => {
-            const newPages = [...pages];
-            const page = newPages[currentPageIndex];
-            if (!page) return pages;
+        if (overIsDroppableArea || overIsSortableItem) {
+          setFormPages(pages => {
+              const newPages = [...pages];
+              const page = newPages[currentPageIndex];
+              if (!page) return pages;
 
-            let newFields = [...page.fields];
-            
-            if (overIsDroppableArea) {
-                 newFields.push(newField);
-            } else if (overIsSortableItem) {
-                const overIndex = newFields.findIndex((f) => f.id === over.id);
-                if (overIndex !== -1) {
-                    newFields.splice(overIndex, 0, newField);
-                } else {
-                    newFields.push(newField);
-                }
-            } else {
-                 newFields.push(newField);
-            }
-            
-            page.fields = newFields;
-            return newPages;
-        });
-
+              let newFields = [...page.fields];
+              
+              if (overIsDroppableArea) {
+                  newFields.push(newField);
+              } else if (overIsSortableItem) {
+                  const overIndex = newFields.findIndex((f) => f.id === over.id);
+                  if (overIndex !== -1) {
+                      newFields.splice(overIndex, 0, newField);
+                  }
+              }
+              
+              page.fields = newFields;
+              return newPages;
+          });
+        }
         return;
     }
 
     // Reordering within the form
-    const activeId = active.id;
-    const overId = over.id;
+    if (!active.data.current?.isDraggableField) {
+      const activeId = active.id;
+      const overId = over.id;
 
-    if (activeId !== overId) {
-        setFormPages(pages => {
-            const newPages = [...pages];
-            const page = newPages[currentPageIndex];
-            if (!page) return pages;
-            
-            const activeIndex = page.fields.findIndex((f) => f.id === activeId);
-            const overIndex = page.fields.findIndex((f) => f.id === overId);
+      if (activeId !== overId) {
+          setFormPages(pages => {
+              const newPages = [...pages];
+              const page = newPages[currentPageIndex];
+              if (!page) return pages;
+              
+              const activeIndex = page.fields.findIndex((f) => f.id === activeId);
+              const overIndex = page.fields.findIndex((f) => f.id === overId);
 
-            if (activeIndex !== -1 && overIndex !== -1) {
-                page.fields = arrayMove(page.fields, activeIndex, overIndex);
-            }
+              if (activeIndex !== -1 && overIndex !== -1) {
+                  page.fields = arrayMove(page.fields, activeIndex, overIndex);
+              }
 
-            return newPages;
-        });
+              return newPages;
+          });
+      }
     }
   };
 
@@ -750,3 +750,4 @@ export default function EditorPage() {
 }
 
     
+
