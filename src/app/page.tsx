@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DynamicBackground } from '@/components/dynamic-background';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { User, Hash, Paperclip, Mic, Calendar, Star, FileText, MousePointerClick, BarChart, Download, ArrowLeft, Zap, Flame, Users, RadioTower, ShieldQuestion, BrainCircuit, Bot, Infinity, FileDown, Globe, Phone, Briefcase, MessageSquare, CheckSquare, ChevronDown, Link as LinkIcon, Palette, Clock, Timer, Shield, Fingerprint, LocateFixed, Target, Scan, UserCheck, Mail, CaseSensitive, ListOrdered, CircleDot, ImageIcon, VideoIcon, Signature, Route, UserRound, ShieldAlert, SlidersHorizontal, Filter, Loader2 } from 'lucide-react';
+import { User, Hash, Paperclip, Mic, Calendar, Star, FileText, MousePointerClick, BarChart, Download, ArrowLeft, Zap, Flame, Users, RadioTower, ShieldQuestion, BrainCircuit, Bot, Infinity, FileDown, Globe, Phone, Briefcase, MessageSquare, CheckSquare, ChevronDown, Link as LinkIcon, Palette, Clock, Timer, Shield, Fingerprint, LocateFixed, Target, Scan, UserCheck, Mail, CaseSensitive, ListOrdered, CircleDot, ImageIcon, VideoIcon, Signature, Route, UserRound, ShieldAlert, SlidersHorizontal, Filter, Loader2, Copy, Check } from 'lucide-react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
@@ -148,68 +148,126 @@ const Scroller = ({ items, direction, speed }) => {
   );
 };
 
-const FormAnimation = () => {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [buttonState, setButtonState] = useState<'idle' | 'sending' | 'sent'>('idle');
+const HowItWorksAnimation = () => {
+    const [step, setStep] = useState(0); // 0: code, 1: pasting, 2: browser, 3: filling form
+    const [name, setName] = useState('');
+    const [email, setEmail] = useState('');
+    const [buttonState, setButtonState] = useState<'idle' | 'sending' | 'sent'>('idle');
 
-  const nameFull = 'Maria Clara';
-  const emailFull = 'maria.clara@email.com';
+    const nameFull = 'Maria Clara';
+    const emailFull = 'maria.clara@email.com';
+    const scriptText = '<script src="https://leadplug.app/FORM-ID.js" defer></script>';
+    const [pastedScript, setPastedScript] = useState('');
 
-  const type = (setter, text, index = 0, callback) => {
-    if (index < text.length) {
-      setter(prev => prev + text[index]);
-      setTimeout(() => type(setter, text, index + 1, callback), 80);
-    } else if (callback) {
-      setTimeout(callback, 500);
+    const type = (setter, text, index = 0, speed = 80, callback) => {
+        if (index < text.length) {
+            setter(prev => prev + text[index]);
+            setTimeout(() => type(setter, text, index + 1, speed, callback), speed);
+        } else if (callback) {
+            setTimeout(callback, 500);
+        }
+    };
+    
+    const resetAll = () => {
+      setName('');
+      setEmail('');
+      setButtonState('idle');
+      setPastedScript('');
+      setStep(0);
     }
-  };
 
-  const runAnimation = () => {
-    setName('');
-    setEmail('');
-    setButtonState('idle');
-    setTimeout(() => {
-      type(setName, nameFull, 0, () => {
-        type(setEmail, emailFull, 0, () => {
-          setButtonState('sending');
-          setTimeout(() => {
-            setButtonState('sent');
-            setTimeout(runAnimation, 2000); // Restart after 2s
-          }, 1000);
-        });
-      });
-    }, 500);
-  };
+    const runAnimation = () => {
+        // Step 0: Show code, then start pasting
+        setTimeout(() => {
+            setStep(1); // Trigger pasting animation
+            type(setPastedScript, scriptText, 0, 40, () => {
+                // Step 1: After pasting, transform to browser view
+                setTimeout(() => {
+                    setStep(2); // Show browser view
+                    // Step 2: Fill the form
+                    setTimeout(() => {
+                        setStep(3); // Start filling
+                        type(setName, nameFull, 0, 80, () => {
+                            type(setEmail, emailFull, 0, 80, () => {
+                                setButtonState('sending');
+                                setTimeout(() => {
+                                    setButtonState('sent');
+                                    setTimeout(() => {
+                                      resetAll();
+                                      runAnimation();
+                                    }, 2000); 
+                                }, 1000);
+                            });
+                        });
+                    }, 1000);
+                }, 1000);
+            });
+        }, 2000);
+    };
 
-  useEffect(() => {
-    const animationTimeout = setTimeout(runAnimation, 1000);
-    return () => clearTimeout(animationTimeout);
-  }, []);
+    useEffect(() => {
+        const animationTimeout = setTimeout(runAnimation, 1000);
+        return () => clearTimeout(animationTimeout);
+    }, []);
 
-  return (
-    <div className="w-full max-w-md mx-auto p-8 bg-background/30 border border-border/20 rounded-xl backdrop-blur-sm shadow-2xl shadow-primary/10">
-      <div className="space-y-6">
-        <div className="space-y-2">
-          <label className="text-sm font-medium text-muted-foreground">Nome</label>
-          <div className="w-full h-10 px-3 py-2 rounded-md bg-muted/50 border border-border/50 text-foreground flex items-center">
-            {name}<span className="animate-ping">|</span>
-          </div>
+    return (
+        <div className="w-full max-w-2xl mx-auto min-h-[400px] bg-background/30 border border-border/20 rounded-xl backdrop-blur-sm shadow-2xl shadow-primary/10 transition-all duration-500 flex items-center justify-center relative overflow-hidden">
+             {/* Code View */}
+            <div className={cn("absolute inset-0 transition-opacity duration-500", step >= 2 ? 'opacity-0' : 'opacity-100')}>
+                <div className="p-4 bg-muted/30 h-full font-mono text-left text-sm">
+                    <pre><code className="text-gray-500">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;title&gt;Meu Site&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Bem-vindo!&lt;/h1&gt;
+  &lt;form&gt;
+    &lt;!-- Seu formulário aqui --&gt;
+  &lt;/form&gt;
+
+  <span className={cn("text-primary transition-opacity duration-300", step >= 1 ? 'opacity-100': 'opacity-0')}>{pastedScript}</span><span className={cn("animate-ping", step === 1 ? 'inline-block' : 'hidden')}>|</span>
+
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+                </div>
+            </div>
+
+            {/* Browser/Form View */}
+            <div className={cn("absolute inset-0 transition-opacity duration-500 p-8", step >= 2 ? 'opacity-100' : 'opacity-0 pointer-events-none')}>
+              <div className="w-full h-full border border-border/30 rounded-lg shadow-inner bg-background/50">
+                  <header className="flex items-center gap-2 p-3 border-b border-border/30">
+                      <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+                      <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                      <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                  </header>
+                  <main className={cn("p-8 transition-opacity duration-500", step === 3 ? 'opacity-100' : 'opacity-0')}>
+                      <h2 className="text-xl font-bold text-center mb-4">Fale Conosco</h2>
+                      <div className="space-y-4">
+                          <div className="space-y-2">
+                              <label className="text-sm font-medium text-muted-foreground">Nome</label>
+                              <div className="w-full h-10 px-3 py-2 rounded-md bg-muted/50 border border-border/50 text-foreground flex items-center">
+                                  {name}{step === 3 && name.length < nameFull.length && <span className="animate-ping">|</span>}
+                              </div>
+                          </div>
+                          <div className="space-y-2">
+                              <label className="text-sm font-medium text-muted-foreground">Email</label>
+                              <div className="w-full h-10 px-3 py-2 rounded-md bg-muted/50 border border-border/50 text-foreground flex items-center">
+                                  {email}{step === 3 && name.length === nameFull.length && email.length < emailFull.length && <span className="animate-ping">|</span>}
+                              </div>
+                          </div>
+                          <Button disabled className="w-full h-11 transition-all" variant={buttonState === 'sent' ? 'secondary' : 'default'}>
+                              {buttonState === 'idle' && 'Enviar'}
+                              {buttonState === 'sending' && <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Enviando...</>}
+                              {buttonState === 'sent' && <>Enviado com sucesso!</>}
+                          </Button>
+                      </div>
+                  </main>
+              </div>
+            </div>
         </div>
-        <div className="space-y-2">
-          <label className="text-sm font-medium text-muted-foreground">Email</label>
-          <div className="w-full h-10 px-3 py-2 rounded-md bg-muted/50 border border-border/50 text-foreground flex items-center">
-            {email}{name.length === nameFull.length && <span className="animate-ping">|</span>}
-          </div>
-        </div>
-        <Button disabled className="w-full h-11 transition-all" variant={buttonState === 'sent' ? 'secondary' : 'default'}>
-          {buttonState === 'idle' && 'Enviar'}
-          {buttonState === 'sending' && <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Enviando...</>}
-          {buttonState === 'sent' && <>Enviado com sucesso!</>}
-        </Button>
-      </div>
-    </div>
-  );
+    );
 };
 
 
@@ -282,7 +340,7 @@ export default function Home() {
                     </p>
 
                     <div className="mt-12 w-full">
-                       <FormAnimation />
+                       <HowItWorksAnimation />
                     </div>
                 </div>
             </section>
@@ -367,5 +425,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
