@@ -274,7 +274,7 @@ const FormCard = ({ formFields, onRemoveField, styles, content }) => {
             </CardContent>
             <CardFooter>
                 <Button type="submit" className="w-full h-12" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: '9999px' }}>
-                  Enviar Mensagem
+                  {content.buttonText}
                 </Button>
             </CardFooter>
         </div>
@@ -341,7 +341,8 @@ export default function EditorPage() {
   });
   const [content, setContent] = useState({
     title: 'Contato',
-    description: 'Preencha os campos abaixo para entrar em contato'
+    description: 'Preencha os campos abaixo para entrar em contato',
+    buttonText: 'Enviar Mensagem',
   });
   
   const currentStyles = styles[editingDevice];
@@ -523,6 +524,10 @@ export default function EditorPage() {
                            <div>
                                 <Label className="text-xs">Descrição</Label>
                                 <Textarea value={content.description} onChange={e => handleContentChange('description', e.target.value)} />
+                           </div>
+                           <div>
+                                <Label className="text-xs">Texto do Botão</Label>
+                                <Input type="text" value={content.buttonText} onChange={e => handleContentChange('buttonText', e.target.value)} />
                            </div>
                         </div>
                     </StyleControl>
