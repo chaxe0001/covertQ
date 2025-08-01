@@ -16,7 +16,6 @@ import {
   ListOrdered,
   Paperclip,
   ImageIcon,
-  Mic,
   VideoIcon,
   Link as LinkIcon,
   CircleDot,
@@ -302,31 +301,39 @@ const StyleControl = ({ label, children, icon: Icon }) => (
     </div>
 );
 
+const defaultStyles = {
+    formBgColor: '#121212',
+    titleColor: '#FFFFFF',
+    descriptionColor: '#A0A0A0',
+    bodyColor: '#FFFFFF',
+    buttonBgColor: '#00FFFF',
+    buttonTextColor: '#121212',
+    inputBgColor: '#1F1F1F',
+    inputBorderColor: '#444444',
+    titleFont: 'Space Grotesk',
+    bodyFont: 'Inter',
+    maxWidth: 100,
+    padding: 16,
+    borderRadius: 12
+};
+
 
 export default function EditorPage() {
   const [isMounted, setIsMounted] = useState(false);
   const [isPreview, setIsPreview] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
+  const [editingDevice, setEditingDevice] = useState<'pc' | 'mobile'>('pc');
   const [formFields, setFormFields] = useState<any[]>([]);
   const [styles, setStyles] = useState({
-      formBgColor: '#121212',
-      titleColor: '#FFFFFF',
-      descriptionColor: '#A0A0A0',
-      bodyColor: '#FFFFFF',
-      buttonBgColor: '#00FFFF',
-      buttonTextColor: '#121212',
-      inputBgColor: '#1F1F1F',
-      inputBorderColor: '#444444',
-      titleFont: 'Space Grotesk',
-      bodyFont: 'Inter',
-      maxWidth: 100,
-      padding: 16,
-      borderRadius: 12
+    pc: { ...defaultStyles },
+    mobile: { ...defaultStyles, padding: 8, maxWidth: 100 },
   });
   const [content, setContent] = useState({
     title: 'Contato',
     description: 'Preencha os campos abaixo para entrar em contato'
   });
+  
+  const currentStyles = styles[editingDevice];
 
   useEffect(() => {
     setIsMounted(true);
@@ -337,7 +344,13 @@ export default function EditorPage() {
   };
 
   const handleStyleChange = (key, value) => {
-    setStyles(prev => ({ ...prev, [key]: value }));
+    setStyles(prev => ({ 
+        ...prev, 
+        [editingDevice]: {
+            ...prev[editingDevice],
+            [key]: value
+        } 
+    }));
   };
   
   const handleContentChange = (key, value) => {
@@ -432,7 +445,7 @@ export default function EditorPage() {
                      previewDevice === 'mobile' ? 'rounded-[36px] overflow-hidden' : ''
                    )}>
                       <WebsitePreview>
-                          <FormCard formFields={formFields} onRemoveField={removeField} styles={styles} content={content} />
+                          <FormCard formFields={formFields} onRemoveField={removeField} styles={styles[previewDevice]} content={content} />
                       </WebsitePreview>
                    </div>
               </div>
@@ -481,6 +494,15 @@ export default function EditorPage() {
           </TabsContent>
           <TabsContent value="style" className="flex-1 overflow-y-auto p-4 space-y-6">
                 <div className="space-y-4">
+                    <div className="flex items-center justify-center p-1 bg-muted rounded-lg">
+                      <Button variant={editingDevice === 'pc' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => setEditingDevice('pc')}>
+                          <Monitor className="h-5 w-5"/>
+                      </Button>
+                      <Button variant={editingDevice === 'mobile' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => setEditingDevice('mobile')}>
+                          <Smartphone className="h-5 w-5"/>
+                      </Button>
+                    </div>
+
                     <StyleControl label="Conteúdo" icon={PenSquare}>
                         <div className="space-y-2">
                            <div>
@@ -495,18 +517,18 @@ export default function EditorPage() {
                     </StyleControl>
                     <StyleControl label="Cores" icon={Palette}>
                         <div className="grid grid-cols-2 gap-4">
-                            <div><Label className="text-xs">Fundo Form.</Label><Input type="color" value={styles.formBgColor} onChange={e => handleStyleChange('formBgColor', e.target.value)} /></div>
-                            <div><Label className="text-xs">Título</Label><Input type="color" value={styles.titleColor} onChange={e => handleStyleChange('titleColor', e.target.value)} /></div>
-                            <div><Label className="text-xs">Descrição</Label><Input type="color" value={styles.descriptionColor} onChange={e => handleStyleChange('descriptionColor', e.target.value)} /></div>
-                            <div><Label className="text-xs">Texto Corpo</Label><Input type="color" value={styles.bodyColor} onChange={e => handleStyleChange('bodyColor', e.target.value)} /></div>
-                            <div><Label className="text-xs">Fundo Botão</Label><Input type="color" value={styles.buttonBgColor} onChange={e => handleStyleChange('buttonBgColor', e.target.value)} /></div>
-                            <div><Label className="text-xs">Texto Botão</Label><Input type="color" value={styles.buttonTextColor} onChange={e => handleStyleChange('buttonTextColor', e.target.value)} /></div>
-                            <div><Label className="text-xs">Fundo Campo</Label><Input type="color" value={styles.inputBgColor} onChange={e => handleStyleChange('inputBgColor', e.target.value)} /></div>
-                            <div><Label className="text-xs">Borda Campo</Label><Input type="color" value={styles.inputBorderColor} onChange={e => handleStyleChange('inputBorderColor', e.target.value)} /></div>
+                            <div><Label className="text-xs">Fundo Form.</Label><Input type="color" value={currentStyles.formBgColor} onChange={e => handleStyleChange('formBgColor', e.target.value)} /></div>
+                            <div><Label className="text-xs">Título</Label><Input type="color" value={currentStyles.titleColor} onChange={e => handleStyleChange('titleColor', e.target.value)} /></div>
+                            <div><Label className="text-xs">Descrição</Label><Input type="color" value={currentStyles.descriptionColor} onChange={e => handleStyleChange('descriptionColor', e.target.value)} /></div>
+                            <div><Label className="text-xs">Texto Corpo</Label><Input type="color" value={currentStyles.bodyColor} onChange={e => handleStyleChange('bodyColor', e.target.value)} /></div>
+                            <div><Label className="text-xs">Fundo Botão</Label><Input type="color" value={currentStyles.buttonBgColor} onChange={e => handleStyleChange('buttonBgColor', e.target.value)} /></div>
+                            <div><Label className="text-xs">Texto Botão</Label><Input type="color" value={currentStyles.buttonTextColor} onChange={e => handleStyleChange('buttonTextColor', e.target.value)} /></div>
+                            <div><Label className="text-xs">Fundo Campo</Label><Input type="color" value={currentStyles.inputBgColor} onChange={e => handleStyleChange('inputBgColor', e.target.value)} /></div>
+                            <div><Label className="text-xs">Borda Campo</Label><Input type="color" value={currentStyles.inputBorderColor} onChange={e => handleStyleChange('inputBorderColor', e.target.value)} /></div>
                         </div>
                     </StyleControl>
                     <StyleControl label="Fontes" icon={Type}>
-                        <Select value={styles.titleFont} onValueChange={value => handleStyleChange('titleFont', value)}>
+                        <Select value={currentStyles.titleFont} onValueChange={value => handleStyleChange('titleFont', value)}>
                             <SelectTrigger><SelectValue /></SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="Inter">Inter</SelectItem>
@@ -534,7 +556,7 @@ export default function EditorPage() {
                                 <SelectItem value="system-ui">System UI</SelectItem>
                             </SelectContent>
                         </Select>
-                        <Select value={styles.bodyFont} onValueChange={value => handleStyleChange('bodyFont', value)}>
+                        <Select value={currentStyles.bodyFont} onValueChange={value => handleStyleChange('bodyFont', value)}>
                             <SelectTrigger><SelectValue /></SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="Inter">Inter</SelectItem>
@@ -565,18 +587,18 @@ export default function EditorPage() {
                     </StyleControl>
                     <StyleControl label="Tamanho" icon={Maximize}>
                         <div className="space-y-1">
-                            <Label className="text-xs">Largura Máx. ({styles.maxWidth}%)</Label>
-                            <Slider value={[styles.maxWidth]} onValueChange={([val]) => handleStyleChange('maxWidth', val)} max={100} min={30} step={1} />
+                            <Label className="text-xs">Largura Máx. ({currentStyles.maxWidth}%)</Label>
+                            <Slider value={[currentStyles.maxWidth]} onValueChange={([val]) => handleStyleChange('maxWidth', val)} max={100} min={30} step={1} />
                         </div>
                         <div className="space-y-1">
-                            <Label className="text-xs">Bordas ({styles.borderRadius}px)</Label>
-                            <Slider value={[styles.borderRadius]} onValueChange={([val]) => handleStyleChange('borderRadius', val)} max={32} min={0} step={1} />
+                            <Label className="text-xs">Bordas ({currentStyles.borderRadius}px)</Label>
+                            <Slider value={[currentStyles.borderRadius]} onValueChange={([val]) => handleStyleChange('borderRadius', val)} max={32} min={0} step={1} />
                         </div>
                     </StyleControl>
                     <StyleControl label="Espaçamento" icon={LayoutPanelLeft}>
                         <div className="space-y-1">
-                            <Label className="text-xs">Padding Interno ({styles.padding}px)</Label>
-                            <Slider value={[styles.padding]} onValueChange={([val]) => handleStyleChange('padding', val)} max={64} min={0} step={1} />
+                            <Label className="text-xs">Padding Interno ({currentStyles.padding}px)</Label>
+                            <Slider value={[currentStyles.padding]} onValueChange={([val]) => handleStyleChange('padding', val)} max={64} min={0} step={1} />
                         </div>
                     </StyleControl>
                 </div>
@@ -606,7 +628,7 @@ export default function EditorPage() {
         </header>
 
         <div className="flex-1 p-8 overflow-y-auto bg-muted/20">
-             <FormCard formFields={formFields} onRemoveField={removeField} styles={styles} content={content} />
+             <FormCard formFields={formFields} onRemoveField={removeField} styles={styles.pc} content={content} />
         </div>
       </main>
     </div>
