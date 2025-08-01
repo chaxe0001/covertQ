@@ -378,7 +378,7 @@ export default function EditorPage() {
 
   const removeField = (fieldId: string) => {
     setFormPages(pages => {
-        const newPages = [...pages];
+        const newPages = JSON.parse(JSON.stringify(pages));
         const page = newPages[currentPageIndex];
         if (page) {
             page.fields = page.fields.filter(f => f.id !== fieldId);
@@ -405,44 +405,52 @@ export default function EditorPage() {
     const { active, over } = event;
 
     if (!over) return;
+    
+    // Scenario 1: Adding a new field from the sidebar
+    if (active.data.current?.isDraggableField) {
+        setFormPages(pages => {
+            const newPages = JSON.parse(JSON.stringify(pages));
+            const page = newPages[currentPageIndex];
+            if (!page) return pages;
 
-    setFormPages(pages => {
-      const newPages = [...pages];
-      const page = newPages[currentPageIndex];
-      if (!page) return pages;
+            const fieldData = active.data.current.field;
+            const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}-${Math.random()}` };
 
-      // Handle reordering
-      if (active.id !== over.id && !active.data.current?.isDraggableField) {
-        const activeIndex = page.fields.findIndex((f) => f.id === active.id);
-        const overIndex = page.fields.findIndex((f) => f.id === over.id);
+            const overIsDroppableArea = over.id === 'droppable-form';
+            const overIsSortableItem = page.fields.some(f => f.id === over.id);
 
-        if (activeIndex !== -1 && overIndex !== -1) {
-          page.fields = arrayMove(page.fields, activeIndex, overIndex);
-          return newPages;
-        }
-      }
+            if (overIsDroppableArea) {
+                page.fields.push(newField);
+            } else if (overIsSortableItem) {
+                const overIndex = page.fields.findIndex((f) => f.id === over.id);
+                if (overIndex !== -1) {
+                    page.fields.splice(overIndex, 0, newField);
+                }
+            }
+            return newPages;
+        });
+        return; // End execution after adding
+    }
+    
+    // Scenario 2: Reordering an existing field within the form
+    const isReordering = page => page.fields.some(f => f.id === active.id);
 
-      // Handle adding new field
-      if (active.data.current?.isDraggableField) {
-        const fieldData = active.data.current.field;
-        const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}-${Math.random()}` };
+    if (active.id !== over.id) {
+       setFormPages(pages => {
+            const newPages = JSON.parse(JSON.stringify(pages));
+            const page = newPages[currentPageIndex];
+            if (!page || !isReordering(page)) return pages;
 
-        const overIsDroppableArea = over.id === 'droppable-form';
-        const overIsSortableItem = page.fields.some(f => f.id === over.id);
+            const activeIndex = page.fields.findIndex((f) => f.id === active.id);
+            const overIndex = page.fields.findIndex((f) => f.id === over.id);
 
-        if (overIsDroppableArea) {
-          page.fields.push(newField);
-        } else if (overIsSortableItem) {
-          const overIndex = page.fields.findIndex((f) => f.id === over.id);
-          if (overIndex !== -1) {
-            page.fields.splice(overIndex, 0, newField);
-          }
-        }
-        return newPages;
-      }
-
-      return pages;
-    });
+            if (activeIndex > -1 && overIndex > -1) {
+                page.fields = arrayMove(page.fields, activeIndex, overIndex);
+            }
+            
+            return newPages;
+        });
+    }
   };
 
   if (isPreview) {
