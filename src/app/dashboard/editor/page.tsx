@@ -32,7 +32,10 @@ import {
   Maximize,
   LayoutPanelLeft,
   PenSquare,
-  Trash2
+  Trash2,
+  AlignLeft,
+  AlignCenter,
+  AlignRight
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -240,9 +243,15 @@ const FormCard = ({ formFields, onRemoveField, styles, content }) => {
         maxWidth: `${styles.maxWidth}%`
     };
 
+    const headerAlignment = {
+        'left': 'text-left',
+        'center': 'text-center',
+        'right': 'text-right'
+    }[styles.textAlign] || 'text-center';
+
     return (
         <div ref={setNodeRef} style={formStyle} className={cn("w-full mx-auto transition-all", isOver ? "shadow-lg shadow-primary/20" : "")}>
-            <CardHeader className="text-center">
+            <CardHeader className={cn("text-center", headerAlignment)}>
                 <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: '2rem' }}>{content.title}</CardTitle>
                 <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor }}>
                   {content.description}
@@ -315,7 +324,8 @@ const defaultStyles = {
     bodyFont: 'Inter',
     maxWidth: 100,
     padding: 16,
-    borderRadius: 12
+    borderRadius: 12,
+    textAlign: 'center' as 'left' | 'center' | 'right',
 };
 
 
@@ -514,6 +524,19 @@ export default function EditorPage() {
                                 <Label className="text-xs">Descrição</Label>
                                 <Textarea value={content.description} onChange={e => handleContentChange('description', e.target.value)} />
                            </div>
+                        </div>
+                    </StyleControl>
+                    <StyleControl label="Alinhamento" icon={AlignCenter}>
+                        <div className="flex items-center justify-center p-1 bg-muted rounded-lg">
+                            <Button variant={currentStyles.textAlign === 'left' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'left')}>
+                                <AlignLeft className="h-5 w-5"/>
+                            </Button>
+                            <Button variant={currentStyles.textAlign === 'center' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'center')}>
+                                <AlignCenter className="h-5 w-5"/>
+                            </Button>
+                            <Button variant={currentStyles.textAlign === 'right' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'right')}>
+                                <AlignRight className="h-5 w-5"/>
+                            </Button>
                         </div>
                     </StyleControl>
                     <StyleControl label="Cores" icon={Palette}>
