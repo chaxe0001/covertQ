@@ -31,6 +31,7 @@ const navItems = [
 export function DashboardSidebar() {
     const pathname = usePathname();
     const { state } = useSidebar();
+    const isCollapsed = state === 'collapsed';
 
     return (
         <Sidebar>
@@ -40,7 +41,7 @@ export function DashboardSidebar() {
                   <LayoutGrid className="h-6 w-6 text-primary" />
                 </div>
                 <span 
-                  className={cn("font-bold text-xl font-headline transition-opacity duration-200", state === 'collapsed' ? 'opacity-0' : 'opacity-100')}
+                  className={cn("font-bold text-xl font-headline transition-opacity duration-200", isCollapsed ? 'opacity-0' : 'opacity-100')}
                 >
                   ScriptLead
                 </span>
@@ -54,14 +55,17 @@ export function DashboardSidebar() {
                     <SidebarMenuItem key={item.href}>
                       <Tooltip>
                           <TooltipTrigger asChild>
-                              <SidebarMenuButton asChild variant={isActive ? 'secondary' : 'ghost'} className="w-full h-12 justify-start pl-6">
+                              <SidebarMenuButton asChild variant={isActive ? 'secondary' : 'ghost'} className={cn(
+                                "w-full h-12",
+                                isCollapsed ? "justify-center" : "justify-start pl-6"
+                              )}>
                                   <Link href={item.href}>
                                       <item.icon className="h-5 w-5" />
-                                      <span className={cn("transition-opacity duration-200 text-base", state === 'collapsed' ? 'opacity-0' : 'opacity-100')}>{item.label}</span>
+                                      <span className={cn("transition-opacity duration-200 text-base", isCollapsed ? 'opacity-0' : 'opacity-100')}>{item.label}</span>
                                   </Link>
                               </SidebarMenuButton>
                           </TooltipTrigger>
-                          <TooltipContent side="right" hidden={state !== 'collapsed'}>
+                          <TooltipContent side="right" hidden={!isCollapsed}>
                               {item.label}
                           </TooltipContent>
                       </Tooltip>
