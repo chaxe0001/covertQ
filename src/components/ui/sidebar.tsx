@@ -165,17 +165,16 @@ const Sidebar = React.forwardRef<
     collapsible?: "offcanvas" | "icon" | "none"
   }
 >(
-  (
-    {
-      side = "left",
-      variant = "sidebar",
-      collapsible = "icon",
-      className,
-      children,
-      ...props
-    },
-    ref
-  ) => {
+  ({
+    side = "left",
+    variant = "sidebar",
+    collapsible = "icon",
+    className,
+    children,
+    ...props
+  },
+  ref
+) => {
     const { isMobile, state, openMobile, setOpenMobile, open } = useSidebar()
 
     if (isMobile) {
