@@ -15,10 +15,11 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { toast } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toast';
 
 export default function EmbedPage() {
   const [copied, setCopied] = useState(false);
+  const { toast } = useToast();
   const embedScript = '<script src="https://leadplug.app/embed/FORM-ID.js" defer></script>';
 
   const handleCopy = () => {
