@@ -405,62 +405,44 @@ export default function EditorPage() {
     const { active, over } = event;
 
     if (!over) return;
-    
-    // Dragging from sidebar to form
-    if (active.data.current?.isDraggableField && over.id) {
+
+    setFormPages(pages => {
+      const newPages = [...pages];
+      const page = newPages[currentPageIndex];
+      if (!page) return pages;
+
+      // Handle reordering
+      if (active.id !== over.id && !active.data.current?.isDraggableField) {
+        const activeIndex = page.fields.findIndex((f) => f.id === active.id);
+        const overIndex = page.fields.findIndex((f) => f.id === over.id);
+
+        if (activeIndex !== -1 && overIndex !== -1) {
+          page.fields = arrayMove(page.fields, activeIndex, overIndex);
+          return newPages;
+        }
+      }
+
+      // Handle adding new field
+      if (active.data.current?.isDraggableField) {
         const fieldData = active.data.current.field;
         const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}-${Math.random()}` };
-        
+
         const overIsDroppableArea = over.id === 'droppable-form';
-        const currentPageFields = formPages[currentPageIndex].fields;
-        const overIsSortableItem = currentPageFields.some(f => f.id === over.id);
+        const overIsSortableItem = page.fields.some(f => f.id === over.id);
 
-        if (overIsDroppableArea || overIsSortableItem) {
-          setFormPages(pages => {
-              const newPages = [...pages];
-              const page = newPages[currentPageIndex];
-              if (!page) return pages;
-
-              let newFields = [...page.fields];
-              
-              if (overIsDroppableArea) {
-                  newFields.push(newField);
-              } else if (overIsSortableItem) {
-                  const overIndex = newFields.findIndex((f) => f.id === over.id);
-                  if (overIndex !== -1) {
-                      newFields.splice(overIndex, 0, newField);
-                  }
-              }
-              
-              page.fields = newFields;
-              return newPages;
-          });
+        if (overIsDroppableArea) {
+          page.fields.push(newField);
+        } else if (overIsSortableItem) {
+          const overIndex = page.fields.findIndex((f) => f.id === over.id);
+          if (overIndex !== -1) {
+            page.fields.splice(overIndex, 0, newField);
+          }
         }
-        return;
-    }
-
-    // Reordering within the form
-    if (!active.data.current?.isDraggableField) {
-      const activeId = active.id;
-      const overId = over.id;
-
-      if (activeId !== overId) {
-          setFormPages(pages => {
-              const newPages = [...pages];
-              const page = newPages[currentPageIndex];
-              if (!page) return pages;
-              
-              const activeIndex = page.fields.findIndex((f) => f.id === activeId);
-              const overIndex = page.fields.findIndex((f) => f.id === overId);
-
-              if (activeIndex !== -1 && overIndex !== -1) {
-                  page.fields = arrayMove(page.fields, activeIndex, overIndex);
-              }
-
-              return newPages;
-          });
+        return newPages;
       }
-    }
+
+      return pages;
+    });
   };
 
   if (isPreview) {
@@ -748,6 +730,3 @@ export default function EditorPage() {
     </DndContext>
   );
 }
-
-    
-
