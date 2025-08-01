@@ -1,7 +1,7 @@
 
 'use client';
 
-import { FileText, Settings, Users, PlusCircle } from 'lucide-react';
+import { FileText, Settings, Users, PlusCircle, Code } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -55,6 +55,12 @@ export default function DashboardPage() {
                                         <TableCell>{form.captures}</TableCell>
                                         <TableCell>{form.createdAt}</TableCell>
                                         <TableCell className="text-right space-x-2">
+                                            <Button variant="outline" size="sm" asChild>
+                                                <Link href="/dashboard/embed">
+                                                    <Code className="mr-2 h-4 w-4" />
+                                                    Script
+                                                </Link>
+                                            </Button>
                                             <Button variant="outline" size="sm" asChild>
                                                 <Link href="/dashboard/leads">Ver Leads</Link>
                                             </Button>

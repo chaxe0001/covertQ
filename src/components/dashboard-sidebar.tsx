@@ -23,7 +23,6 @@ const navItems = [
     { href: '/dashboard', icon: LayoutGrid, label: 'Meus Formulários' },
     { href: '/dashboard/formulario', icon: PlusCircle, label: 'Novo Formulário' },
     { href: '/dashboard/leads', icon: Users, label: 'Leads' },
-    { href: '/dashboard/embed', icon: Code, label: 'Embed' },
     { href: '/dashboard/integrations', icon: Link2, label: 'Integrações' },
     { href: '/dashboard/plan', icon: Gem, label: 'Plano' },
     { href: '/dashboard/settings', icon: Settings, label: 'Configurações' },
