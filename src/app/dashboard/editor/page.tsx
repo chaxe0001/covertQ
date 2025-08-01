@@ -241,7 +241,7 @@ const FormCard = ({ formFields, setFormFields, styles, content }) => {
     };
 
     return (
-        <Card ref={setNodeRef} style={formStyle} className={cn("w-full bg-card/80 backdrop-blur-sm mx-auto transition-all", isOver && "shadow-primary/20", styles.formBgColor === '#1C1C22' ? 'border-0' : 'border')}>
+        <Card ref={setNodeRef} style={formStyle} className={cn("w-full bg-card/80 backdrop-blur-sm mx-auto transition-all shadow-lg", isOver && "shadow-primary/20", styles.formBgColor === '#1C1C22' ? 'border-0' : 'border')}>
             <CardHeader className="text-center">
                 <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: '2rem' }}>{content.title}</CardTitle>
                 <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor }}>
@@ -287,7 +287,7 @@ const WebsitePreview = ({ children }) => (
           <span>Sobre</span>
         </div>
       </header>
-      <main className="p-0">
+      <main className="flex items-center justify-center p-4">
         <div>
             {children}
         </div>
@@ -343,7 +343,7 @@ export default function EditorPage() {
     }
     
     // Scenario 1: Dragging a new field from the sidebar to the form
-    if (active.data.current?.isDraggableField) {
+    if (active.data.current?.isDraggableField && over) {
         const fieldData = active.data.current.field;
         const newField = {
             ...fieldData,
@@ -360,6 +360,8 @@ export default function EditorPage() {
                 newFields.splice(overIndex, 0, newField);
                 return newFields;
             });
+        } else {
+             setFormFields(currentFields => [...currentFields, newField]);
         }
         return;
     }
@@ -496,8 +498,13 @@ export default function EditorPage() {
                         <Select value={styles.titleFont} onValueChange={value => handleStyleChange('titleFont', value)}>
                             <SelectTrigger><SelectValue /></SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
                                 <SelectItem value="Inter">Inter</SelectItem>
+                                <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
+                                <SelectItem value="Poppins">Poppins</SelectItem>
+                                <SelectItem value="Lato">Lato</SelectItem>
+                                <SelectItem value="Lora">Lora</SelectItem>
+                                <SelectItem value="Roboto Mono">Roboto Mono</SelectItem>
+                                <SelectItem value="Playfair Display">Playfair Display</SelectItem>
                                 <SelectItem value="system-ui">System UI</SelectItem>
                             </SelectContent>
                         </Select>
@@ -506,6 +513,11 @@ export default function EditorPage() {
                             <SelectContent>
                                 <SelectItem value="Inter">Inter</SelectItem>
                                 <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
+                                <SelectItem value="Poppins">Poppins</SelectItem>
+                                <SelectItem value="Lato">Lato</SelectItem>
+                                <SelectItem value="Lora">Lora</SelectItem>
+                                <SelectItem value="Roboto Mono">Roboto Mono</SelectItem>
+                                <SelectItem value="Playfair Display">Playfair Display</SelectItem>
                                 <SelectItem value="system-ui">System UI</SelectItem>
                             </SelectContent>
                         </Select>
