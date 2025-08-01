@@ -55,14 +55,10 @@ export function DashboardSidebar() {
                     <SidebarMenuItem key={item.href}>
                       <Tooltip>
                           <TooltipTrigger asChild>
-                              <SidebarMenuButton asChild variant={isActive ? 'secondary' : 'ghost'} className={cn(
-                                "w-full h-12",
-                                !isCollapsed && "pl-6 justify-start",
-                                isCollapsed && "!justify-center"
-                              )}>
+                              <SidebarMenuButton asChild variant={isActive ? 'secondary' : 'ghost'} className="w-full h-12">
                                   <Link href={item.href}>
                                       <item.icon className="h-5 w-5" />
-                                      <span className={cn("transition-opacity duration-200 text-base flex-1 text-left", isCollapsed ? 'opacity-0' : 'opacity-100')}>{item.label}</span>
+                                      <span className={cn("transition-opacity duration-200", isCollapsed ? 'sr-only' : 'not-sr-only flex-1 text-left')}>{item.label}</span>
                                   </Link>
                               </SidebarMenuButton>
                           </TooltipTrigger>
