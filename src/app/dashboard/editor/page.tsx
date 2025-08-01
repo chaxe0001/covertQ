@@ -237,6 +237,7 @@ const FormCard = ({ formFields, onRemoveField, styles, content }) => {
         fontFamily: styles.bodyFont,
         padding: `${styles.padding}px`,
         borderRadius: `${styles.borderRadius}px`,
+        maxWidth: `${styles.maxWidth}%`
     };
 
     return (
