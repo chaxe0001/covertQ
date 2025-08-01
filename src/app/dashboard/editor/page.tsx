@@ -35,7 +35,9 @@ import {
   Trash2,
   AlignLeft,
   AlignCenter,
-  AlignRight
+  AlignRight,
+  Plus,
+  ArrowRight,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -230,10 +232,12 @@ const SortableFormField = ({ field, onRemove, styles }) => {
     );
 };
 
-const FormCard = ({ formFields, onRemoveField, styles, content }) => {
+const FormCard = ({ formPages, currentPageIndex, onRemoveField, styles, content, onPrevPage, onNextPage }) => {
     const { setNodeRef, isOver } = useDroppable({
         id: 'droppable-form',
     });
+    
+    const formFields = formPages[currentPageIndex]?.fields || [];
     
     const formStyle = {
         backgroundColor: styles.formBgColor,
@@ -248,6 +252,9 @@ const FormCard = ({ formFields, onRemoveField, styles, content }) => {
         'center': 'text-center',
         'right': 'text-right'
     }[styles.textAlign] || 'text-center';
+
+    const isFirstPage = currentPageIndex === 0;
+    const isLastPage = currentPageIndex === formPages.length - 1;
 
     return (
         <div ref={setNodeRef} style={formStyle} className={cn("w-full mx-auto transition-all", isOver ? "shadow-lg shadow-primary/20" : "")}>
@@ -266,16 +273,27 @@ const FormCard = ({ formFields, onRemoveField, styles, content }) => {
                     <SortableContext items={formFields.map(f => f.id)} strategy={verticalListSortingStrategy}>
                         <div className="space-y-0">
                             {formFields.map(field => (
-                                <SortableFormField key={field.id} field={field} onRemove={onRemoveField} styles={styles} />
+                                <SortableFormField key={field.id} field={field} onRemove={(id) => onRemoveField(id, currentPageIndex)} styles={styles} />
                             ))}
                         </div>
                     </SortableContext>
                 )}
             </CardContent>
-            <CardFooter>
-                <Button type="submit" className="w-full h-12" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: '9999px' }}>
-                  {content.buttonText}
-                </Button>
+            <CardFooter className="flex items-center gap-2">
+                 {!isFirstPage && (
+                    <Button type="button" variant="outline" className="h-12" onClick={onPrevPage}>
+                        Anterior
+                    </Button>
+                )}
+                {!isLastPage ? (
+                    <Button type="button" className="w-full h-12" onClick={onNextPage} style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: '9999px' }}>
+                        Próximo <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                ) : (
+                    <Button type="submit" className="w-full h-12" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: '9999px' }}>
+                        {content.buttonText}
+                    </Button>
+                )}
             </CardFooter>
         </div>
     );
@@ -334,7 +352,9 @@ export default function EditorPage() {
   const [isPreview, setIsPreview] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
   const [editingDevice, setEditingDevice] = useState<'pc' | 'mobile'>('pc');
-  const [formFields, setFormFields] = useState<any[]>([]);
+  const [formPages, setFormPages] = useState<any[]>([ { id: `page-${Date.now()}`, fields: [] } ]);
+  const [currentPageIndex, setCurrentPageIndex] = useState(0);
+
   const [styles, setStyles] = useState({
     pc: { ...defaultStyles },
     mobile: { ...defaultStyles, padding: 8, maxWidth: 100 },
@@ -351,8 +371,20 @@ export default function EditorPage() {
     setIsMounted(true);
   }, []);
 
-  const removeField = (id: string) => {
-    setFormFields(fields => fields.filter(f => f.id !== id));
+  const addPage = () => {
+    setFormPages(pages => [...pages, { id: `page-${Date.now()}`, fields: [] }]);
+    setCurrentPageIndex(formPages.length);
+  };
+
+  const removeField = (fieldId: string, pageIndex: number) => {
+    setFormPages(pages => {
+        const newPages = [...pages];
+        const page = newPages[pageIndex];
+        if (page) {
+            page.fields = page.fields.filter(f => f.id !== fieldId);
+        }
+        return newPages;
+    });
   };
 
   const handleStyleChange = (key, value) => {
@@ -378,21 +410,34 @@ export default function EditorPage() {
     if (active.data.current?.isDraggableField && over.id) {
         const fieldData = active.data.current.field;
         const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
+        
+        const overIsDroppableArea = over.id === 'droppable-form';
+        const overIsSortableItem = formPages[currentPageIndex].fields.some(f => f.id === over.id);
 
-        if (over.id === 'droppable-form') {
-            setFormFields((current) => [...current, newField]);
-        } else {
-            const overIndex = formFields.findIndex((f) => f.id === over.id);
-            if (overIndex !== -1) {
-                setFormFields((current) => {
-                    const newItems = [...current];
-                    newItems.splice(overIndex, 0, newField);
-                    return newItems;
-                });
+        setFormPages(pages => {
+            const newPages = [...pages];
+            const page = newPages[currentPageIndex];
+            if (!page) return pages;
+
+            let newFields = [...page.fields];
+            
+            if (overIsDroppableArea) {
+                 newFields.push(newField);
+            } else if (overIsSortableItem) {
+                const overIndex = newFields.findIndex((f) => f.id === over.id);
+                if (overIndex !== -1) {
+                    newFields.splice(overIndex, 0, newField);
+                } else {
+                    newFields.push(newField);
+                }
             } else {
-                 setFormFields((current) => [...current, newField]);
+                 newFields.push(newField);
             }
-        }
+            
+            page.fields = newFields;
+            return newPages;
+        });
+
         return;
     }
 
@@ -401,11 +446,20 @@ export default function EditorPage() {
     const overId = over.id;
 
     if (activeId !== overId) {
-        const activeIndex = formFields.findIndex((f) => f.id === activeId);
-        const overIndex = formFields.findIndex((f) => f.id === overId);
-        if (activeIndex !== -1 && overIndex !== -1) {
-            setFormFields((items) => arrayMove(items, activeIndex, overIndex));
-        }
+        setFormPages(pages => {
+            const newPages = [...pages];
+            const page = newPages[currentPageIndex];
+            if (!page) return pages;
+            
+            const activeIndex = page.fields.findIndex((f) => f.id === activeId);
+            const overIndex = page.fields.findIndex((f) => f.id === overId);
+
+            if (activeIndex !== -1 && overIndex !== -1) {
+                page.fields = arrayMove(page.fields, activeIndex, overIndex);
+            }
+
+            return newPages;
+        });
     }
   };
 
@@ -457,7 +511,15 @@ export default function EditorPage() {
                      previewDevice === 'mobile' ? 'rounded-[36px] overflow-hidden' : ''
                    )}>
                       <WebsitePreview>
-                          <FormCard formFields={formFields} onRemoveField={removeField} styles={styles[previewDevice]} content={content} />
+                          <FormCard 
+                              formPages={formPages} 
+                              currentPageIndex={currentPageIndex} 
+                              onRemoveField={removeField} 
+                              styles={styles[previewDevice]} 
+                              content={content} 
+                              onPrevPage={() => setCurrentPageIndex(p => p - 1)}
+                              onNextPage={() => setCurrentPageIndex(p => p + 1)}
+                          />
                       </WebsitePreview>
                    </div>
               </div>
@@ -657,10 +719,34 @@ export default function EditorPage() {
         </header>
 
         <div className="flex-1 p-8 overflow-y-auto bg-muted/20">
-             <FormCard formFields={formFields} onRemoveField={removeField} styles={styles.pc} content={content} />
+            <div className="mb-4 flex items-center gap-2">
+                {formPages.map((page, index) => (
+                    <Button 
+                        key={page.id} 
+                        variant={index === currentPageIndex ? 'secondary' : 'ghost'}
+                        onClick={() => setCurrentPageIndex(index)}
+                    >
+                        Etapa {index + 1}
+                    </Button>
+                ))}
+                <Button variant="outline" size="icon" onClick={addPage}>
+                    <Plus className="h-4 w-4" />
+                </Button>
+            </div>
+            <FormCard 
+                formPages={formPages} 
+                currentPageIndex={currentPageIndex}
+                onRemoveField={removeField} 
+                styles={styles.pc} 
+                content={content} 
+                onPrevPage={() => setCurrentPageIndex(p => Math.max(0, p - 1))}
+                onNextPage={() => setCurrentPageIndex(p => Math.min(formPages.length - 1, p + 1))}
+            />
         </div>
       </main>
     </div>
     </DndContext>
   );
 }
+
+    
