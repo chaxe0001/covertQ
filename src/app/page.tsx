@@ -210,7 +210,7 @@ const HowItWorksAnimation = () => {
         return () => clearTimeout(animationTimeout);
     }, []);
 
-    const codeSnippet = `<!DOCTYPE html>
+    const codeSnippetBefore = `<!DOCTYPE html>
 <html>
 <head>
   <title>Meu Site</title>
@@ -231,13 +231,15 @@ const HowItWorksAnimation = () => {
   </form>
 
   `;
+    const codeSnippetAfter = `\n\n</body>\n</html>`;
+
 
     return (
         <div className="w-full max-w-2xl mx-auto min-h-[400px] bg-background/30 border border-border/20 rounded-xl backdrop-blur-sm shadow-2xl shadow-primary/10 transition-all duration-500 flex items-center justify-center relative overflow-hidden">
              {/* Code View */}
             <div className={cn("absolute inset-0 transition-opacity duration-500", step >= 2 ? 'opacity-0' : 'opacity-100')}>
                 <div className="p-4 bg-muted/30 h-full font-mono text-left text-sm text-gray-500">
-                    <pre><code>{codeSnippet}<span className={cn("text-primary transition-opacity duration-300", step >= 1 ? 'opacity-100': 'opacity-0')}>{pastedScript}</span><span className={cn("animate-ping", step === 1 ? 'inline-block' : 'hidden')}>|</span>{`\n\n</body>\n</html>`}</code></pre>
+                    <pre><code>{codeSnippetBefore}<span className="text-primary">{pastedScript}</span><span className={cn("animate-ping", step === 1 && pastedScript.length < scriptText.length ? 'inline-block' : 'hidden')}>|</span>{codeSnippetAfter}</code></pre>
                 </div>
             </div>
 
