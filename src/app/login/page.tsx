@@ -44,7 +44,7 @@ export default function LoginPage() {
             <form className="space-y-4 text-left" onSubmit={handleLogin}>
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="seu@email.com" required defaultValue="demo@leadplug.com" />
+                <Input id="email" type="email" placeholder="seu@email.com" required defaultValue="demo@scriptlead.com" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password">Senha</Label>

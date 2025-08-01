@@ -1,10 +1,11 @@
+
 import type {Metadata} from 'next';
 import './globals.css';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'LeadPlug',
+  title: 'ScriptLead',
   description: 'Dados que conectam. Scripts que capturam.',
 };
 
@@ -22,7 +23,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <ThemeProvider defaultTheme="dark" storageKey="leadplug-theme">
+        <ThemeProvider defaultTheme="dark" storageKey="scriptlead-theme">
           {children}
           <Toaster />
         </ThemeProvider>

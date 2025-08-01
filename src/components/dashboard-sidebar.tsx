@@ -42,7 +42,7 @@ export function DashboardSidebar() {
                 <span 
                   className={cn("font-bold text-xl font-headline transition-opacity duration-200", state === 'collapsed' ? 'opacity-0' : 'opacity-100')}
                 >
-                  LeadPlug
+                  ScriptLead
                 </span>
             </Link>
           </SidebarHeader>

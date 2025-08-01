@@ -189,7 +189,7 @@ export default function Home() {
       <header className="absolute top-0 left-0 right-0 z-20 p-4 sm:p-6">
         <div className="container mx-auto flex justify-between items-center">
             <Link href="/" passHref>
-                <span className="text-xl font-bold">LeadPlug</span>
+                <span className="text-xl font-bold">ScriptLead</span>
             </Link>
             <nav className="hidden md:flex items-center gap-6 text-sm">
                 <Link href="#how-it-works" className="hover:text-primary transition-colors">Como Funciona</Link>
@@ -286,7 +286,7 @@ export default function Home() {
             <section id="final-cta" className="w-full py-32 sm:py-48">
                 <div className="container mx-auto max-w-3xl text-center font-mono">
                     <p className="text-xl md:text-2xl">Se você tem um site, você tem tráfego.</p>
-                    <p className="text-xl md:text-2xl mt-2">Com o LeadPlug, você tem controle.</p>
+                    <p className="text-xl md:text-2xl mt-2">Com o ScriptLead, você tem controle.</p>
                     <p className="text-2xl md:text-4xl font-bold mt-8">Crie. Cole. Capture.</p>
                      <Button variant="ghost" size="lg" className="mt-12 text-lg">
                         <Link href="/registro">Começar agora</Link>
@@ -297,12 +297,12 @@ export default function Home() {
         
         <footer className="w-full py-8 text-muted-foreground text-sm z-10 border-t border-border/20">
             <div className="container mx-auto flex items-center justify-between">
-                <span className="font-bold">LeadPlug</span>
+                <span className="font-bold">ScriptLead</span>
                 <div className="flex items-center gap-4">
                     <Link href="#" className="hover:text-foreground transition-colors">suporte</Link>
                     <Link href="/login" className="hover:text-foreground transition-colors">login</Link>
                 </div>
-                <span>© 2025 LeadPlug. Todos os direitos reservados.</span>
+                <span>© 2025 ScriptLead. Todos os direitos reservados.</span>
             </div>
         </footer>
 
@@ -310,7 +310,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
-
-    
