@@ -210,27 +210,34 @@ const HowItWorksAnimation = () => {
         return () => clearTimeout(animationTimeout);
     }, []);
 
-    return (
-        <div className="w-full max-w-2xl mx-auto min-h-[400px] bg-background/30 border border-border/20 rounded-xl backdrop-blur-sm shadow-2xl shadow-primary/10 transition-all duration-500 flex items-center justify-center relative overflow-hidden">
-             {/* Code View */}
-            <div className={cn("absolute inset-0 transition-opacity duration-500", step >= 2 ? 'opacity-0' : 'opacity-100')}>
-                <div className="p-4 bg-muted/30 h-full font-mono text-left text-sm">
-                    <pre><code className="text-gray-500">{`<!DOCTYPE html>
+    const codeSnippet = `<!DOCTYPE html>
 <html>
 <head>
   <title>Meu Site</title>
 </head>
 <body>
   <h1>Bem-vindo!</h1>
+  
   <form>
-    <!-- Seu formulário aqui -->
+    <div>
+      <label>Nome</label>
+      <input type="text" />
+    </div>
+    <div>
+      <label>Email</label>
+      <input type="email" />
+    </div>
+    <button type="submit">Enviar</button>
   </form>
 
-  `}<span className={cn("text-primary transition-opacity duration-300", step >= 1 ? 'opacity-100': 'opacity-0')}>{pastedScript}</span><span className={cn("animate-ping", step === 1 ? 'inline-block' : 'hidden')}>|</span>{`
+  `;
 
-</body>
-</html>
-`}</code></pre>
+    return (
+        <div className="w-full max-w-2xl mx-auto min-h-[400px] bg-background/30 border border-border/20 rounded-xl backdrop-blur-sm shadow-2xl shadow-primary/10 transition-all duration-500 flex items-center justify-center relative overflow-hidden">
+             {/* Code View */}
+            <div className={cn("absolute inset-0 transition-opacity duration-500", step >= 2 ? 'opacity-0' : 'opacity-100')}>
+                <div className="p-4 bg-muted/30 h-full font-mono text-left text-sm text-gray-500">
+                    <pre><code>{codeSnippet}<span className={cn("text-primary transition-opacity duration-300", step >= 1 ? 'opacity-100': 'opacity-0')}>{pastedScript}</span><span className={cn("animate-ping", step === 1 ? 'inline-block' : 'hidden')}>|</span>{`\n\n</body>\n</html>`}</code></pre>
                 </div>
             </div>
 
@@ -425,3 +432,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
