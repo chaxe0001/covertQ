@@ -433,13 +433,14 @@ export default function EditorPage() {
     }
     
     // Scenario 2: Reordering an existing field within the form
-    const isReordering = page => page.fields.some(f => f.id === active.id);
-
     if (active.id !== over.id) {
        setFormPages(pages => {
             const newPages = JSON.parse(JSON.stringify(pages));
             const page = newPages[currentPageIndex];
-            if (!page || !isReordering(page)) return pages;
+            if (!page) return pages;
+
+            const isReordering = page.fields.some(f => f.id === active.id);
+            if(!isReordering) return pages;
 
             const activeIndex = page.fields.findIndex((f) => f.id === active.id);
             const overIndex = page.fields.findIndex((f) => f.id === over.id);
@@ -704,7 +705,11 @@ export default function EditorPage() {
             <Button variant="outline" size="sm" onClick={() => setIsPreview(true)}>
                 <Eye className="mr-2 h-4 w-4" /> Visualizar Formulário
             </Button>
-            <Button variant="default" size="sm"><Save className="mr-2 h-4 w-4" /> Salvar Alterações</Button>
+            <Button variant="default" size="sm" asChild>
+              <Link href="/dashboard/embed">
+                <Save className="mr-2 h-4 w-4" /> Salvar Alterações
+              </Link>
+            </Button>
           </div>
         </header>
 

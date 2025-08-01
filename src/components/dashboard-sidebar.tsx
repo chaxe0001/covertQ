@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FileText, Settings, Users, PlusCircle, LayoutGrid, Bot, Link2, Sliders, Gem } from 'lucide-react';
+import { FileText, Settings, Users, PlusCircle, LayoutGrid, Bot, Link2, Sliders, Gem, Code } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { 
@@ -23,6 +23,7 @@ const navItems = [
     { href: '/dashboard', icon: LayoutGrid, label: 'Meus Formulários' },
     { href: '/dashboard/formulario', icon: PlusCircle, label: 'Novo Formulário' },
     { href: '/dashboard/leads', icon: Users, label: 'Leads' },
+    { href: '/dashboard/embed', icon: Code, label: 'Embed' },
     { href: '/dashboard/integrations', icon: Link2, label: 'Integrações' },
     { href: '/dashboard/plan', icon: Gem, label: 'Plano' },
     { href: '/dashboard/settings', icon: Settings, label: 'Configurações' },
