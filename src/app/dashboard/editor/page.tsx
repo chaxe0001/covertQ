@@ -227,14 +227,10 @@ const SortableFormField = ({ field, onRemove, styles }) => {
     );
 };
 
-const FormCard = ({ formFields, setFormFields, styles, content }) => {
+const FormCard = ({ formFields, onRemoveField, styles, content }) => {
     const { setNodeRef, isOver } = useDroppable({
         id: 'droppable-form',
     });
-
-    const removeField = (id) => {
-        setFormFields(fields => fields.filter(f => f.id !== id));
-    };
     
     const formStyle = {
         backgroundColor: styles.formBgColor,
@@ -260,7 +256,7 @@ const FormCard = ({ formFields, setFormFields, styles, content }) => {
                     <SortableContext items={formFields.map(f => f.id)} strategy={verticalListSortingStrategy}>
                         <div className="space-y-0">
                             {formFields.map(field => (
-                                <SortableFormField key={field.id} field={field} onRemove={removeField} styles={styles} />
+                                <SortableFormField key={field.id} field={field} onRemove={onRemoveField} styles={styles} />
                             ))}
                         </div>
                     </SortableContext>
@@ -329,6 +325,10 @@ export default function EditorPage() {
     title: 'Contato',
     description: 'Preencha os campos abaixo para entrar em contato'
   });
+
+  const removeField = (id: string) => {
+    setFormFields(fields => fields.filter(f => f.id !== id));
+  };
 
   const handleStyleChange = (key, value) => {
     setStyles(prev => ({ ...prev, [key]: value }));
@@ -426,7 +426,7 @@ export default function EditorPage() {
                      previewDevice === 'mobile' ? 'rounded-[36px] overflow-hidden' : ''
                    )}>
                       <WebsitePreview>
-                          <FormCard formFields={formFields} setFormFields={setFormFields} styles={styles} content={content} />
+                          <FormCard formFields={formFields} onRemoveField={removeField} styles={styles} content={content} />
                       </WebsitePreview>
                    </div>
               </div>
@@ -596,7 +596,7 @@ export default function EditorPage() {
         </header>
 
         <div className="flex-1 p-8 overflow-y-auto bg-muted/20">
-             <FormCard formFields={formFields} setFormFields={setFormFields} styles={styles} content={content} />
+             <FormCard formFields={formFields} onRemoveField={removeField} styles={styles} content={content} />
         </div>
       </main>
     </div>
