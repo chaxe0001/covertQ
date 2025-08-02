@@ -198,7 +198,7 @@ const HowItWorksAnimation = () => {
                     }, 1000);
                 }, 1500);
             });
-        }, 500); // Reduced delay before animation starts
+        }, 500);
     };
 
     useEffect(() => {
@@ -213,7 +213,8 @@ const HowItWorksAnimation = () => {
 </head>
 <body>
   <h1>Bem-vindo!</h1>
-  
+
+  <!-- É só colar o script aqui -->
   `;
 
     const codeSnippetAfter = `
@@ -222,45 +223,40 @@ const HowItWorksAnimation = () => {
 
 
     return (
-        <div className={cn("w-full max-w-2xl mx-auto min-h-[400px] bg-background/30 border border-border/20 rounded-xl backdrop-blur-sm shadow-2xl dark:shadow-primary/10 transition-all duration-500 flex items-center justify-center relative overflow-hidden")}>
+        <div className={cn("w-full max-w-lg md:max-w-2xl mx-auto min-h-[350px] md:min-h-[400px] bg-background/30 border border-border/20 rounded-xl backdrop-blur-sm shadow-2xl dark:shadow-primary/10 transition-all duration-500 flex items-center justify-center relative overflow-hidden")}>
             {/* Code View */}
             <div className={cn("absolute inset-0 transition-opacity duration-500", step >= 2 ? 'opacity-0' : 'opacity-100')}>
-                <div className="p-4 bg-muted/30 h-full font-mono text-left text-sm text-gray-500 overflow-auto">
-                    <pre>
-                        <code>
-                          {codeSnippetBefore}
-                          <span className="text-primary">{pastedScript}</span>
-                          <span className={cn("animate-ping", step === 1 && pastedScript.length < scriptText.length ? 'inline-block' : 'hidden')}>|</span>
-                          {codeSnippetAfter}
-                        </code>
-                    </pre>
+                <div className="p-4 bg-muted/30 h-full font-mono text-left text-[10px] sm:text-xs md:text-sm text-gray-500 dark:text-gray-400 overflow-auto">
+                    <pre><code>{codeSnippetBefore}</code></pre>
+                    <pre><code className="text-primary">{pastedScript}<span className={cn("animate-ping", step === 1 && pastedScript.length < scriptText.length ? 'inline-block' : 'hidden')}>|</span></code></pre>
+                    <pre><code>{codeSnippetAfter}</code></pre>
                 </div>
             </div>
 
             {/* Browser/Form View */}
-            <div className={cn("absolute inset-0 transition-opacity duration-500 p-8", step >= 2 ? 'opacity-100' : 'opacity-0 pointer-events-none')}>
+            <div className={cn("absolute inset-0 transition-opacity duration-500 p-4 sm:p-8", step >= 2 ? 'opacity-100' : 'opacity-0 pointer-events-none')}>
               <div className="w-full h-full border border-border/30 rounded-lg shadow-inner bg-background/50">
-                  <header className="flex items-center gap-2 p-3 border-b border-border/30">
-                      <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-                      <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
-                      <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                  <header className="flex items-center gap-1 sm:gap-2 p-2 sm:p-3 border-b border-border/30">
+                      <div className="w-2 h-2 sm:w-3 sm:h-3 bg-red-500 rounded-full"></div>
+                      <div className="w-2 h-2 sm:w-3 sm:h-3 bg-yellow-500 rounded-full"></div>
+                      <div className="w-2 h-2 sm:w-3 sm:h-3 bg-green-500 rounded-full"></div>
                   </header>
-                  <main className={cn("p-8 transition-opacity duration-500", step >= 2 ? 'opacity-100' : 'opacity-0')}>
-                      <h2 className="text-xl font-bold text-center mb-4">Fale Conosco</h2>
+                  <main className={cn("p-4 sm:p-8 transition-opacity duration-500", step >= 2 ? 'opacity-100' : 'opacity-0')}>
+                      <h2 className="text-lg sm:text-xl font-bold text-center mb-4">Fale Conosco</h2>
                       <div className="space-y-4">
                           <div className="space-y-2">
-                              <label className="text-sm font-medium text-muted-foreground">Nome</label>
-                              <div className="w-full h-10 px-3 py-2 rounded-md bg-muted/50 border border-border/50 text-foreground flex items-center">
+                              <label className="text-xs sm:text-sm font-medium text-muted-foreground">Nome</label>
+                              <div className="w-full h-8 sm:h-10 px-3 py-2 rounded-md bg-muted/50 border border-border/50 text-foreground flex items-center text-xs sm:text-sm">
                                   {name}{step === 3 && name.length < nameFull.length && <span className="animate-ping">|</span>}
                               </div>
                           </div>
                           <div className="space-y-2">
-                              <label className="text-sm font-medium text-muted-foreground">Email</label>
-                              <div className="w-full h-10 px-3 py-2 rounded-md bg-muted/50 border border-border/50 text-foreground flex items-center">
+                              <label className="text-xs sm:text-sm font-medium text-muted-foreground">Email</label>
+                              <div className="w-full h-8 sm:h-10 px-3 py-2 rounded-md bg-muted/50 border border-border/50 text-foreground flex items-center text-xs sm:text-sm">
                                   {email}{step === 3 && name.length === nameFull.length && email.length < emailFull.length && <span className="animate-ping">|</span>}
                               </div>
                           </div>
-                          <Button disabled className="w-full h-11 transition-all" variant={buttonState === 'sent' ? 'secondary' : 'default'}>
+                          <Button disabled className="w-full h-9 sm:h-11 transition-all text-sm sm:text-base" variant={buttonState === 'sent' ? 'secondary' : 'default'}>
                               {buttonState === 'idle' && 'Enviar'}
                               {buttonState === 'sending' && <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Enviando...</>}
                               {buttonState === 'sent' && <>Enviado com sucesso!</>}
@@ -335,10 +331,10 @@ export default function Home() {
 
         <section className="flex flex-col items-center justify-center text-center p-4 w-full pt-24 sm:pt-32">
             <div className="animate-fade-in-up opacity-0 [animation-fill-mode:forwards] w-full max-w-5xl mx-auto">
-                <h1 className="text-6xl md:text-7xl font-bold tracking-tighter">
+                <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tighter">
                     Cole um script. Capture tudo.
                 </h1>
-                <p className="mt-4 text-xl md:text-2xl text-muted-foreground tracking-tight max-w-2xl mx-auto">
+                <p className="mt-4 text-lg sm:text-xl md:text-2xl text-muted-foreground tracking-tight max-w-2xl mx-auto">
                     O sistema de captura de dados que funciona em qualquer site, com qualquer formulário.
                 </p>
 
@@ -351,15 +347,15 @@ export default function Home() {
         <section id="how-it-works" className="w-full py-24 sm:py-32">
             <div className="container mx-auto max-w-5xl text-center">
                 <div className="grid md:grid-cols-3 gap-8">
-                    <Card className="p-8 bg-transparent border-border text-left">
+                    <Card className="p-8 bg-transparent border-none md:border-border text-left">
                         <h3 className="text-2xl font-bold mb-2">1.</h3>
                         <p className="text-lg">Crie seu formulário do jeito que quiser.</p>
                     </Card>
-                     <Card className="p-8 bg-transparent border-border text-left">
+                     <Card className="p-8 bg-transparent border-none md:border-border text-left">
                         <h3 className="text-2xl font-bold mb-2">2.</h3>
                         <p className="text-lg">Copie o script gerado automaticamente.</p>
                     </Card>
-                     <Card className="p-8 bg-transparent border-border text-left">
+                     <Card className="p-8 bg-transparent border-none md:border-border text-left">
                         <h3 className="text-2xl font-bold mb-2">3.</h3>
                         <p className="text-lg">Cole no seu site. Pronto.</p>
                     </Card>
@@ -371,8 +367,8 @@ export default function Home() {
         </section>
 
         <section id="features" className="w-full py-24 sm:py-32 overflow-hidden">
-            <div className="container mx-auto max-w-6xl text-center mb-16">
-                <h2 className="text-4xl md:text-5xl font-bold tracking-tighter">Todos os dados que você pode imaginar.</h2>
+            <div className="container mx-auto max-w-6xl text-center px-4 mb-16">
+                <h2 className="text-3xl md:text-5xl font-bold tracking-tighter">Todos os dados que você pode imaginar.</h2>
             </div>
             <div className="space-y-4">
                 <Scroller items={row1} direction="right" speed={50} />
@@ -382,8 +378,8 @@ export default function Home() {
         </section>
 
         <section id="plans" className="w-full py-24 sm:py-32">
-          <div className="container mx-auto max-w-5xl text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold tracking-tighter mb-4 flex items-center justify-center gap-4">
+          <div className="container mx-auto max-w-5xl text-center px-4 mb-16">
+            <h2 className="text-3xl md:text-5xl font-bold tracking-tighter mb-4 flex items-center justify-center gap-4">
               <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-primary"><path d="M12 2L2 7V17L12 22L22 17V7L12 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M2 7L12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M12 12V22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M22 7L12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M17 4.5L7 9.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
               Painel de leads com:
             </h2>
@@ -395,17 +391,17 @@ export default function Home() {
             </div>
             <p className="mt-4 text-md text-muted-foreground">Sem gráficos coloridos. Sem distração. Só os dados que importam.</p>
           </div>
-          <div className="container mx-auto flex flex-col lg:flex-row items-center justify-center gap-8 w-full max-w-4xl">
+          <div className="container mx-auto flex flex-col lg:flex-row items-center justify-center gap-8 w-full max-w-4xl px-4">
             <PlanCard plan={plans[0]} isPopular={false} onSelectPlan={handleSelectPlan} />
             <PlanCard plan={plans[1]} isPopular={true} onSelectPlan={handleSelectPlan} />
           </div>
         </section>
         
-        <section id="final-cta" className="w-full py-32 sm:py-48">
+        <section id="final-cta" className="w-full py-32 sm:py-48 px-4">
             <div className="container mx-auto max-w-3xl text-center font-mono">
-                <p className="text-xl md:text-2xl">Se você tem um site, você tem tráfego.</p>
-                <p className="text-xl md:text-2xl mt-2">Com o ScriptLead, você tem controle.</p>
-                <p className="text-2xl md:text-4xl font-bold mt-8">Crie. Cole. Capture.</p>
+                <p className="text-lg md:text-2xl">Se você tem um site, você tem tráfego.</p>
+                <p className="text-lg md:text-2xl mt-2">Com o ScriptLead, você tem controle.</p>
+                <p className="text-xl md:text-4xl font-bold mt-8">Crie. Cole. Capture.</p>
                  <Button variant="ghost" size="lg" className="mt-12 text-lg">
                     <Link href="/registro">Começar agora</Link>
                 </Button>
@@ -413,14 +409,14 @@ export default function Home() {
         </section>
       </main>
         
-        <footer className="w-full py-8 text-muted-foreground text-sm z-10 border-t border-border/20">
-            <div className="container mx-auto flex items-center justify-between">
+        <footer className="w-full py-8 text-muted-foreground text-sm z-10 border-t border-border/20 px-4">
+            <div className="container mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
                 <span className="font-bold">ScriptLead</span>
                 <div className="flex items-center gap-4">
                     <Link href="#" className="hover:text-foreground transition-colors">suporte</Link>
                     <Link href="/login" className="hover:text-foreground transition-colors">login</Link>
                 </div>
-                <span>© 2025 ScriptLead. Todos os direitos reservados.</span>
+                <span className="text-center sm:text-right">© 2025 ScriptLead. Todos os direitos reservados.</span>
             </div>
         </footer>
 
@@ -428,5 +424,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
