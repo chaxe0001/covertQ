@@ -213,6 +213,14 @@ const HowItWorksAnimation = () => {
 </head>
 <body>
   <h1>Bem-vindo!</h1>
+  <form>
+    <label>Nome</label>
+    <input type="text" />
+    <label>Email</label>
+    <input type="email" />
+    <button>Enviar</button>
+  </form>
+  
   `;
 
     const codeSnippetAfter = `
@@ -225,9 +233,14 @@ const HowItWorksAnimation = () => {
             {/* Code View */}
             <div className={cn("absolute inset-0 transition-opacity duration-500", step >= 2 ? 'opacity-0' : 'opacity-100')}>
                 <div className="p-4 bg-muted/30 h-full font-mono text-left text-sm text-gray-500 overflow-auto">
-                    <pre><code>{codeSnippetBefore}
-                        <span className="text-primary">{pastedScript}</span><span className={cn("animate-ping", step === 1 && pastedScript.length < scriptText.length ? 'inline-block' : 'hidden')}>|</span>{codeSnippetAfter}
-                    </code></pre>
+                    <pre>
+                        <code>
+                          {codeSnippetBefore}
+                          <span className="text-primary">{pastedScript}</span>
+                          <span className={cn("animate-ping", step === 1 && pastedScript.length < scriptText.length ? 'inline-block' : 'hidden')}>|</span>
+                          {codeSnippetAfter}
+                        </code>
+                    </pre>
                 </div>
             </div>
 
@@ -327,8 +340,8 @@ export default function Home() {
 
         <main className="flex flex-1 flex-col items-center z-10 font-headline">
 
-            <section className="flex flex-col items-center justify-center text-center min-h-screen p-4 w-full max-w-5xl mx-auto">
-                <div className="animate-fade-in-up opacity-0 [animation-fill-mode:forwards] w-full">
+            <section className="flex flex-col items-center justify-center text-center min-h-screen p-4 w-full">
+                <div className="animate-fade-in-up opacity-0 [animation-fill-mode:forwards] w-full max-w-5xl mx-auto">
                     <h1 className="text-6xl md:text-7xl font-bold tracking-tighter">
                         Cole um script. Capture tudo.
                     </h1>
