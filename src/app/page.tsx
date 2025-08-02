@@ -202,7 +202,7 @@ const HowItWorksAnimation = () => {
     };
 
     useEffect(() => {
-        const animationTimeout = setTimeout(runAnimation, 500);
+        const animationTimeout = setTimeout(runAnimation, 1000);
         return () => clearTimeout(animationTimeout);
     }, []);
 
@@ -213,13 +213,6 @@ const HowItWorksAnimation = () => {
 </head>
 <body>
   <h1>Bem-vindo!</h1>
-  <form>
-    <label>Nome</label>
-    <input type="text" />
-    <label>Email</label>
-    <input type="email" />
-    <button>Enviar</button>
-  </form>
   
   `;
 
@@ -318,7 +311,7 @@ export default function Home() {
 
   return (
     <div className="relative flex min-h-screen w-full flex-col overflow-hidden text-foreground">
-      <header className="absolute top-0 left-0 right-0 z-20 p-4 sm:p-6">
+      <header className="sticky top-0 z-20 p-4 sm:p-6 bg-background/50 backdrop-blur-sm border-b border-border/20">
         <div className="container mx-auto flex justify-between items-center">
             <Link href="/" passHref>
                 <span className="text-xl font-bold">ScriptLead</span>
@@ -336,89 +329,89 @@ export default function Home() {
                 <ThemeToggle />
             </div>
         </div>
-    </header>
+      </header>
 
-        <main className="flex flex-1 flex-col items-center z-10 font-headline">
+      <main className="flex flex-1 flex-col items-center z-10 font-headline">
 
-            <section className="flex flex-col items-center justify-center text-center min-h-screen p-4 w-full">
-                <div className="animate-fade-in-up opacity-0 [animation-fill-mode:forwards] w-full max-w-5xl mx-auto">
-                    <h1 className="text-6xl md:text-7xl font-bold tracking-tighter">
-                        Cole um script. Capture tudo.
-                    </h1>
-                    <p className="mt-4 text-xl md:text-2xl text-muted-foreground tracking-tight max-w-2xl mx-auto">
-                        O sistema de captura de dados que funciona em qualquer site, com qualquer formulário.
-                    </p>
+        <section className="flex flex-1 flex-col items-center justify-center text-center p-4 w-full">
+            <div className="animate-fade-in-up opacity-0 [animation-fill-mode:forwards] w-full max-w-5xl mx-auto">
+                <h1 className="text-6xl md:text-7xl font-bold tracking-tighter">
+                    Cole um script. Capture tudo.
+                </h1>
+                <p className="mt-4 text-xl md:text-2xl text-muted-foreground tracking-tight max-w-2xl mx-auto">
+                    O sistema de captura de dados que funciona em qualquer site, com qualquer formulário.
+                </p>
 
-                    <div className="mt-12 w-full">
-                       <HowItWorksAnimation />
-                    </div>
+                <div className="mt-12 w-full">
+                   <HowItWorksAnimation />
                 </div>
-            </section>
+            </div>
+        </section>
 
-            <section id="how-it-works" className="w-full py-24 sm:py-32">
-                <div className="container mx-auto max-w-5xl text-center">
-                    <div className="grid md:grid-cols-3 gap-8">
-                        <Card className="p-8 bg-transparent border-border text-left">
-                            <h3 className="text-2xl font-bold mb-2">1.</h3>
-                            <p className="text-lg">Crie seu formulário do jeito que quiser.</p>
-                        </Card>
-                         <Card className="p-8 bg-transparent border-border text-left">
-                            <h3 className="text-2xl font-bold mb-2">2.</h3>
-                            <p className="text-lg">Copie o script gerado automaticamente.</p>
-                        </Card>
-                         <Card className="p-8 bg-transparent border-border text-left">
-                            <h3 className="text-2xl font-bold mb-2">3.</h3>
-                            <p className="text-lg">Cole no seu site. Pronto.</p>
-                        </Card>
-                    </div>
-                     <p className="mt-12 text-md text-muted-foreground">
-                        A coleta é instantânea. Os dados são seus. O painel é limpo.
-                    </p>
+        <section id="how-it-works" className="w-full py-24 sm:py-32">
+            <div className="container mx-auto max-w-5xl text-center">
+                <div className="grid md:grid-cols-3 gap-8">
+                    <Card className="p-8 bg-transparent border-border text-left">
+                        <h3 className="text-2xl font-bold mb-2">1.</h3>
+                        <p className="text-lg">Crie seu formulário do jeito que quiser.</p>
+                    </Card>
+                     <Card className="p-8 bg-transparent border-border text-left">
+                        <h3 className="text-2xl font-bold mb-2">2.</h3>
+                        <p className="text-lg">Copie o script gerado automaticamente.</p>
+                    </Card>
+                     <Card className="p-8 bg-transparent border-border text-left">
+                        <h3 className="text-2xl font-bold mb-2">3.</h3>
+                        <p className="text-lg">Cole no seu site. Pronto.</p>
+                    </Card>
                 </div>
-            </section>
+                 <p className="mt-12 text-md text-muted-foreground">
+                    A coleta é instantânea. Os dados são seus. O painel é limpo.
+                </p>
+            </div>
+        </section>
 
-            <section id="features" className="w-full py-24 sm:py-32 overflow-hidden">
-                <div className="container mx-auto max-w-6xl text-center mb-16">
-                    <h2 className="text-4xl md:text-5xl font-bold tracking-tighter">Todos os dados que você pode imaginar.</h2>
-                </div>
-                <div className="space-y-4">
-                    <Scroller items={row1} direction="right" speed={50} />
-                    <Scroller items={row2} direction="left" speed={45} />
-                    <Scroller items={row3} direction="right" speed={55} />
-                </div>
-            </section>
+        <section id="features" className="w-full py-24 sm:py-32 overflow-hidden">
+            <div className="container mx-auto max-w-6xl text-center mb-16">
+                <h2 className="text-4xl md:text-5xl font-bold tracking-tighter">Todos os dados que você pode imaginar.</h2>
+            </div>
+            <div className="space-y-4">
+                <Scroller items={row1} direction="right" speed={50} />
+                <Scroller items={row2} direction="left" speed={45} />
+                <Scroller items={row3} direction="right" speed={55} />
+            </div>
+        </section>
 
-            <section id="plans" className="w-full py-24 sm:py-32">
-              <div className="container mx-auto max-w-5xl text-center mb-16">
-                <h2 className="text-4xl md:text-5xl font-bold tracking-tighter mb-4 flex items-center justify-center gap-4">
-                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-primary"><path d="M12 2L2 7V17L12 22L22 17V7L12 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M2 7L12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M12 12V22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M22 7L12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M17 4.5L7 9.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                  Painel de leads com:
-                </h2>
-                <div className="flex justify-center flex-wrap gap-x-8 gap-y-2 text-muted-foreground">
-                  <span className="flex items-center gap-2"><FileText size={16} /> Histórico completo</span>
-                  <span className="flex items-center gap-2"><Filter size={16} /> Filtros por formulário</span>
-                  <span className="flex items-center gap-2"><BarChart size={16} /> Origem da captura</span>
-                  <span className="flex items-center gap-2"><Download size={16} /> Exportação em CSV</span>
-                </div>
-                <p className="mt-4 text-md text-muted-foreground">Sem gráficos coloridos. Sem distração. Só os dados que importam.</p>
-              </div>
-              <div className="container mx-auto flex flex-col lg:flex-row items-center justify-center gap-8 w-full max-w-4xl">
-                <PlanCard plan={plans[0]} isPopular={false} onSelectPlan={handleSelectPlan} />
-                <PlanCard plan={plans[1]} isPopular={true} onSelectPlan={handleSelectPlan} />
-              </div>
-            </section>
-            
-            <section id="final-cta" className="w-full py-32 sm:py-48">
-                <div className="container mx-auto max-w-3xl text-center font-mono">
-                    <p className="text-xl md:text-2xl">Se você tem um site, você tem tráfego.</p>
-                    <p className="text-xl md:text-2xl mt-2">Com o ScriptLead, você tem controle.</p>
-                    <p className="text-2xl md:text-4xl font-bold mt-8">Crie. Cole. Capture.</p>
-                     <Button variant="ghost" size="lg" className="mt-12 text-lg">
-                        <Link href="/registro">Começar agora</Link>
-                    </Button>
-                </div>
-            </section>
-        </main>
+        <section id="plans" className="w-full py-24 sm:py-32">
+          <div className="container mx-auto max-w-5xl text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold tracking-tighter mb-4 flex items-center justify-center gap-4">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-primary"><path d="M12 2L2 7V17L12 22L22 17V7L12 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M2 7L12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M12 12V22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M22 7L12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M17 4.5L7 9.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              Painel de leads com:
+            </h2>
+            <div className="flex justify-center flex-wrap gap-x-8 gap-y-2 text-muted-foreground">
+              <span className="flex items-center gap-2"><FileText size={16} /> Histórico completo</span>
+              <span className="flex items-center gap-2"><Filter size={16} /> Filtros por formulário</span>
+              <span className="flex items-center gap-2"><BarChart size={16} /> Origem da captura</span>
+              <span className="flex items-center gap-2"><Download size={16} /> Exportação em CSV</span>
+            </div>
+            <p className="mt-4 text-md text-muted-foreground">Sem gráficos coloridos. Sem distração. Só os dados que importam.</p>
+          </div>
+          <div className="container mx-auto flex flex-col lg:flex-row items-center justify-center gap-8 w-full max-w-4xl">
+            <PlanCard plan={plans[0]} isPopular={false} onSelectPlan={handleSelectPlan} />
+            <PlanCard plan={plans[1]} isPopular={true} onSelectPlan={handleSelectPlan} />
+          </div>
+        </section>
+        
+        <section id="final-cta" className="w-full py-32 sm:py-48">
+            <div className="container mx-auto max-w-3xl text-center font-mono">
+                <p className="text-xl md:text-2xl">Se você tem um site, você tem tráfego.</p>
+                <p className="text-xl md:text-2xl mt-2">Com o ScriptLead, você tem controle.</p>
+                <p className="text-2xl md:text-4xl font-bold mt-8">Crie. Cole. Capture.</p>
+                 <Button variant="ghost" size="lg" className="mt-12 text-lg">
+                    <Link href="/registro">Começar agora</Link>
+                </Button>
+            </div>
+        </section>
+      </main>
         
         <footer className="w-full py-8 text-muted-foreground text-sm z-10 border-t border-border/20">
             <div className="container mx-auto flex items-center justify-between">
