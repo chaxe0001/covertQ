@@ -198,7 +198,7 @@ const HowItWorksAnimation = () => {
                     }, 1000);
                 }, 1500);
             });
-        }, 1000);
+        }, 500); // Reduced delay before animation starts
     };
 
     useEffect(() => {
@@ -222,7 +222,7 @@ const HowItWorksAnimation = () => {
 
 
     return (
-        <div className="w-full max-w-2xl mx-auto min-h-[400px] bg-background/30 border border-border/20 rounded-xl backdrop-blur-sm shadow-2xl dark:shadow-primary/10 transition-all duration-500 flex items-center justify-center relative overflow-hidden">
+        <div className={cn("w-full max-w-2xl mx-auto min-h-[400px] bg-background/30 border border-border/20 rounded-xl backdrop-blur-sm shadow-2xl dark:shadow-primary/10 transition-all duration-500 flex items-center justify-center relative overflow-hidden")}>
             {/* Code View */}
             <div className={cn("absolute inset-0 transition-opacity duration-500", step >= 2 ? 'opacity-0' : 'opacity-100')}>
                 <div className="p-4 bg-muted/30 h-full font-mono text-left text-sm text-gray-500 overflow-auto">
@@ -333,7 +333,7 @@ export default function Home() {
 
       <main className="flex flex-1 flex-col items-center z-10 font-headline">
 
-        <section className="flex flex-1 flex-col items-center justify-center text-center p-4 w-full">
+        <section className="flex flex-col items-center justify-center text-center p-4 w-full pt-24 sm:pt-32">
             <div className="animate-fade-in-up opacity-0 [animation-fill-mode:forwards] w-full max-w-5xl mx-auto">
                 <h1 className="text-6xl md:text-7xl font-bold tracking-tighter">
                     Cole um script. Capture tudo.
@@ -428,3 +428,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
