@@ -10,7 +10,7 @@ import Link from 'next/link';
 
 export default function FormularioPage() {
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-8">
       <header className="flex items-center justify-between pb-4 border-b border-border/20">
         <div className="flex items-center gap-4">
             <Button variant="outline" size="icon" asChild>
@@ -18,9 +18,9 @@ export default function FormularioPage() {
                     <ArrowLeft className="h-4 w-4" />
                 </Link>
             </Button>
-            <div>
-                <h1 className="text-2xl font-bold font-headline">Criar Novo Formulário</h1>
-                <p className="text-muted-foreground">Dê um nome e comece a configurar seu novo formulário.</p>
+            <div className="flex-1">
+                <h1 className="text-xl sm:text-2xl font-bold font-headline">Criar Novo Formulário</h1>
+                <p className="text-sm sm:text-base text-muted-foreground">Dê um nome e comece a configurar.</p>
             </div>
         </div>
       </header>
@@ -35,12 +35,12 @@ export default function FormularioPage() {
                 <form>
                     <div className="space-y-2">
                         <Label htmlFor="form-name">Nome do Formulário</Label>
-                        <Input id="form-name" placeholder="Ex: Formulário de Contato Principal" />
+                        <Input id="form-name" placeholder="Ex: Contato Principal" />
                     </div>
                 </form>
             </CardContent>
             <CardFooter>
-                 <Button asChild>
+                 <Button asChild className="w-full sm:w-auto">
                     <Link href="/dashboard/editor">
                         <Save className="mr-2 h-4 w-4" />
                         Salvar e ir para o editor

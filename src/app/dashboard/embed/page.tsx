@@ -31,7 +31,7 @@ export default function EmbedPage() {
   };
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-8">
       <header className="flex items-center justify-between pb-4 border-b border-border/20">
         <div className="flex items-center gap-4">
           <Button variant="outline" size="icon" asChild>
@@ -39,9 +39,9 @@ export default function EmbedPage() {
               <ArrowLeft className="h-4 w-4" />
             </Link>
           </Button>
-          <div>
-            <h1 className="text-2xl font-bold font-headline">Seu formulário está pronto!</h1>
-            <p className="text-muted-foreground">Copie o script abaixo para começar a capturar leads.</p>
+          <div className="flex-1">
+            <h1 className="text-xl sm:text-2xl font-bold font-headline">Seu formulário está pronto!</h1>
+            <p className="text-sm sm:text-base text-muted-foreground">Copie o script abaixo para começar a capturar leads.</p>
           </div>
         </div>
       </header>
@@ -100,7 +100,7 @@ export default function EmbedPage() {
                     <CardDescription>Cole este código no HTML do seu site, antes de fechar a tag `&lt;/body&gt;`.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <div className="bg-muted/50 p-4 rounded-md font-mono text-sm relative">
+                    <div className="bg-muted/50 p-4 rounded-md font-mono text-sm relative break-all">
                         <code>{embedCode}</code>
                         <Button variant="ghost" size="icon" className="absolute top-2 right-2 h-8 w-8" onClick={handleCopy}>
                             <Copy className="h-4 w-4" />
@@ -113,14 +113,14 @@ export default function EmbedPage() {
                 <CardHeader>
                     <CardTitle>Próximos Passos</CardTitle>
                 </CardHeader>
-                <CardContent className="grid grid-cols-2 gap-4">
+                <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <Button variant="outline" asChild>
                         <Link href="/dashboard"><Files className="mr-2" /> Meus Formulários</Link>
                     </Button>
                     <Button variant="outline" asChild>
                        <Link href="/dashboard/leads"><BarChart className="mr-2" /> Ver Painel de Leads</Link>
                     </Button>
-                     <Button variant="secondary" className="col-span-2" asChild>
+                     <Button variant="secondary" className="sm:col-span-2" asChild>
                        <a href="#" target="_blank" rel="noopener noreferrer"><TestTube2 className="mr-2" /> Testar em página simulada</a>
                     </Button>
                 </CardContent>

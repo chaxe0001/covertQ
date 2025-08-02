@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FileText, Settings, Users, PlusCircle, LayoutGrid, Bot, Link2, Sliders, Gem, Code } from 'lucide-react';
+import { FileText, Settings, Users, PlusCircle, LayoutGrid, Bot, Link2, Sliders, Gem, Code, PanelLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { 
@@ -21,7 +21,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 
 const navItems = [
     { href: '/dashboard', icon: LayoutGrid, label: 'Meus Formulários' },
-    { href: '/dashboard/formulario', icon: PlusCircle, label: 'Novo Formulário' },
     { href: '/dashboard/leads', icon: Users, label: 'Leads' },
     { href: '/dashboard/integrations', icon: Link2, label: 'Integrações' },
     { href: '/dashboard/plan', icon: Gem, label: 'Plano' },
@@ -30,33 +29,44 @@ const navItems = [
 
 export function DashboardSidebar() {
     const pathname = usePathname();
-    const { state } = useSidebar();
+    const { state, isMobile, setOpenMobile } = useSidebar();
     const isCollapsed = state === 'collapsed';
+
+    const handleLinkClick = () => {
+        if (isMobile) {
+            setOpenMobile(false);
+        }
+    }
 
     return (
         <Sidebar>
           <SidebarHeader>
-             <Link href="/dashboard" className="flex items-center gap-3">
-                <div className="p-2 bg-primary/20 rounded-lg">
-                  <LayoutGrid className="h-6 w-6 text-primary" />
+             <div className="flex items-center justify-between">
+                <Link href="/dashboard" className="flex items-center gap-3">
+                    <div className="p-2 bg-primary/20 rounded-lg">
+                    <LayoutGrid className="h-6 w-6 text-primary" />
+                    </div>
+                    <span 
+                    className={cn("font-bold text-xl font-headline transition-opacity duration-200", isCollapsed ? 'opacity-0' : 'opacity-100')}
+                    >
+                    ScriptLead
+                    </span>
+                </Link>
+                <div className="md:hidden">
+                    <SidebarTrigger />
                 </div>
-                <span 
-                  className={cn("font-bold text-xl font-headline transition-opacity duration-200", isCollapsed ? 'opacity-0' : 'opacity-100')}
-                >
-                  ScriptLead
-                </span>
-            </Link>
+             </div>
           </SidebarHeader>
           <SidebarContent>
             <SidebarMenu className="space-y-2">
               {navItems.map((item) => {
-                  const isActive = pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard');
+                  const isActive = (item.href === '/dashboard' && pathname === item.href) || (item.href !== '/dashboard' && pathname.startsWith(item.href));
                   return (
                     <SidebarMenuItem key={item.href}>
                       <Tooltip>
                           <TooltipTrigger asChild>
                               <SidebarMenuButton asChild variant={isActive ? 'secondary' : 'ghost'} className={cn("w-full h-12", isCollapsed ? 'justify-center' : 'justify-start pl-4')}>
-                                  <Link href={item.href} className="flex items-center gap-2">
+                                  <Link href={item.href} className="flex items-center gap-2" onClick={handleLinkClick}>
                                       <item.icon className="h-5 w-5 shrink-0" />
                                       <span className={cn(isCollapsed ? "sr-only" : "flex-1 text-left")}>{item.label}</span>
                                   </Link>
@@ -72,7 +82,7 @@ export function DashboardSidebar() {
             </SidebarMenu>
           </SidebarContent>
            <SidebarFooter>
-            <SidebarTrigger />
+            <SidebarTrigger className="hidden md:flex"/>
           </SidebarFooter>
         </Sidebar>
     );

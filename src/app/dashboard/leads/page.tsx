@@ -3,7 +3,7 @@
 
 import { FileDown, Search, Calendar, ChevronDown } from 'lucide-react';
 import * as React from 'react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,6 +15,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { Badge } from '@/components/ui/badge';
 
 const allColumns = {
   'Campos Básicos': [
@@ -73,6 +75,7 @@ const allColumns = {
 
 
 export default function LeadsPage() {
+    const isMobile = useIsMobile();
     const [columnVisibility, setColumnVisibility] = React.useState({
         name: true,
         email: true,
@@ -124,6 +127,50 @@ export default function LeadsPage() {
     const visibleColumns = React.useMemo(() => {
         return Object.values(allColumns).flat().filter(col => columnVisibility[col.id]);
     }, [columnVisibility]);
+
+    if (isMobile) {
+        return (
+             <div className="p-4 sm:p-8">
+                <header className="flex items-center justify-between pb-4 border-b border-border/20">
+                    <div>
+                        <h1 className="text-2xl font-bold font-headline">Leads</h1>
+                        <p className="text-sm text-muted-foreground">3 de 103 capturas.</p>
+                    </div>
+                     <Button variant="outline" size="sm">
+                        <FileDown className="mr-2 h-4 w-4" />
+                        Exportar
+                    </Button>
+                </header>
+                <div className="py-4 space-y-4">
+                    <div className="relative flex-1">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input placeholder="Filtrar leads..." className="pl-10"/>
+                    </div>
+                </div>
+                <div className="space-y-4">
+                    {leads.map(lead => (
+                        <Card key={lead.email} className="border-border/20 bg-card/30 backdrop-blur-sm">
+                            <CardHeader className="p-4">
+                                <CardTitle className="text-lg">{lead.name}</CardTitle>
+                                <CardDescription>{lead.email}</CardDescription>
+                            </CardHeader>
+                            <CardContent className="p-4 pt-0 text-sm space-y-2">
+                                <div>
+                                    <strong>Origem:</strong> <Badge variant="outline">{lead.originPage}</Badge>
+                                </div>
+                                <div>
+                                    <strong>IP:</strong> {lead.ip}
+                                </div>
+                                <div>
+                                    <strong>Enviado em:</strong> {lead.sentAt}
+                                </div>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+            </div>
+        )
+    }
 
     return (
         <div className="p-8">

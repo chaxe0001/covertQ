@@ -60,6 +60,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Slider } from '@/components/ui/slider';
+import { useSidebar } from '@/components/ui/sidebar';
 
 const fieldGroups = [
     {
@@ -279,9 +280,9 @@ const FormCard = ({ formPages, currentPageIndex, onRemoveField, styles, content,
                     </SortableContext>
                 )}
             </CardContent>
-            <CardFooter className="flex items-center gap-2">
+            <CardFooter className="flex flex-col sm:flex-row items-center gap-2">
                  {!isFirstPage && (
-                    <Button type="button" variant="outline" className="h-12" onClick={onPrevPage}>
+                    <Button type="button" variant="outline" className="h-12 w-full sm:w-auto" onClick={onPrevPage}>
                         Anterior
                     </Button>
                 )}
@@ -348,6 +349,7 @@ const defaultStyles = {
 
 
 export default function EditorPage() {
+  const { isMobile, setOpenMobile } = useSidebar();
   const [isMounted, setIsMounted] = useState(false);
   const [isPreview, setIsPreview] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
@@ -369,7 +371,10 @@ export default function EditorPage() {
 
   useEffect(() => {
     setIsMounted(true);
-  }, []);
+    if (isMobile) {
+      setOpenMobile(false);
+    }
+  }, [isMobile, setOpenMobile]);
 
   const addPage = () => {
     setFormPages(pages => [...pages, { id: `page-${Date.now()}`, fields: [] }]);
@@ -406,7 +411,6 @@ export default function EditorPage() {
 
     if (!over) return;
     
-    // Scenario 1: Adding a new field from the sidebar
     if (active.data.current?.isDraggableField) {
         setFormPages(pages => {
             const newPages = JSON.parse(JSON.stringify(pages));
@@ -429,10 +433,9 @@ export default function EditorPage() {
             }
             return newPages;
         });
-        return; // End execution after adding
+        return;
     }
     
-    // Scenario 2: Reordering an existing field within the form
     if (active.id !== over.id) {
        setFormPages(pages => {
             const newPages = JSON.parse(JSON.stringify(pages));
@@ -520,7 +523,7 @@ export default function EditorPage() {
   }
 
   if (!isMounted) {
-    return null; // Or a loading spinner
+    return null;
   }
 
   return (
@@ -529,7 +532,7 @@ export default function EditorPage() {
         collisionDetection={closestCenter}
     >
     <div className="flex h-screen bg-background">
-      <aside className="w-80 border-r border-border/20 flex flex-col bg-card">
+      <aside className={cn("w-80 border-r border-border/20 flex-col bg-card", isMobile ? "hidden" : "flex")}>
         <Tabs defaultValue="fields" className="w-full flex flex-col flex-1">
           <TabsList className="grid w-full grid-cols-2 m-2">
             <TabsTrigger value="fields">Campos</TabsTrigger>
@@ -696,35 +699,36 @@ export default function EditorPage() {
                     <ArrowLeft className="h-4 w-4" />
                 </Link>
             </Button>
-            <div>
-              <h1 className="text-xl font-bold font-headline">Editor: Formulário Principal</h1>
-              <p className="text-sm text-muted-foreground">Adicione e configure os campos abaixo</p>
+            <div className="flex-1">
+              <h1 className="text-lg sm:text-xl font-bold font-headline">Editor: Formulário Principal</h1>
+              <p className="text-sm text-muted-foreground hidden sm:block">Adicione e configure os campos abaixo</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={() => setIsPreview(true)}>
-                <Eye className="mr-2 h-4 w-4" /> Visualizar Formulário
+                <Eye className="mr-2 h-4 w-4" /> Visualizar
             </Button>
             <Button variant="default" size="sm" asChild>
               <Link href="/dashboard/embed">
-                <Save className="mr-2 h-4 w-4" /> Salvar Alterações
+                <Save className="mr-2 h-4 w-4" /> Salvar
               </Link>
             </Button>
           </div>
         </header>
 
-        <div className="flex-1 p-8 overflow-y-auto bg-muted/20">
-            <div className="mb-4 flex items-center gap-2">
+        <div className="flex-1 p-4 sm:p-8 overflow-y-auto bg-muted/20">
+            <div className="mb-4 flex items-center gap-2 overflow-x-auto pb-2">
                 {formPages.map((page, index) => (
                     <Button 
                         key={page.id} 
                         variant={index === currentPageIndex ? 'secondary' : 'ghost'}
                         onClick={() => setCurrentPageIndex(index)}
+                        className="flex-shrink-0"
                     >
                         Etapa {index + 1}
                     </Button>
                 ))}
-                <Button variant="outline" size="icon" onClick={addPage}>
+                <Button variant="outline" size="icon" onClick={addPage} className="flex-shrink-0">
                     <Plus className="h-4 w-4" />
                 </Button>
             </div>
