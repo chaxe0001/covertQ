@@ -256,7 +256,7 @@ const SidebarRail = React.forwardRef<
       onClick={toggleSidebar}
       title="Alternar Barra Lateral"
       className={cn(
-        "absolute inset-y-0 z-20 hidden w-4 transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] after:bg-transparent hover:after:bg-border right-0 sm:flex",
+        "absolute inset-y-0 z-20 hidden w-4 transition-all ease-linear right-0 sm:flex",
         "[[data-side=left]_&]:cursor-w-resize [[data-side=right]_&]:cursor-e-resize",
         "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize",
         className
