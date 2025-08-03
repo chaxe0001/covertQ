@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FileText, Settings, Users, PlusCircle, LayoutGrid, Bot, Link2, Sliders, Gem, Code, PanelLeft } from 'lucide-react';
+import { FileText, Settings, Users, PlusCircle, LayoutGrid, Bot, Link2, Sliders, Gem, Code, PanelLeft, LogOut } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { 
@@ -17,7 +17,7 @@ import {
   SidebarFooter,
   SidebarTrigger
 } from '@/components/ui/sidebar';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const navItems = [
     { href: '/dashboard', icon: LayoutGrid, label: 'Meus Formulários' },
@@ -82,10 +82,23 @@ export function DashboardSidebar() {
             </SidebarMenu>
           </SidebarContent>
            <SidebarFooter>
+             <SidebarMenuItem>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <SidebarMenuButton asChild variant={'ghost'} className={cn("w-full h-12", isCollapsed ? 'justify-center' : 'justify-start pl-4')}>
+                            <Link href="/" className="flex items-center gap-2" onClick={handleLinkClick}>
+                                <LogOut className="h-5 w-5 shrink-0" />
+                                <span className={cn(isCollapsed ? "sr-only" : "flex-1 text-left")}>Sair</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </TooltipTrigger>
+                    <TooltipContent side="right" hidden={!isCollapsed}>
+                        Sair
+                    </TooltipContent>
+                </Tooltip>
+             </SidebarMenuItem>
             <SidebarTrigger className="hidden md:flex"/>
           </SidebarFooter>
         </Sidebar>
     );
 }
-
-    
