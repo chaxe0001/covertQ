@@ -2,11 +2,9 @@
 'use client';
 
 import { DashboardSidebar } from '@/components/dashboard-sidebar';
-import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+import { SidebarProvider, useSidebar } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { PanelLeft } from 'lucide-react';
-import { useSidebar } from '@/components/ui/sidebar';
-
 
 function MobileHeader() {
   const { toggleSidebar } = useSidebar();
@@ -26,14 +24,14 @@ export default function DashboardLayout({
 }) {
   return (
     <SidebarProvider>
-      <div className="bg-background flex">
+      <div className="relative flex min-h-screen">
         <DashboardSidebar />
-        <SidebarInset>
+        <div className="flex-1 flex flex-col">
           <MobileHeader />
-          <div className="flex-1">
+          <main className="flex-1">
             {children}
-          </div>
-        </SidebarInset>
+          </main>
+        </div>
       </div>
     </SidebarProvider>
   );
