@@ -15,7 +15,8 @@ import {
   SidebarMenuButton,
   useSidebar,
   SidebarFooter,
-  SidebarTrigger
+  SidebarTrigger,
+  SidebarRail
 } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -40,6 +41,7 @@ export function DashboardSidebar() {
 
     return (
         <Sidebar>
+          <SidebarRail />
           <SidebarHeader>
              <div className="flex items-center justify-between">
                 <Link href="/dashboard" className="flex items-center gap-3">
@@ -97,7 +99,6 @@ export function DashboardSidebar() {
                     </TooltipContent>
                 </Tooltip>
              </SidebarMenuItem>
-            <SidebarTrigger className="hidden md:flex"/>
           </SidebarFooter>
         </Sidebar>
     );

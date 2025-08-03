@@ -9,10 +9,10 @@ import { useSidebar } from '@/components/ui/sidebar';
 
 
 function MobileHeader() {
-  const { setOpenMobile } = useSidebar();
+  const { toggleSidebar } = useSidebar();
   return (
     <header className="md:hidden flex items-center h-14 px-4 border-b border-border/20 bg-background/50 backdrop-blur-sm sticky top-0 z-30">
-        <Button variant="ghost" size="icon" onClick={() => setOpenMobile(true)}>
+        <Button variant="ghost" size="icon" onClick={() => toggleSidebar()}>
           <PanelLeft className="h-5 w-5" />
         </Button>
     </header>
