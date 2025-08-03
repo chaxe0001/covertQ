@@ -7,23 +7,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import Link from 'next/link';
 import { ArrowLeft, Copy, SlidersHorizontal, Palette, Text, TestTube2, Files, BarChart, HardDrive, CheckCircle, MessageSquare, Loader2, MousePointer, Bot, X } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog"
-
 
 const HowToInstallAnimation = () => {
     const [pastedScript, setPastedScript] = useState('');
@@ -151,7 +137,7 @@ export default function EmbedPage() {
               <CardDescription>Veja como seu formulário se parece. Clique no botão flutuante para testar.</CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="mt-4 p-4 border rounded-md min-h-[350px] flex items-center justify-center bg-muted/20 relative overflow-hidden">
+                <div className="mt-4 p-4 border rounded-md min-h-[450px] flex items-center justify-center bg-muted/20 relative overflow-hidden">
                    {formType === 'embedded' && (
                      <Card className="w-full max-w-sm shadow-lg">
                         <CardHeader className="text-center">
@@ -174,13 +160,43 @@ export default function EmbedPage() {
                     </Card>
                    )}
                    {formType === 'floating' && (
-                      <>
-                        <div className="w-full h-full absolute top-0 left-0 bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cg%20fill%3D%22%239C9C9C%22%20fill-opacity%3D%220.1%22%20fill-rule%3D%22evenodd%22%3E%3Cpath%20d%3D%22M0%200h40v40H0V0zm20%2020H0v20h20V20zm0-20h20v20H20V0z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E')]"></div>
-                        <p className="text-sm text-center text-muted-foreground mb-16">Seu site aqui...</p>
-                        <Button className="absolute bottom-6 right-6 h-14 w-14 rounded-full shadow-lg glow-effect" onClick={() => setIsFloatingFormVisible(true)}>
-                            <MessageSquare className="h-7 w-7" />
+                      <div className="w-full h-full absolute top-0 left-0 bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cg%20fill%3D%22%239C9C9C%22%20fill-opacity%3D%220.1%22%20fill-rule%3D%22evenodd%22%3E%3Cpath%20d%3D%22M0%200h40v40H0V0zm20%2020H0v20h20V20zm0-20h20v20H20V0z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E')]">
+                         <div className="absolute inset-0 flex items-center justify-center">
+                            <p className="text-sm text-center text-muted-foreground mb-16">Seu site aqui...</p>
+                         </div>
+                      
+                        <Button 
+                          className="absolute bottom-6 right-6 h-14 w-14 rounded-full shadow-lg glow-effect z-10" 
+                          onClick={() => setIsFloatingFormVisible(v => !v)}
+                        >
+                            {isFloatingFormVisible ? <X className="h-7 w-7" /> : <MessageSquare className="h-7 w-7" />}
                         </Button>
-                      </>
+
+                        <div className={cn(
+                            "absolute bottom-24 right-6 w-[calc(100%-3rem)] max-w-sm transition-all duration-300 ease-in-out z-0",
+                            isFloatingFormVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
+                        )}>
+                            <Card className="w-full shadow-2xl">
+                                <CardHeader className="text-center">
+                                    <CardTitle>Fale Conosco</CardTitle>
+                                    <CardDescription>Envie sua mensagem abaixo.</CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="modal-name">Nome</Label>
+                                        <Input id="modal-name" placeholder="Seu nome" />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="modal-email">Email</Label>
+                                        <Input id="modal-email" type="email" placeholder="seu@email.com" />
+                                    </div>
+                                </CardContent>
+                                <CardFooter>
+                                    <Button className="w-full">Enviar</Button>
+                                </CardFooter>
+                            </Card>
+                        </div>
+                      </div>
                    )}
                 </div>
             </CardContent>
@@ -228,32 +244,6 @@ export default function EmbedPage() {
         </div>
       </div>
     </div>
-    
-      <Dialog open={isFloatingFormVisible} onOpenChange={setIsFloatingFormVisible}>
-        <DialogContent className="max-w-md p-0">
-             <Card className="w-full shadow-lg border-0">
-                <CardHeader className="text-center">
-                    <CardTitle>Fale Conosco</CardTitle>
-                    <CardDescription>Envie sua mensagem abaixo.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="modal-name">Nome</Label>
-                        <Input id="modal-name" placeholder="Seu nome" />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="modal-email">Email</Label>
-                        <Input id="modal-email" type="email" placeholder="seu@email.com" />
-                    </div>
-                </CardContent>
-                <CardFooter>
-                    <Button className="w-full">Enviar</Button>
-                </CardFooter>
-            </Card>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }
-
-    
