@@ -87,17 +87,17 @@ export default function DashboardPage() {
                             <CardTitle>Leads por Dia</CardTitle>
                         </CardHeader>
                         <CardContent className="pl-0">
-                            <ChartContainer config={chartConfig} className="h-[200px] w-full">
-                              <ResponsiveContainer width="100%" height="100%">
-                                <LineChart data={chartData} margin={{ top: 5, right: 20, left: -10, bottom: 0 }}>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border) / 0.5)" />
-                                    <XAxis dataKey="date" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickLine={false} axisLine={false} />
-                                    <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickLine={false} axisLine={false} />
-                                    <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="line" />} />
-                                    <Line type="monotone" dataKey="leads" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
-                                </LineChart>
-                              </ResponsiveContainer>
-                            </ChartContainer>
+                            <ResponsiveContainer width="100%" height={200}>
+                                <ChartContainer config={chartConfig} className="h-full w-full">
+                                    <LineChart data={chartData} margin={{ top: 5, right: 20, left: -10, bottom: 0 }}>
+                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border) / 0.5)" />
+                                        <XAxis dataKey="date" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickLine={false} axisLine={false} />
+                                        <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickLine={false} axisLine={false} />
+                                        <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="line" />} />
+                                        <Line type="monotone" dataKey="leads" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
+                                    </LineChart>
+                                </ChartContainer>
+                            </ResponsiveContainer>
                         </CardContent>
                     </Card>
 
@@ -175,17 +175,17 @@ export default function DashboardPage() {
                         <CardDescription>Visualização da captura de leads no período selecionado.</CardDescription>
                     </CardHeader>
                     <CardContent className="pl-2">
-                        <ChartContainer config={chartConfig} className="h-[300px] w-full">
-                          <ResponsiveContainer>
-                            <LineChart data={chartData} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border) / 0.5)" />
-                                <XAxis dataKey="date" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickLine={false} axisLine={false} />
-                                <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickLine={false} axisLine={false} />
-                                <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="line" hideLabel />} />
-                                <Line dataKey="leads" type="natural" stroke="hsl(var(--primary))" strokeWidth={2} dot={true} />
-                            </LineChart>
-                          </ResponsiveContainer>
-                        </ChartContainer>
+                        <ResponsiveContainer width="100%" height={300}>
+                            <ChartContainer config={chartConfig} className="h-full w-full">
+                                <LineChart data={chartData} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border) / 0.5)" />
+                                    <XAxis dataKey="date" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickLine={false} axisLine={false} />
+                                    <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickLine={false} axisLine={false} />
+                                    <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="line" hideLabel />} />
+                                    <Line dataKey="leads" type="natural" stroke="hsl(var(--primary))" strokeWidth={2} dot={true} />
+                                </LineChart>
+                            </ChartContainer>
+                        </ResponsiveContainer>
                     </CardContent>
                 </Card>
                  <div className="space-y-8">
