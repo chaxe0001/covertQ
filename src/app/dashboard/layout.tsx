@@ -26,7 +26,7 @@ export default function DashboardLayout({
 }) {
   return (
     <SidebarProvider>
-      <div className="bg-background min-h-screen flex">
+      <div className="bg-background min-h-screen">
         <DashboardSidebar />
         <SidebarInset className="flex-1 flex flex-col">
           <MobileHeader />
