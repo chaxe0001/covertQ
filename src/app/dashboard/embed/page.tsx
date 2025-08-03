@@ -61,10 +61,12 @@ const HowToInstallAnimation = () => {
 
 export default function EmbedPage() {
   const { toast } = useToast();
-  const embedCode = '<script src="https://leadplug.app/FORM-ID.js" defer></script>';
   const [formType, setFormType] = useState<'embedded' | 'floating'>('embedded');
   const [isFloatingFormVisible, setIsFloatingFormVisible] = useState(false);
 
+  const embedCode = formType === 'floating'
+    ? '<script src="https://leadplug.app/FORM-ID.js" data-mode="floating" defer></script>'
+    : '<script src="https://leadplug.app/FORM-ID.js" defer></script>';
 
   const handleCopy = () => {
     navigator.clipboard.writeText(embedCode);
