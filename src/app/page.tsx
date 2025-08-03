@@ -317,7 +317,7 @@ export default function Home() {
         price: '99,90',
         extra: 'R$ 0,05 por lead adicional',
         description: 'Para agências, criadores e empresas com alto tráfego.',
-        cta: 'Falar com um especialista',
+        cta: 'Selecionar Plano Expert',
         features: [
             'Formulários ilimitados',
             '20.000 leads/mês incluídos',
