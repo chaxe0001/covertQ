@@ -101,8 +101,8 @@ const PlanCard = ({ plan, isPopular, onSelectPlan }) => (
       <ul className="mt-8 space-y-4 text-left">
         {plan.features.map((feature, index) => (
           <li key={index} className="flex items-start gap-3">
-            <feature.icon className="h-5 w-5 text-primary mt-0.5 shrink-0" />
-            <span>{feature.text}</span>
+            <CheckCircle className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+            <span>{feature}</span>
           </li>
         ))}
       </ul>
@@ -285,32 +285,31 @@ export default function Home() {
         description: 'Para quem está começando a capturar leads de forma profissional.',
         cta: 'Começar agora',
         features: [
-            { icon: CheckCircle, text: '2 formulários ativos' },
-            { icon: CheckCircle, text: '500 leads/mês' },
-            { icon: CheckCircle, text: 'Retenção dos leads por 30 dias' },
-            { icon: CheckCircle, text: 'Campos de texto, email, telefone, CPF, radio, checkbox, select, data e hora' },
-            { icon: CheckCircle, text: 'Exportação CSV manual' },
-            { icon: XCircle, text: 'Sem upload de arquivos' },
-            { icon: XCircle, text: 'Sem campos avançados' },
-            { icon: XCircle, text: 'Sem dados automáticos (IP, UTM, etc)' },
-            { icon: XCircle, text: 'Sem notificações' },
+            '2 formulários ativos',
+            '500 leads/mês',
+            'Retenção dos leads por 30 dias',
+            'Campos permitidos: Texto, email, telefone, CPF, Radio, checkbox, select, Data e hora',
+            'Exportação: CSV manual',
+            'Sem upload de arquivos',
+            'Sem campos avançados',
+            'Sem dados automáticos (IP, UTM, localização)',
+            'Sem notificações',
         ],
     },
     {
         name: 'Pro',
         price: '49,90',
-        extra: 'R$ 0,05 por lead adicional',
+        extra: 'R$ 0,10 por lead adicional',
         description: 'Para sites ativos, capturas frequentes e páginas de vendas.',
         cta: 'Selecionar Plano Pro',
         features: [
-            { icon: CheckCircle, text: '10 formulários ativos' },
-            { icon: CheckCircle, text: '5.000 leads/mês' },
-            { icon: CheckCircle, text: 'Retenção dos leads por 60 dias' },
-            { icon: CheckCircle, text: 'Todos do Starter' },
-            { icon: CheckCircle, text: 'Upload de arquivos, assinatura, slider, áudio' },
-            { icon: CheckCircle, text: 'Captura automática de IP, localização, UTM' },
-            { icon: CheckCircle, text: 'Notificações por email' },
-            { icon: CheckCircle, text: 'Suporte padrão' },
+            '10 formulários ativos',
+            '5.000 leads/mês',
+            'Retenção dos leads por 60 dias',
+            'Campos permitidos: Todos do Starter, Upload de arquivos, Assinatura, slider, gravação de áudio',
+            'Exportação: CSV avançado',
+            'Recursos: Captura automática de IP, localização, UTM, Notificações por email',
+            'Suporte padrão',
         ],
     },
     {
@@ -320,14 +319,14 @@ export default function Home() {
         description: 'Para agências, criadores e empresas com alto tráfego.',
         cta: 'Falar com um especialista',
         features: [
-            { icon: CheckCircle, text: 'Formulários ilimitados' },
-            { icon: CheckCircle, text: '20.000 leads/mês incluídos' },
-            { icon: CheckCircle, text: 'Retenção dos leads por 90 dias' },
-            { icon: CheckCircle, text: 'Todos os campos desbloqueados' },
-            { icon: CheckCircle, text: 'Webhooks e acesso à API' },
-            { icon: CheckCircle, text: 'Notificações por email e Slack' },
-            { icon: CheckCircle, text: 'Dashboard avançado com filtros' },
-            { icon: CheckCircle, text: 'Suporte prioritário (WhatsApp + email)' },
+            'Formulários ilimitados',
+            '20.000 leads/mês incluídos',
+            'Retenção dos leads por 90 dias',
+            'Campos permitidos: Todos desbloqueados',
+            'Exportação: completa',
+            'Recursos: IP, UTM, referrer, localização, tempo de sessão, Webhooks + API, Notificações (email, Slack)',
+            'Dashboard avançado com filtros',
+            'Suporte prioritário (WhatsApp + email)',
         ],
     },
 ];
