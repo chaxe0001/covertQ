@@ -299,6 +299,7 @@ export default function Home() {
     {
         name: 'Pro',
         price: '49,90',
+        extra: 'R$ 0,05 por lead adicional',
         description: 'Para sites ativos, capturas frequentes e páginas de vendas.',
         cta: 'Selecionar Plano Pro',
         features: [
