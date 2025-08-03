@@ -266,7 +266,10 @@ const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) =>
             style={style} 
             {...attributes} 
             className="relative group mb-4"
-            onClick={() => onSelect(field)}
+            onClick={(e) => {
+                e.stopPropagation();
+                onSelect(field)
+            }}
         >
             <div 
               className={cn(
@@ -323,7 +326,7 @@ const FormCard = ({ formPages, currentPageIndex, onRemoveField, styles, content,
     const isLastPage = currentPageIndex === formPages.length - 1;
 
     return (
-        <div ref={setNodeRef} style={formStyle} className={cn("w-full mx-auto transition-all", isOver ? "shadow-lg shadow-primary/20" : "")}>
+        <div ref={setNodeRef} style={formStyle} className={cn("w-full mx-auto transition-all", isOver ? "shadow-lg shadow-primary/20" : "")} onClick={() => onSelectField(null)}>
             <CardHeader className={cn("text-center", headerAlignment)}>
                 <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: '2rem' }}>{content.title}</CardTitle>
                 <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor }}>
@@ -440,15 +443,15 @@ const FieldPropertiesPanel = ({ field, onUpdate, onBack }) => {
         newOptions.splice(index, 1);
         onUpdate('options', newOptions);
     };
+    
+    const FieldIcon = field.icon;
 
     const hasOptions = ['radio', 'checkbox', 'select'].includes(field.type);
 
     return (
-        <div className="p-4 space-y-6">
-            <header className="flex items-center gap-2">
-                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onBack}>
-                    <ArrowLeft className="h-4 w-4" />
-                </Button>
+        <div className="p-4 space-y-6" onClick={(e) => e.stopPropagation()}>
+             <header className="flex items-center gap-3 p-2 rounded-lg bg-muted/50">
+                <FieldIcon className="h-6 w-6 text-primary" />
                 <div>
                     <h2 className="text-lg font-semibold">Editar Campo</h2>
                     <p className="text-sm text-muted-foreground">{field.name}</p>
@@ -543,23 +546,26 @@ export default function EditorPage() {
     }
   }, [isMobile, setOpenMobile]);
   
-  const updateField = (fieldId, key, value) => {
-    setFormPages(pages => {
-        const newPages = JSON.parse(JSON.stringify(pages));
-        const page = newPages[currentPageIndex];
-        if (page) {
-            const fieldIndex = page.fields.findIndex(f => f.id === fieldId);
-            if (fieldIndex !== -1) {
-                page.fields[fieldIndex][key] = value;
-                 // Also update the selectedField state to reflect changes immediately
-                if (selectedField?.id === fieldId) {
-                    setSelectedField(prev => ({...prev, [key]: value}));
-                }
-            }
-        }
-        return newPages;
-    });
+  const updateField = (key, value) => {
+      if (!selectedField) return;
+
+      const fieldId = selectedField.id;
+      setFormPages(pages => {
+          const newPages = JSON.parse(JSON.stringify(pages));
+          const page = newPages.find(p => p.fields.some(f => f.id === fieldId));
+          if (page) {
+              const fieldIndex = page.fields.findIndex(f => f.id === fieldId);
+              if (fieldIndex !== -1) {
+                  page.fields[fieldIndex][key] = value;
+                  if (selectedField?.id === fieldId) {
+                      setSelectedField(prev => ({...prev, [key]: value}));
+                  }
+              }
+          }
+          return newPages;
+      });
   };
+
 
   const addPage = () => {
     setFormPages(pages => [...pages, { id: `page-${Date.now()}`, fields: [] }]);
@@ -601,7 +607,11 @@ export default function EditorPage() {
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    setSelectedField(null); // Deselect any field when dragging ends
+
+    if (active.id === selectedField?.id) {
+       setSelectedField(null);
+    }
+
 
     if (!over) return;
     
@@ -729,18 +739,12 @@ export default function EditorPage() {
     >
     <div className="flex h-screen bg-background">
       <aside className={cn("w-80 border-r border-border/20 flex-col bg-card", isMobile ? "hidden" : "flex")}>
-        {selectedField ? (
-          <FieldPropertiesPanel 
-             field={selectedField}
-             onUpdate={(key, value) => updateField(selectedField.id, key, value)}
-             onBack={() => setSelectedField(null)}
-          />
-        ) : (
+        
           <Tabs defaultValue="fields" className="w-full flex flex-col flex-1">
             <TabsList className="grid w-full grid-cols-3 m-2">
-              <TabsTrigger value="fields"><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
+              <TabsTrigger value="fields" onClick={() => setSelectedField(null)}><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
               <TabsTrigger value="style"><Palette className="w-4 h-4 mr-2"/> Estilo</TabsTrigger>
-              <TabsTrigger value="capture"><MousePointerClick className="w-4 h-4 mr-2"/> Captura</TabsTrigger>
+              <TabsTrigger value="capture" onClick={() => setSelectedField(null)}><MousePointerClick className="w-4 h-4 mr-2"/> Captura</TabsTrigger>
             </TabsList>
             <TabsContent value="fields" className="flex-1 overflow-y-auto">
               <header className="p-4 border-b border-border/20">
@@ -788,8 +792,15 @@ export default function EditorPage() {
                       ))}
                   </div>
             </TabsContent>
-            <TabsContent value="style" className="flex-1 overflow-y-auto p-4 space-y-6">
-                  <div className="space-y-4">
+            <TabsContent value="style" className="flex-1 overflow-y-auto">
+               {selectedField ? (
+                  <FieldPropertiesPanel 
+                    field={selectedField}
+                    onUpdate={updateField}
+                    onBack={() => setSelectedField(null)}
+                 />
+               ) : (
+                  <div className="p-4 space-y-6">
                       <div className="flex items-center justify-center p-1 bg-muted rounded-lg">
                         <Button variant={editingDevice === 'pc' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => setEditingDevice('pc')}>
                             <Monitor className="h-5 w-5"/>
@@ -915,9 +926,9 @@ export default function EditorPage() {
                           </div>
                       </StyleControl>
                   </div>
+                )}
             </TabsContent>
           </Tabs>
-        )}
       </aside>
 
       <main className="flex-1 flex flex-col" onClick={() => selectedField && setSelectedField(null)}>
@@ -981,3 +992,5 @@ export default function EditorPage() {
     </DndContext>
   );
 }
+
+    
