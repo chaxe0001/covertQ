@@ -1,11 +1,11 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import Link from 'next/link';
-import { ArrowLeft, Copy, Eye, SlidersHorizontal, Palette, Text, TestTube2, Files, BarChart, HardDrive, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Copy, SlidersHorizontal, Palette, Text, TestTube2, Files, BarChart, HardDrive, CheckCircle, MessageSquare, Loader2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import {
   Accordion,
@@ -16,10 +16,59 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
+
+const HowToInstallAnimation = () => {
+    const [pastedScript, setPastedScript] = useState('');
+    const scriptText = '<script src="https://leadplug.app/FORM-ID.js" defer></script>';
+
+    const type = (setter, text, index = 0) => {
+        if (index < text.length) {
+            setter(prev => prev + text[index]);
+            setTimeout(() => type(setter, text, index + 1), 40);
+        } else {
+            setTimeout(() => {
+                setter('');
+                type(setter, text, 0);
+            }, 3000);
+        }
+    };
+
+    useEffect(() => {
+        const timeout = setTimeout(() => type(setPastedScript, scriptText), 1000);
+        return () => clearTimeout(timeout);
+    }, []);
+
+    const codeSnippetBefore = `<!DOCTYPE html>
+<html>
+<head>
+  <title>Meu Site Incrível</title>
+</head>
+<body>
+  <h1>Bem-vindo!</h1>
+  <p>Conteúdo do meu site...</p>
+
+  <!-- Cole seu script aqui -->
+  `;
+    const codeSnippetAfter = `
+</body>
+</html>`;
+
+    return (
+        <div className="w-full max-w-2xl mx-auto min-h-[250px] bg-muted/50 border border-border/20 rounded-xl shadow-inner mt-6">
+            <div className="p-4 bg-black/80 rounded-t-xl h-full font-mono text-left text-xs md:text-sm text-gray-400 overflow-auto">
+                <pre><code>{codeSnippetBefore}</code></pre>
+                <pre><code className="text-primary">{pastedScript}<span className="animate-ping inline-block">|</span></code></pre>
+                <pre><code>{codeSnippetAfter}</code></pre>
+            </div>
+        </div>
+    );
+};
+
 
 export default function EmbedPage() {
   const { toast } = useToast();
-  const embedCode = '<script src="https://leadplug.app/embed/FORM-ID.js" defer></script>';
+  const embedCode = '<script src="https://leadplug.app/FORM-ID.js" defer></script>';
 
   const handleCopy = () => {
     navigator.clipboard.writeText(embedCode);
@@ -60,14 +109,38 @@ export default function EmbedPage() {
                   <TabsTrigger value="floating">⭥ Flutuante</TabsTrigger>
                   <TabsTrigger value="invisible">👁 Invisível</TabsTrigger>
                 </TabsList>
-                <TabsContent value="embedded" className="mt-4 p-4 border rounded-md min-h-[200px] flex items-center justify-center text-center">
-                  <p className="text-muted-foreground">Seu formulário aparecerá aqui, dentro do layout do seu site.</p>
+                <TabsContent value="embedded" className="mt-4 p-4 border rounded-md min-h-[350px] flex items-center justify-center">
+                   <Card className="w-full max-w-sm shadow-lg">
+                      <CardHeader className="text-center">
+                          <CardTitle>Fale Conosco</CardTitle>
+                          <CardDescription>Envie sua mensagem abaixo.</CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                          <div className="space-y-2">
+                              <Label htmlFor="preview-name">Nome</Label>
+                              <Input id="preview-name" placeholder="Seu nome" disabled />
+                          </div>
+                          <div className="space-y-2">
+                              <Label htmlFor="preview-email">Email</Label>
+                              <Input id="preview-email" type="email" placeholder="seu@email.com" disabled />
+                          </div>
+                      </CardContent>
+                      <CardFooter>
+                          <Button className="w-full" disabled>Enviar</Button>
+                      </CardFooter>
+                  </Card>
                 </TabsContent>
-                <TabsContent value="floating" className="mt-4 p-4 border rounded-md min-h-[200px] flex items-center justify-center text-center">
-                  <p className="text-muted-foreground">Um botão flutuante aparecerá no canto da tela.</p>
+                <TabsContent value="floating" className="mt-4 border rounded-md min-h-[350px] flex items-center justify-center relative bg-muted/20 overflow-hidden">
+                    <div className="w-full h-full absolute top-0 left-0 bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cg%20fill%3D%22%239C9C9C%22%20fill-opacity%3D%220.1%22%20fill-rule%3D%22evenodd%22%3E%3Cpath%20d%3D%22M0%200h40v40H0V0zm20%2020H0v20h20V20zm0-20h20v20H20V0z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E')]"></div>
+                    <p className="text-sm text-center text-muted-foreground mb-16">Seu site aqui...</p>
+                    <Button className="absolute bottom-6 right-6 h-14 w-14 rounded-full shadow-lg glow-effect">
+                        <MessageSquare className="h-7 w-7" />
+                    </Button>
                 </TabsContent>
-                <TabsContent value="invisible" className="mt-4 p-4 border rounded-md min-h-[200px] flex items-center justify-center text-center">
-                   <p className="text-muted-foreground">O formulário é invisível e captura dados automaticamente.</p>
+                <TabsContent value="invisible" className="mt-4 border rounded-md min-h-[350px] flex flex-col items-center justify-center text-center bg-muted/20">
+                    <Loader2 className="h-12 w-12 text-primary animate-spin" />
+                   <p className="mt-4 text-muted-foreground font-medium">Captura automática em ação.</p>
+                   <p className="text-sm text-muted-foreground">O formulário é invisível e captura dados em segundo plano.</p>
                 </TabsContent>
               </Tabs>
             </CardContent>
@@ -125,11 +198,16 @@ export default function EmbedPage() {
                     </Button>
                 </CardContent>
             </Card>
-             <p className="text-center text-sm text-muted-foreground">
-                Cole o script no seu site, landing page ou blog. Os leads já vão começar a chegar no seu painel.
-            </p>
+             <div className="text-center text-sm text-muted-foreground p-4 rounded-lg bg-card/30">
+                <p>
+                    Cole o script no seu site, landing page ou blog. Os leads já vão começar a chegar no seu painel.
+                </p>
+                <HowToInstallAnimation />
+            </div>
         </div>
       </div>
     </div>
   );
 }
+
+    
