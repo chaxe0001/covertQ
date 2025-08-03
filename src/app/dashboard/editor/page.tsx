@@ -71,7 +71,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { cn } from '@/lib/utils';
-import { DndContext, useDraggable, useDroppable, closestCenter, DragEndEvent } from '@dnd-kit/core';
+import { DndContext, useDraggable, useDroppable, closestCenter, DragEndEvent, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Textarea } from '@/components/ui/textarea';
@@ -265,18 +265,18 @@ const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) =>
             ref={setNodeRef} 
             style={style} 
             className="relative group mb-4"
-            onClick={(e) => {
-                e.stopPropagation();
-                onSelect(field)
-            }}
         >
-          <div {...attributes} {...listeners}
+          <div
               className={cn(
                 "p-4 bg-background/20 rounded-lg cursor-pointer transition-all",
                 isSelected ? 'ring-2 ring-primary shadow-lg' : 'hover:bg-background/30'
               )}
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelect(field)
+              }}
             >
-              <div className="w-full space-y-2">
+              <div {...attributes} {...listeners} className="w-full space-y-2 cursor-grab">
                   <div className="flex items-center gap-2">
                     <Label htmlFor={field.id} style={{ fontFamily: styles.bodyFont, color: styles.bodyColor }}>{field.name}</Label>
                   </div>
@@ -301,7 +301,7 @@ const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) =>
 
 const FormCard = ({ formPages, currentPageIndex, onRemoveField, styles, content, onPrevPage, onNextPage, onSelectField, selectedField }) => {
     const { setNodeRef, isOver } = useDroppable({
-        id: 'droppable-form',
+        id: `droppable-form-${currentPageIndex}`,
     });
     
     const formFields = formPages[currentPageIndex]?.fields || [];
@@ -518,7 +518,7 @@ export default function EditorPage() {
   const [isPreview, setIsPreview] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
   const [editingDevice, setEditingDevice] = useState<'pc' | 'mobile'>('pc');
-  const [formPages, setFormPages] = useState<any[]>([ { id: `page-${Date.now()}`, fields: [] } ]);
+  const [formPages, setFormPages] = useState<any[]>([ { id: `page-0`, fields: [] } ]);
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
   const [selectedField, setSelectedField] = useState<any>(null);
 
@@ -536,6 +536,14 @@ export default function EditorPage() {
   );
   
   const currentStyles = styles[editingDevice];
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    })
+  );
 
   useEffect(() => {
     setIsMounted(true);
@@ -555,9 +563,7 @@ export default function EditorPage() {
               const fieldIndex = page.fields.findIndex(f => f.id === fieldId);
               if (fieldIndex !== -1) {
                   page.fields[fieldIndex][key] = value;
-                  if (selectedField?.id === fieldId) {
-                      setSelectedField(prev => ({...prev, [key]: value}));
-                  }
+                  setSelectedField(prev => ({...prev, [key]: value}));
               }
           }
           return newPages;
@@ -566,7 +572,7 @@ export default function EditorPage() {
 
 
   const addPage = () => {
-    setFormPages(pages => [...pages, { id: `page-${Date.now()}`, fields: [] }]);
+    setFormPages(pages => [...pages, { id: `page-${pages.length}`, fields: [] }]);
     setCurrentPageIndex(formPages.length);
     setSelectedField(null);
   };
@@ -605,13 +611,16 @@ export default function EditorPage() {
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-
-    if (active.id === selectedField?.id) {
+    
+    if (!over) return;
+    
+    if (selectedField?.id === active.id) {
        setSelectedField(null);
     }
 
-    if (!over) return;
-    
+    const overId = over.id.toString();
+    const droppableId = `droppable-form-${currentPageIndex}`;
+
     // Handle dropping a new field from the sidebar
     if (active.data.current?.isDraggableField) {
         setFormPages(pages => {
@@ -622,13 +631,13 @@ export default function EditorPage() {
             const fieldData = active.data.current.field;
             const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}-${Math.random()}` };
 
-            const overIsDroppableArea = over.id === 'droppable-form';
-            const overIsSortableItem = page.fields.some(f => f.id === over.id);
+            const overIsDroppableArea = overId === droppableId;
+            const overIsSortableItem = page.fields.some(f => f.id === overId);
 
             if (overIsDroppableArea) {
                 page.fields.push(newField);
             } else if (overIsSortableItem) {
-                const overIndex = page.fields.findIndex((f) => f.id === over.id);
+                const overIndex = page.fields.findIndex((f) => f.id === overId);
                 if (overIndex !== -1) {
                     page.fields.splice(overIndex, 0, newField);
                 }
@@ -639,17 +648,17 @@ export default function EditorPage() {
     }
     
     // Handle reordering fields within the current page
-    if (active.id !== over.id) {
+    if (active.id !== overId) {
        setFormPages(pages => {
             const newPages = JSON.parse(JSON.stringify(pages));
             const page = newPages[currentPageIndex];
             if (!page) return pages;
             
-            const isReorderingOnCurrentPage = page.fields.some(f => f.id === active.id) && page.fields.some(f => f.id === over.id);
+            const isReorderingOnCurrentPage = page.fields.some(f => f.id === active.id) && page.fields.some(f => f.id === overId);
             if(!isReorderingOnCurrentPage) return pages;
 
             const activeIndex = page.fields.findIndex((f) => f.id === active.id);
-            const overIndex = page.fields.findIndex((f) => f.id === over.id);
+            const overIndex = page.fields.findIndex((f) => f.id === overId);
 
             if (activeIndex > -1 && overIndex > -1) {
                 page.fields = arrayMove(page.fields, activeIndex, overIndex);
@@ -734,7 +743,7 @@ export default function EditorPage() {
   return (
     <DndContext 
         onDragEnd={handleDragEnd}
-        collisionDetection={closestCenter}
+        sensors={sensors}
     >
     <div className="flex h-screen bg-background">
       <aside className={cn("w-80 border-r border-border/20 flex-col bg-card", isMobile ? "hidden" : "flex")}>
@@ -990,5 +999,3 @@ export default function EditorPage() {
     </DndContext>
   );
 }
-
-    
