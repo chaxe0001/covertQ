@@ -19,53 +19,53 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { Badge } from '@/components/ui/badge';
 
 const allColumns = {
-  'Campos Básicos': [
+  '👤 Informações Pessoais': [
     { id: 'name', label: 'Nome completo' },
     { id: 'email', label: 'Email' },
     { id: 'phone', label: 'Telefone' },
     { id: 'cpfCnpj', label: 'CPF / CNPJ' },
     { id: 'job', label: 'Cargo / profissão' },
+  ],
+  '📝 Campos de Texto': [
     { id: 'message', label: 'Mensagem longa' },
-    { id: 'shortText', label: 'Texto curto' },
+    { id: 'shortText', label: 'Texto curto personalizado' },
     { id: 'number', label: 'Número' },
   ],
-  'Campos de Arquivo e Mídia': [
+  '📂 Uploads e Mídia': [
     { id: 'file', label: 'Upload de arquivos' },
     { id: 'image', label: 'Imagem' },
     { id: 'audio', label: 'Gravação de áudio' },
     { id: 'video', label: 'Gravação de vídeo' },
     { id: 'link', label: 'Link (URL externa)' },
   ],
-  'Campos de Escolha / Interação': [
-    { id: 'radio', label: 'Escolha única' },
-    { id: 'checkbox', label: 'Múltipla escolha' },
+  '🎛️ Escolhas e Interações': [
+    { id: 'radio', label: 'Radio (escolha única)' },
+    { id: 'checkbox', label: 'Checkbox (múltipla escolha)' },
     { id: 'select', label: 'Select dropdown' },
     { id: 'rating', label: 'Avaliação' },
     { id: 'slider', label: 'Slider' },
   ],
-  'Campos de Tempo': [
+  '📅 Campos de Tempo': [
     { id: 'date', label: 'Data' },
     { id: 'time', label: 'Hora' },
-    { id: 'datetime', label: 'Data e hora' },
+    { id: 'datetime', label: 'Data e hora combinadas' },
     { id: 'duration', label: 'Duração' },
   ],
-  'Campos Visuais': [
-      { id: 'signature', label: 'Assinatura' },
-      { id: 'color', label: 'Seletor de cor' },
+  '✍️ Interação Visual': [
+    { id: 'signature', label: 'Assinatura' },
+    { id: 'color', label: 'Cor' },
   ],
-  'Campos Automáticos / Invisíveis': [
+  '🌍 Captura Automática': [
     { id: 'ip', label: 'IP do visitante' },
-    { id: 'location', label: 'Localização geográfica' },
-    { id: 'referrer', label: 'Referrer (URL anterior)' },
+    { id: 'referrer', label: 'Referrer' },
     { id: 'originPage', label: 'Página de origem' },
     { id: 'browserOs', label: 'Navegador e SO' },
     { id: 'userAgent', label: 'User Agent' },
     { id: 'timeOnPage', label: 'Tempo na página' },
-    { id: 'utm', label: 'Parâmetros UTM' },
     { id: 'sessionId', label: 'ID de sessão' },
-    { id: 'visitorType', label: 'Visitante novo/recorrente' },
+    { id: 'visitorType', label: 'Visitante novo ou recorrente' },
   ],
-   'Campos de Controle': [
+  '🔒 Campos de Controle Internos': [
     { id: 'hiddenField', label: 'Campo oculto' },
     { id: 'honeypot', label: 'Campo anti-spam' },
     { id: 'campaignKey', label: 'Chave de campanha' },
@@ -76,47 +76,13 @@ const allColumns = {
 
 export default function LeadsPage() {
     const isMobile = useIsMobile();
-    const [columnVisibility, setColumnVisibility] = React.useState({
-        name: true,
-        email: true,
-        ip: true,
-        originPage: true,
-        sentAt: true,
-        phone: false,
-        cpfCnpj: false,
-        job: false,
-        message: false,
-        shortText: false,
-        number: false,
-        file: false,
-        image: false,
-        audio: false,
-        video: false,
-        link: false,
-        radio: false,
-        checkbox: false,
-        select: false,
-        rating: false,
-        slider: false,
-        date: false,
-        time: false,
-        datetime: false,
-        duration: false,
-        signature: false,
-        color: false,
-        location: false,
-        referrer: false,
-        browserOs: false,
-        userAgent: false,
-        timeOnPage: false,
-        utm: false,
-        sessionId: false,
-        visitorType: false,
-        hiddenField: false,
-        honeypot: false,
-        campaignKey: false,
-        formId: false,
-    });
+    const [columnVisibility, setColumnVisibility] = React.useState(
+      Object.values(allColumns).flat().reduce((acc, col) => ({ 
+        ...acc, 
+        // Default visibility settings
+        [col.id]: ['name', 'email', 'ip', 'originPage'].includes(col.id) 
+      }), { sentAt: true })
+    );
 
     const leads = [
         { name: 'Ana Paula', email: 'ana@email.com', ip: '189.10.23.1', originPage: 'simula.funil.com', sentAt: '27/07/2025 11:13' },

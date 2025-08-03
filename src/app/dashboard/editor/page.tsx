@@ -38,6 +38,25 @@ import {
   AlignRight,
   Plus,
   ArrowRight,
+  Mic,
+  SlidersHorizontal,
+  Clock,
+  Timer,
+  Fingerprint,
+  Route,
+  Target,
+  Scan,
+  UserRound,
+  UserCheck,
+  Shield,
+  ShieldAlert,
+  Hash,
+  FileText,
+  Briefcase,
+  Columns,
+  Sparkles,
+  MousePointerClick,
+  Settings2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -61,57 +80,85 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Slider } from '@/components/ui/slider';
 import { useSidebar } from '@/components/ui/sidebar';
+import { Switch } from '@/components/ui/switch';
 
 const fieldGroups = [
-    {
-        name: 'Campos de Contato',
-        icon: User,
-        fields: [
-            { id: 'contact-name', name: 'Nome', icon: User, type: 'text' },
-            { id: 'contact-email', name: 'Email', icon: Mail, type: 'email' },
-            { id: 'contact-phone', name: 'Telefone', icon: Phone, type: 'tel' },
-        ]
-    },
-    {
-        name: 'Campos de Texto',
-        icon: CaseSensitive,
-        fields: [
-            { id: 'text-short', name: 'Texto Curto', icon: CaseSensitive, type: 'text' },
-            { id: 'text-long', name: 'Texto Longo', icon: MessageSquare, type: 'textarea' },
-            { id: 'text-number', name: 'Número', icon: ListOrdered, type: 'number' },
-        ]
-    },
-    {
-        name: 'Campos de Escolha',
-        icon: CheckSquare,
-        fields: [
-            { id: 'choice-single', name: 'Escolha Única', icon: CircleDot, type: 'radio' },
-            { id: 'choice-multiple', name: 'Múltipla Escolha', icon: CheckSquare, type: 'checkbox' },
-            { id: 'choice-dropdown', name: 'Dropdown', icon: ChevronDown, type: 'select' },
-        ]
-    },
-    {
-        name: 'Campos de Mídia',
-        icon: ImageIcon,
-        fields: [
-            { id: 'media-file', name: 'Upload de Arquivo', icon: Paperclip, type: 'file' },
-            { id: 'media-image', name: 'Upload de Imagem', icon: ImageIcon, type: 'file', accept: 'image/*' },
-            { id: 'media-video', name: 'Gravação de Vídeo', icon: VideoIcon, type: 'unsupported' },
-        ]
-    },
-    {
-        name: 'Outros Campos',
-        icon: PlusCircle,
-        fields: [
-            { id: 'other-date', name: 'Data', icon: Calendar, type: 'date' },
-            { id: 'other-rating', name: 'Avaliação', icon: Star, type: 'rating' },
-            { id: 'other-signature', name: 'Assinatura', icon: Signature, type: 'unsupported' },
-            { id: 'other-link', name: 'Link', icon: LinkIcon, type: 'url' },
-        ]
-    }
+  {
+    name: '👤 Informações Pessoais',
+    fields: [
+      { id: 'personal-name', name: 'Nome completo', description: 'Digite seu nome completo', icon: User, type: 'text' },
+      { id: 'personal-email', name: 'Email', description: 'Digite seu endereço de e-mail', icon: Mail, type: 'email' },
+      { id: 'personal-phone', name: 'Telefone', description: 'Informe seu número com DDD', icon: Phone, type: 'tel' },
+      { id: 'personal-id', name: 'CPF / CNPJ', description: 'Digite seu CPF ou CNPJ válido', icon: Fingerprint, type: 'text' },
+      { id: 'personal-job', name: 'Cargo / profissão', description: 'Informe sua profissão ou cargo atual', icon: Briefcase, type: 'text' },
+    ]
+  },
+  {
+    name: '📝 Campos de Texto',
+    fields: [
+      { id: 'text-long', name: 'Mensagem longa', description: 'Escreva sua mensagem, dúvida ou observação', icon: MessageSquare, type: 'textarea' },
+      { id: 'text-short', name: 'Texto curto personalizado', description: 'Digite um texto curto ou palavra-chave', icon: CaseSensitive, type: 'text' },
+      { id: 'text-number', name: 'Número', description: 'Digite um número (ex: idade, quantidade, valor etc.)', icon: ListOrdered, type: 'number' },
+    ]
+  },
+  {
+    name: '📂 Uploads e Mídia',
+    fields: [
+      { id: 'media-file', name: 'Upload de arquivos', description: 'Anexe um arquivo (PDF, DOC, PNG etc.)', icon: Paperclip, type: 'file' },
+      { id: 'media-image', name: 'Imagem', description: 'Envie uma imagem ou tire uma foto agora', icon: ImageIcon, type: 'file', accept: 'image/*' },
+      { id: 'media-audio', name: 'Gravação de áudio', description: 'Grave um áudio diretamente aqui', icon: Mic, type: 'unsupported' },
+      { id: 'media-video', name: 'Gravação de vídeo', description: 'Grave ou envie um vídeo (webcam ou tela)', icon: VideoIcon, type: 'unsupported' },
+      { id: 'media-link', name: 'Link (URL externa)', description: 'Cole aqui o link (ex: site, portfólio, rede social)', icon: LinkIcon, type: 'url' },
+    ]
+  },
+  {
+    name: '🎛️ Escolhas e Interações',
+    fields: [
+      { id: 'choice-radio', name: 'Radio (escolha única)', description: 'Escolha uma opção', icon: CircleDot, type: 'radio' },
+      { id: 'choice-checkbox', name: 'Checkbox (múltipla escolha)', description: 'Marque todas as opções que quiser', icon: CheckSquare, type: 'checkbox' },
+      { id: 'choice-select', name: 'Select dropdown', description: 'Selecione uma opção da lista', icon: ChevronDown, type: 'select' },
+      { id: 'choice-rating', name: 'Avaliação', description: 'Dê uma nota ou avaliação', icon: Star, type: 'rating' },
+      { id: 'choice-slider', name: 'Slider', description: 'Arraste para escolher o valor desejado', icon: SlidersHorizontal, type: 'unsupported' },
+    ]
+  },
+  {
+    name: '📅 Campos de Tempo',
+    fields: [
+      { id: 'time-date', name: 'Data', description: 'Escolha uma data', icon: Calendar, type: 'date' },
+      { id: 'time-hour', name: 'Hora', description: 'Escolha um horário', icon: Clock, type: 'time' },
+      { id: 'time-datetime', name: 'Data e hora combinadas', description: 'Escolha data e hora juntos', icon: Calendar, type: 'datetime-local' },
+      { id: 'time-duration', name: 'Duração', description: 'Informe um intervalo de tempo', icon: Timer, type: 'unsupported' },
+    ]
+  },
+  {
+    name: '✍️ Interação Visual',
+    fields: [
+      { id: 'visual-signature', name: 'Assinatura', description: 'Assine com o dedo ou mouse', icon: Signature, type: 'unsupported' },
+      { id: 'visual-color', name: 'Cor', description: 'Escolha uma cor', icon: Palette, type: 'color' },
+    ]
+  }
 ];
 
-const allFields = fieldGroups.flatMap(g => g.fields);
+const automaticCaptureFields = [
+    { id: 'auto-ip', name: 'IP do visitante', description: 'Capturado automaticamente', icon: Fingerprint },
+    { id: 'auto-referrer', name: 'Referrer', description: 'URL da página anterior (capturado automaticamente)', icon: Route },
+    { id: 'auto-origin', name: 'Página de origem', description: 'URL atual onde está o formulário', icon: Target },
+    { id: 'auto-browser', name: 'Navegador e sistema operacional', description: 'Detectado automaticamente', icon: Scan },
+    { id: 'auto-useragent', name: 'User Agent', description: 'Dispositivo e navegador (capturado automaticamente)', icon: UserRound },
+    { id: 'auto-timeonpage', name: 'Tempo na página', description: 'Calculado automaticamente', icon: Timer },
+    { id: 'auto-sessionid', name: 'ID de sessão', description: 'Gerado automaticamente', icon: Hash },
+    { id: 'auto-visitor-type', name: 'Visitante novo ou recorrente', description: 'Detectado automaticamente', icon: UserCheck },
+];
+
+const internalControlFields = [
+    { id: 'internal-hidden', name: 'Campo oculto', description: 'Usado internamente, invisível ao usuário', icon: Shield },
+    { id: 'internal-honeypot', name: 'Campo anti-spam (honeypot)', description: 'Campo oculto para proteger contra robôs', icon: ShieldAlert },
+    { id: 'internal-campaign', name: 'Chave de campanha ou tag', description: 'Código de rastreio interno', icon: Hash },
+    { id: 'internal-formid', name: 'ID do formulário', description: 'Identificador do formulário', icon: FileText },
+];
+
+
+const allFields = [...fieldGroups.flatMap(g => g.fields), ...internalControlFields];
 
 const DraggableField = ({ field }) => {
     const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
@@ -143,7 +190,7 @@ const DraggableField = ({ field }) => {
 const FormFieldComponent = ({ field, styles }) => {
     const commonProps = {
         id: field.id,
-        placeholder: field.name,
+        placeholder: field.description,
         style: {
             backgroundColor: styles.inputBgColor,
             borderColor: styles.inputBorderColor,
@@ -157,7 +204,7 @@ const FormFieldComponent = ({ field, styles }) => {
             return (
                 <Select>
                     <SelectTrigger id={field.id} style={commonProps.style}>
-                        <SelectValue placeholder={`Selecione ${field.name.toLowerCase()}`} />
+                        <SelectValue placeholder={field.description} />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value="option1">Opção 1</SelectItem>
@@ -366,6 +413,9 @@ export default function EditorPage() {
     description: 'Preencha os campos abaixo para entrar em contato',
     buttonText: 'Enviar Mensagem',
   });
+  const [automaticCaptureSettings, setAutomaticCaptureSettings] = useState(
+    automaticCaptureFields.reduce((acc, field) => ({ ...acc, [field.id]: true }), {})
+  );
   
   const currentStyles = styles[editingDevice];
 
@@ -405,6 +455,10 @@ export default function EditorPage() {
   const handleContentChange = (key, value) => {
     setContent(prev => ({ ...prev, [key]: value }));
   };
+
+  const handleAutomaticCaptureChange = (id, checked) => {
+    setAutomaticCaptureSettings(prev => ({ ...prev, [id]: checked }));
+  }
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -534,19 +588,20 @@ export default function EditorPage() {
     <div className="flex h-screen bg-background">
       <aside className={cn("w-80 border-r border-border/20 flex-col bg-card", isMobile ? "hidden" : "flex")}>
         <Tabs defaultValue="fields" className="w-full flex flex-col flex-1">
-          <TabsList className="grid w-full grid-cols-2 m-2">
-            <TabsTrigger value="fields">Campos</TabsTrigger>
-            <TabsTrigger value="style">Estilo</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-3 m-2">
+            <TabsTrigger value="fields"><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
+            <TabsTrigger value="style"><Palette className="w-4 h-4 mr-2"/> Estilo</TabsTrigger>
+            <TabsTrigger value="capture"><MousePointerClick className="w-4 h-4 mr-2"/> Captura</TabsTrigger>
           </TabsList>
           <TabsContent value="fields" className="flex-1 overflow-y-auto">
              <header className="p-4 border-b border-border/20">
                 <h2 className="text-lg font-semibold">Campos Disponíveis</h2>
                 <p className="text-sm text-muted-foreground">Arraste para adicionar ao seu formulário</p>
              </header>
-             <Accordion type="multiple" defaultValue={['Campos de Contato', 'Campos de Texto']} className="w-full">
+             <Accordion type="multiple" defaultValue={['👤 Informações Pessoais', '📝 Campos de Texto']} className="w-full">
                   {fieldGroups.map(group => (
                       <AccordionItem value={group.name} key={group.name} className="border-b-0 px-2">
-                          <AccordionTrigger className="px-2 py-3 text-sm font-medium hover:no-underline text-muted-foreground">
+                          <AccordionTrigger className="px-2 py-3 text-sm font-medium hover:no-underline">
                              <div className="flex items-center gap-2">{group.name}</div>
                           </AccordionTrigger>
                           <AccordionContent className="pb-3">
@@ -559,6 +614,30 @@ export default function EditorPage() {
                       </AccordionItem>
                   ))}
               </Accordion>
+          </TabsContent>
+          <TabsContent value="capture" className="flex-1 overflow-y-auto p-4 space-y-6">
+                <header className="space-y-1">
+                  <h2 className="text-lg font-semibold">Captura Automática</h2>
+                  <p className="text-sm text-muted-foreground">Escolha quais dados adicionais devem ser capturados sem que o usuário precise preencher.</p>
+                </header>
+                <div className='space-y-4'>
+                    {automaticCaptureFields.map(field => (
+                        <div key={field.id} className="flex items-start justify-between gap-4 p-3 rounded-lg bg-muted/50">
+                            <div className="flex items-start gap-3">
+                                <field.icon className="h-5 w-5 text-muted-foreground mt-0.5" />
+                                <div className="flex-1">
+                                    <Label htmlFor={field.id} className="font-medium">{field.name}</Label>
+                                    <p className="text-xs text-muted-foreground">{field.description}</p>
+                                </div>
+                            </div>
+                            <Switch
+                                id={field.id}
+                                checked={automaticCaptureSettings[field.id]}
+                                onCheckedChange={(checked) => handleAutomaticCaptureChange(field.id, checked)}
+                            />
+                        </div>
+                    ))}
+                </div>
           </TabsContent>
           <TabsContent value="style" className="flex-1 overflow-y-auto p-4 space-y-6">
                 <div className="space-y-4">
