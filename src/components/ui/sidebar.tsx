@@ -263,7 +263,7 @@ const SidebarRail = React.forwardRef<
       )}
       {...props}
     >
-        <div className="absolute left-1/2 top-1/2 -translate-y-1/2 translate-x-1/2 w-8 h-8 flex items-center justify-center rounded-full bg-background border border-border opacity-0 group-hover/sidebar-wrapper:opacity-100 transition-opacity">
+        <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 left-auto w-8 h-8 flex items-center justify-center rounded-full bg-background border border-border opacity-0 group-hover/sidebar-wrapper:opacity-100 transition-opacity">
             <ChevronLeft className={cn("h-4 w-4 transition-transform", !open && "rotate-180")} />
         </div>
     </button>
