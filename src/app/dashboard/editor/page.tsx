@@ -265,16 +265,16 @@ const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) =>
             ref={setNodeRef} 
             style={style} 
             className="relative group mb-4"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect(field);
+            }}
         >
           <div
               className={cn(
                 "p-4 bg-background/20 rounded-lg cursor-pointer transition-all",
                 isSelected ? 'ring-2 ring-primary shadow-lg' : 'hover:bg-background/30'
               )}
-              onClick={(e) => {
-                e.stopPropagation();
-                onSelect(field)
-              }}
             >
               <div {...attributes} {...listeners} className="w-full space-y-2 cursor-grab">
                   <div className="flex items-center gap-2">
@@ -574,6 +574,17 @@ export default function EditorPage() {
   const addPage = () => {
     setFormPages(pages => [...pages, { id: `page-${pages.length}`, fields: [] }]);
     setCurrentPageIndex(formPages.length);
+    setSelectedField(null);
+  };
+  
+  const removePage = (indexToRemove: number) => {
+    if (formPages.length <= 1) return; 
+
+    setFormPages(pages => pages.filter((_, index) => index !== indexToRemove));
+
+    if (currentPageIndex >= indexToRemove) {
+      setCurrentPageIndex(prev => Math.max(0, prev - 1));
+    }
     setSelectedField(null);
   };
 
@@ -964,19 +975,33 @@ export default function EditorPage() {
         </header>
 
         <div className="flex-1 p-4 sm:p-8 overflow-y-auto bg-muted/20" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-4 flex items-center gap-2 overflow-x-auto pb-2">
+             <div className="mb-4 flex items-center gap-2 overflow-x-auto pb-2">
                 {formPages.map((page, index) => (
-                    <Button 
-                        key={page.id} 
-                        variant={index === currentPageIndex ? 'secondary' : 'ghost'}
-                        onClick={() => {
-                            setCurrentPageIndex(index);
-                            setSelectedField(null);
-                        }}
-                        className="flex-shrink-0"
-                    >
-                        Etapa {index + 1}
-                    </Button>
+                    <div key={page.id} className="relative group">
+                        <Button 
+                            variant={index === currentPageIndex ? 'secondary' : 'ghost'}
+                            onClick={() => {
+                                setCurrentPageIndex(index);
+                                setSelectedField(null);
+                            }}
+                            className={cn("flex-shrink-0", formPages.length > 1 ? "pr-8" : "")}
+                        >
+                            Etapa {index + 1}
+                        </Button>
+                        {formPages.length > 1 && (
+                            <Button 
+                                variant="ghost" 
+                                size="icon"
+                                className="absolute top-1/2 -translate-y-1/2 right-0 h-6 w-6 text-muted-foreground hover:text-red-500 opacity-50 group-hover:opacity-100"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    removePage(index);
+                                }}
+                            >
+                                <X className="h-4 w-4" />
+                            </Button>
+                        )}
+                    </div>
                 ))}
                 <Button variant="outline" size="icon" onClick={addPage} className="flex-shrink-0">
                     <Plus className="h-4 w-4" />
@@ -999,3 +1024,5 @@ export default function EditorPage() {
     </DndContext>
   );
 }
+
+    
