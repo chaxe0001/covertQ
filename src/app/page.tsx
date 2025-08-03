@@ -273,7 +273,7 @@ const HowItWorksAnimation = () => {
 export default function Home() {
 
   const handleSelectPlan = (planName: string) => {
-    console.log(`${planName} selected`);
+    console.log(`${planName} selecionado`);
   };
 
   const plans = [
@@ -286,7 +286,7 @@ export default function Home() {
         { icon: Users, text: '30 leads/mês' },
         { icon: BrainCircuit, text: 'Campos essenciais' },
         { icon: RadioTower, text: 'Dashboard básico' },
-        { icon: FileDown, text: 'CSV incluso' },
+        { icon: FileDown, text: 'Exportação CSV inclusa' },
       ],
     },
     {
@@ -424,3 +424,5 @@ export default function Home() {
     </div>
   );
 }
+
+    

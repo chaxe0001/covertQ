@@ -135,7 +135,7 @@ export default function EmbedPage() {
           </Card>
            <Card className="border-border/20 bg-card/30 backdrop-blur-sm">
             <CardHeader>
-              <CardTitle>2. Preview do Formulário</CardTitle>
+              <CardTitle>2. Pré-visualização do Formulário</CardTitle>
               <CardDescription>Veja como seu formulário se parece. Clique no botão flutuante para testar.</CardDescription>
             </CardHeader>
             <CardContent>
@@ -208,7 +208,7 @@ export default function EmbedPage() {
         <div className="space-y-6">
             <Card className="border-border/20 bg-card/30 backdrop-blur-sm">
                 <CardHeader>
-                    <CardTitle>3. Código de Embed</CardTitle>
+                    <CardTitle>3. Código de Incorporação</CardTitle>
                     <CardDescription>Cole este código no HTML do seu site, antes de fechar a tag `&lt;/body&gt;`.</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -249,3 +249,5 @@ export default function EmbedPage() {
     </>
   );
 }
+
+    

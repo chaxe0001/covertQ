@@ -50,7 +50,7 @@ export default function PlansPage() {
   const router = useRouter();
 
   const handleSelectPlan = (planName: string) => {
-    console.log(`${planName} selected`);
+    console.log(`${planName} selecionado`);
     router.push('/registro');
   };
 
@@ -64,7 +64,7 @@ export default function PlansPage() {
         { icon: Users, text: '30 leads/mês' },
         { icon: BrainCircuit, text: 'Campos essenciais' },
         { icon: RadioTower, text: 'Dashboard básico' },
-        { icon: FileDown, text: 'CSV incluso' },
+        { icon: FileDown, text: 'Exportação CSV inclusa' },
       ],
     },
     {
@@ -110,3 +110,5 @@ export default function PlansPage() {
     </div>
   );
 }
+
+    

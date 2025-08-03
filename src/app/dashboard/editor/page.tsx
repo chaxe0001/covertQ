@@ -264,21 +264,20 @@ const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) =>
         <div 
             ref={setNodeRef} 
             style={style} 
-            {...attributes} 
             className="relative group mb-4"
             onClick={(e) => {
                 e.stopPropagation();
                 onSelect(field)
             }}
         >
-            <div 
+          <div {...attributes} {...listeners}
               className={cn(
                 "p-4 bg-background/20 rounded-lg cursor-pointer transition-all",
                 isSelected ? 'ring-2 ring-primary shadow-lg' : 'hover:bg-background/30'
               )}
             >
               <div className="w-full space-y-2">
-                  <div className="flex items-center gap-2" {...listeners}>
+                  <div className="flex items-center gap-2">
                     <Label htmlFor={field.id} style={{ fontFamily: styles.bodyFont, color: styles.bodyColor }}>{field.name}</Label>
                   </div>
                   <FormFieldComponent field={field} styles={styles} />
@@ -421,7 +420,7 @@ const defaultStyles = {
     textAlign: 'center' as 'left' | 'center' | 'right',
 };
 
-const FieldPropertiesPanel = ({ field, onUpdate, onBack }) => {
+const FieldPropertiesPanel = ({ field, onUpdate }) => {
     if (!field) return null;
 
     const handleOptionChange = (index, value) => {
@@ -796,7 +795,6 @@ export default function EditorPage() {
                   <FieldPropertiesPanel 
                     field={selectedField}
                     onUpdate={updateField}
-                    onBack={() => setSelectedField(null)}
                  />
                ) : (
                   <div className="p-4 space-y-6">
@@ -991,3 +989,5 @@ export default function EditorPage() {
     </DndContext>
   );
 }
+
+    
