@@ -202,7 +202,7 @@ const Sidebar = React.forwardRef<
       <aside
         ref={ref}
         className={cn(
-          "transition-all duration-300 ease-in-out hidden md:flex flex-col bg-card border-r border-border",
+          "transition-all duration-300 ease-in-out hidden md:flex flex-col bg-card border-r border-border relative",
           open ? "w-[--sidebar-width]" : "w-[--sidebar-width-icon]",
           className
         )}
@@ -234,7 +234,7 @@ const SidebarTrigger = React.forwardRef<
       }}
       {...props}
     >
-      <PanelLeft />
+      {open ? <PanelLeftClose/> : <PanelLeftOpen/>}
       <span className="sr-only">Alternar Barra Lateral</span>
     </Button>
   )
@@ -256,14 +256,14 @@ const SidebarRail = React.forwardRef<
       onClick={toggleSidebar}
       title="Alternar Barra Lateral"
       className={cn(
-        "absolute inset-y-0 z-20 hidden w-4 transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] after:bg-transparent hover:after:bg-border group-data-[side=left]:right-0 group-data-[side=right]:left-0 sm:flex",
+        "absolute inset-y-0 z-20 hidden w-4 transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] after:bg-transparent hover:after:bg-border right-0 sm:flex",
         "[[data-side=left]_&]:cursor-w-resize [[data-side=right]_&]:cursor-e-resize",
         "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize",
         className
       )}
       {...props}
     >
-        <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 left-auto w-8 h-8 flex items-center justify-center rounded-full bg-background border border-border opacity-0 group-hover/sidebar-wrapper:opacity-100 transition-opacity">
+        <div className="absolute top-1/2 -translate-y-1/2 right-0 translate-x-1/2 w-8 h-8 flex items-center justify-center rounded-full bg-background border border-border opacity-0 group-hover/sidebar-wrapper:opacity-100 transition-opacity">
             <ChevronLeft className={cn("h-4 w-4 transition-transform", !open && "rotate-180")} />
         </div>
     </button>
