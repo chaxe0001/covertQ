@@ -82,8 +82,8 @@ export default function PlansPage() {
         features: [
             { icon: CheckCircle, text: '10 formulários ativos' },
             { icon: CheckCircle, text: '5.000 leads/mês' },
-            { icon: CheckCircle, text: 'Retenção dos leads por 90 dias' },
-            { icon: CheckCircle, text: 'Todos os campos do Starter' },
+            { icon: CheckCircle, text: 'Retenção dos leads por 60 dias' },
+            { icon: CheckCircle, text: 'Todos do Starter' },
             { icon: CheckCircle, text: 'Upload de arquivos, assinatura, slider, áudio' },
             { icon: CheckCircle, text: 'Captura automática de IP, localização, UTM' },
             { icon: CheckCircle, text: 'Notificações por email' },
@@ -99,7 +99,7 @@ export default function PlansPage() {
         features: [
             { icon: CheckCircle, text: 'Formulários ilimitados' },
             { icon: CheckCircle, text: '20.000 leads/mês incluídos' },
-            { icon: CheckCircle, text: 'Retenção dos leads por 6 meses' },
+            { icon: CheckCircle, text: 'Retenção dos leads por 90 dias' },
             { icon: CheckCircle, text: 'Todos os campos desbloqueados' },
             { icon: CheckCircle, text: 'Webhooks e acesso à API' },
             { icon: CheckCircle, text: 'Notificações por email e Slack' },
