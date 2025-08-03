@@ -54,9 +54,6 @@ export function DashboardSidebar() {
                     ScriptLead
                     </span>
                 </Link>
-                <div className="hidden md:block">
-                    <SidebarTrigger />
-                </div>
              </div>
           </SidebarHeader>
           <SidebarContent>
