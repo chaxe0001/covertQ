@@ -210,18 +210,18 @@ const FormFieldComponent = ({ field, styles }) => {
             );
         case 'checkbox':
             return (
-                <div className="space-y-2">
+                <div className="space-y-2 pt-2">
                     {field.options?.map(opt => (
                         <div key={opt.value} className="flex items-center space-x-2">
                             <Checkbox id={`${field.id}-${opt.value}`} />
-                            <label htmlFor={`${field.id}-${opt.value}`} style={{ color: styles.bodyColor }}>{opt.label}</label>
+                            <label htmlFor={`${field.id}-${opt.value}`} style={{ color: styles.bodyColor }} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">{opt.label}</label>
                         </div>
                     ))}
                 </div>
             );
         case 'radio':
             return (
-                <RadioGroup>
+                <RadioGroup className="pt-2">
                      {field.options?.map(opt => (
                         <div key={opt.value} className="flex items-center space-x-2">
                             <RadioGroupItem value={opt.value} id={`${field.id}-${opt.value}`} />
@@ -231,9 +231,9 @@ const FormFieldComponent = ({ field, styles }) => {
                 </RadioGroup>
             );
         case 'rating':
-            return <div className="flex items-center gap-1">{[...Array(field.max || 5)].map((_, i) => <Star key={i} className="h-6 w-6 text-yellow-400" />)}</div>;
+            return <div className="flex items-center gap-1 pt-2">{[...Array(field.max || 5)].map((_, i) => <Star key={i} className="h-6 w-6 text-yellow-400" />)}</div>;
         case 'slider':
-            return <Slider defaultValue={[field.min || 0]} min={field.min || 0} max={field.max || 100} step={field.step || 1} />;
+            return <Slider defaultValue={[field.min || 0]} min={field.min || 0} max={field.max || 100} step={field.step || 1} className="pt-2" />;
         case 'unsupported':
              return (
                 <div className="flex items-center gap-3 p-3 rounded-md bg-muted/20 border-dashed border-border text-muted-foreground">
@@ -277,8 +277,8 @@ const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) =>
                 isSelected ? 'ring-2 ring-primary shadow-lg' : 'hover:bg-background/30'
               )}
             >
-              <div {...listeners} className="w-full space-y-2">
-                  <div className="flex items-center gap-2">
+              <div className="w-full space-y-2">
+                  <div className="flex items-center gap-2" {...listeners}>
                     <Label htmlFor={field.id} style={{ fontFamily: styles.bodyFont, color: styles.bodyColor }}>{field.name}</Label>
                   </div>
                   <FormFieldComponent field={field} styles={styles} />
