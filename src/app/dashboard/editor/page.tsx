@@ -550,7 +550,7 @@ export default function EditorPage() {
       const fieldId = selectedField.id;
       setFormPages(pages => {
           const newPages = JSON.parse(JSON.stringify(pages));
-          const page = newPages.find(p => p.fields.some(f => f.id === fieldId));
+          const page = newPages[currentPageIndex];
           if (page) {
               const fieldIndex = page.fields.findIndex(f => f.id === fieldId);
               if (fieldIndex !== -1) {
@@ -610,9 +610,9 @@ export default function EditorPage() {
        setSelectedField(null);
     }
 
-
     if (!over) return;
     
+    // Handle dropping a new field from the sidebar
     if (active.data.current?.isDraggableField) {
         setFormPages(pages => {
             const newPages = JSON.parse(JSON.stringify(pages));
@@ -638,14 +638,15 @@ export default function EditorPage() {
         return;
     }
     
+    // Handle reordering fields within the current page
     if (active.id !== over.id) {
        setFormPages(pages => {
             const newPages = JSON.parse(JSON.stringify(pages));
             const page = newPages[currentPageIndex];
             if (!page) return pages;
-
-            const isReordering = page.fields.some(f => f.id === active.id);
-            if(!isReordering) return pages;
+            
+            const isReorderingOnCurrentPage = page.fields.some(f => f.id === active.id) && page.fields.some(f => f.id === over.id);
+            if(!isReorderingOnCurrentPage) return pages;
 
             const activeIndex = page.fields.findIndex((f) => f.id === active.id);
             const overIndex = page.fields.findIndex((f) => f.id === over.id);
@@ -713,8 +714,8 @@ export default function EditorPage() {
                               onRemoveField={removeField} 
                               styles={styles[previewDevice]} 
                               content={content} 
-                              onPrevPage={() => setCurrentPageIndex(p => p - 1)}
-                              onNextPage={() => setCurrentPageIndex(p => p + 1)}
+                              onPrevPage={() => setCurrentPageIndex(p => Math.max(0, p - 1))}
+                              onNextPage={() => setCurrentPageIndex(p => Math.min(formPages.length - 1, p + 1))}
                               onSelectField={setSelectedField}
                               selectedField={selectedField}
                           />
