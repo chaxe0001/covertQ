@@ -276,9 +276,8 @@ const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) =>
                 "p-4 bg-background/20 rounded-lg cursor-pointer transition-all",
                 isSelected ? 'ring-2 ring-primary shadow-lg' : 'hover:bg-background/30'
               )}
-              {...listeners}
             >
-              <div className="w-full space-y-2">
+              <div {...listeners} className="w-full space-y-2">
                   <div className="flex items-center gap-2">
                     <Label htmlFor={field.id} style={{ fontFamily: styles.bodyFont, color: styles.bodyColor }}>{field.name}</Label>
                   </div>
@@ -992,5 +991,3 @@ export default function EditorPage() {
     </DndContext>
   );
 }
-
-    
