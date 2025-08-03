@@ -92,7 +92,7 @@ const PlanCard = ({ plan, isPopular, onSelectPlan }) => (
         <span className="text-4xl font-bold">R$ {plan.price}</span>
         <span className="text-muted-foreground">/mês</span>
       </div>
-       {plan.extra && <p className="text-xs text-muted-foreground mt-1">{plan.extra}</p>}
+       {plan.extra && <p className="text-sm font-medium text-foreground mt-2">{plan.extra}</p>}
     </CardHeader>
     <CardContent className="p-8 pt-0">
       <Button className="w-full text-lg h-12 bg-primary/90 hover:bg-primary glow-effect" onClick={() => onSelectPlan(plan.name)}>
@@ -280,56 +280,56 @@ export default function Home() {
 
   const plans = [
     {
-      name: 'Iniciante',
-      price: '19,90',
-      description: 'Para quem está começando a capturar leads de forma profissional.',
-      cta: 'Começar agora',
-      features: [
-        { icon: CheckCircle, text: '2 formulários ativos' },
-        { icon: CheckCircle, text: '500 leads/mês' },
-        { icon: CheckCircle, text: 'Retenção dos leads por 30 dias' },
-        { icon: CheckCircle, text: 'Campos de texto, email, telefone, CPF, radio, checkbox, select, data e hora' },
-        { icon: CheckCircle, text: 'Exportação CSV manual' },
-        { icon: XCircle, text: 'Sem upload de arquivos' },
-        { icon: XCircle, text: 'Sem campos avançados' },
-        { icon: XCircle, text: 'Sem dados automáticos (IP, UTM, etc)' },
-        { icon: XCircle, text: 'Sem notificações' },
-      ],
+        name: 'Iniciante',
+        price: '19,90',
+        description: 'Para quem está começando a capturar leads de forma profissional.',
+        cta: 'Começar agora',
+        features: [
+            { icon: CheckCircle, text: '2 formulários ativos' },
+            { icon: CheckCircle, text: '500 leads/mês' },
+            { icon: CheckCircle, text: 'Retenção dos leads por 30 dias' },
+            { icon: CheckCircle, text: 'Campos de texto, email, telefone, CPF, radio, checkbox, select, data e hora' },
+            { icon: CheckCircle, text: 'Exportação CSV manual' },
+            { icon: XCircle, text: 'Sem upload de arquivos' },
+            { icon: XCircle, text: 'Sem campos avançados' },
+            { icon: XCircle, text: 'Sem dados automáticos (IP, UTM, etc)' },
+            { icon: XCircle, text: 'Sem notificações' },
+        ],
     },
     {
-      name: 'Pro',
-      price: '49,90',
-      description: 'Para sites ativos, capturas frequentes e páginas de vendas.',
-      cta: 'Selecionar Plano Pro',
-      features: [
-        { icon: CheckCircle, text: '10 formulários ativos' },
-        { icon: CheckCircle, text: '5.000 leads/mês' },
-        { icon: CheckCircle, text: 'Retenção dos leads por 90 dias' },
-        { icon: CheckCircle, text: 'Todos os campos do Starter' },
-        { icon: CheckCircle, text: 'Upload de arquivos, assinatura, slider, áudio' },
-        { icon: CheckCircle, text: 'Captura automática de IP, localização, UTM' },
-        { icon: CheckCircle, text: 'Notificações por email' },
-        { icon: CheckCircle, text: 'Suporte padrão' },
-      ],
+        name: 'Pro',
+        price: '49,90',
+        description: 'Para sites ativos, capturas frequentes e páginas de vendas.',
+        cta: 'Selecionar Plano Pro',
+        features: [
+            { icon: CheckCircle, text: '10 formulários ativos' },
+            { icon: CheckCircle, text: '5.000 leads/mês' },
+            { icon: CheckCircle, text: 'Retenção dos leads por 90 dias' },
+            { icon: CheckCircle, text: 'Todos os campos do Starter' },
+            { icon: CheckCircle, text: 'Upload de arquivos, assinatura, slider, áudio' },
+            { icon: CheckCircle, text: 'Captura automática de IP, localização, UTM' },
+            { icon: CheckCircle, text: 'Notificações por email' },
+            { icon: CheckCircle, text: 'Suporte padrão' },
+        ],
     },
     {
-      name: 'Expert',
-      price: '99,90',
-      extra: 'R$ 0,05 por lead adicional',
-      description: 'Para agências, criadores e empresas com alto tráfego.',
-      cta: 'Falar com um especialista',
-      features: [
-        { icon: CheckCircle, text: 'Formulários ilimitados' },
-        { icon: CheckCircle, text: '20.000 leads/mês incluídos' },
-        { icon: CheckCircle, text: 'Retenção dos leads por 6 meses' },
-        { icon: CheckCircle, text: 'Todos os campos desbloqueados' },
-        { icon: CheckCircle, text: 'Webhooks e acesso à API' },
-        { icon: CheckCircle, text: 'Notificações por email e Slack' },
-        { icon: CheckCircle, text: 'Dashboard avançado com filtros' },
-        { icon: CheckCircle, text: 'Suporte prioritário (WhatsApp + email)' },
-      ],
+        name: 'Expert',
+        price: '99,90',
+        extra: 'R$ 0,05 por lead adicional',
+        description: 'Para agências, criadores e empresas com alto tráfego.',
+        cta: 'Falar com um especialista',
+        features: [
+            { icon: CheckCircle, text: 'Formulários ilimitados' },
+            { icon: CheckCircle, text: '20.000 leads/mês incluídos' },
+            { icon: CheckCircle, text: 'Retenção dos leads por 6 meses' },
+            { icon: CheckCircle, text: 'Todos os campos desbloqueados' },
+            { icon: CheckCircle, text: 'Webhooks e acesso à API' },
+            { icon: CheckCircle, text: 'Notificações por email e Slack' },
+            { icon: CheckCircle, text: 'Dashboard avançado com filtros' },
+            { icon: CheckCircle, text: 'Suporte prioritário (WhatsApp + email)' },
+        ],
     },
-  ];
+];
 
   return (
     <div className="relative flex min-h-screen w-full flex-col overflow-hidden text-foreground">
