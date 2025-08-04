@@ -82,6 +82,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Slider } from '@/components/ui/slider';
 import { useSidebar } from '@/components/ui/sidebar';
 import { Switch } from '@/components/ui/switch';
+import { cloneDeep } from 'lodash';
 
 const initialFieldGroups = [
   {
@@ -557,7 +558,7 @@ export default function EditorPage() {
 
       const fieldId = selectedField.id;
       setFormPages(pages => {
-          const newPages = JSON.parse(JSON.stringify(pages));
+          const newPages = cloneDeep(pages);
           const page = newPages[currentPageIndex];
           if (page) {
               const fieldIndex = page.fields.findIndex(f => f.id === fieldId);
@@ -590,7 +591,7 @@ export default function EditorPage() {
 
   const removeField = (fieldId: string) => {
     setFormPages(pages => {
-        const newPages = JSON.parse(JSON.stringify(pages));
+        const newPages = cloneDeep(pages);
         const page = newPages[currentPageIndex];
         if (page) {
             page.fields = page.fields.filter(f => f.id !== fieldId);
@@ -635,7 +636,7 @@ export default function EditorPage() {
     // Handle dropping a new field from the sidebar
     if (active.data.current?.isDraggableField) {
         setFormPages(pages => {
-            const newPages = JSON.parse(JSON.stringify(pages));
+            const newPages = cloneDeep(pages);
             const page = newPages[currentPageIndex];
             if (!page) return pages;
 
@@ -661,7 +662,7 @@ export default function EditorPage() {
     // Handle reordering fields within the current page
     if (active.id !== overId) {
        setFormPages(pages => {
-            const newPages = JSON.parse(JSON.stringify(pages));
+            const newPages = cloneDeep(pages);
             const page = newPages[currentPageIndex];
             if (!page) return pages;
             
