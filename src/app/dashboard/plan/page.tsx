@@ -3,7 +3,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
-import { CheckCircle, Flame, XCircle } from 'lucide-react';
+import { CheckCircle, Flame, XCircle, BarChart2, Database, FileUp, Cpu, Bell, Bot, BarChart, FileDigit, DatabaseZap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -34,8 +34,8 @@ const PlanCard = ({ plan, isCurrent, isPopular }) => (
        <ul className="space-y-3 text-sm">
         {plan.features.map((feature, index) => (
           <li key={index} className="flex items-start gap-3">
-            <CheckCircle className="h-5 w-5 text-primary mt-0.5 shrink-0" />
-            <span>{feature}</span>
+            <feature.icon className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+            <span>{feature.text}</span>
           </li>
         ))}
       </ul>
@@ -53,57 +53,48 @@ export default function PlanPage() {
     const currentPlanName = 'Pro';
 
     const plans = [
-    {
-        name: 'Iniciante',
-        price: '19,90',
-        description: 'Para quem está começando a capturar leads de forma profissional.',
-        cta: 'Começar agora',
-        features: [
-            '2 formulários ativos',
-            '500 leads/mês',
-            'Retenção dos leads por 30 dias',
-            'Campos permitidos: Texto, email, telefone, CPF, Radio, checkbox, select, Data e hora',
-            'Exportação: CSV manual',
-            'Sem upload de arquivos',
-            'Sem campos avançados',
-            'Sem dados automáticos (IP, UTM, localização)',
-            'Sem notificações',
-        ],
-    },
-    {
-        name: 'Pro',
-        price: '49,90',
-        extra: 'R$ 0,10 por lead adicional',
-        description: 'Para sites ativos, capturas frequentes e páginas de vendas.',
-        cta: 'Selecionar Plano Pro',
-        features: [
-            '10 formulários ativos',
-            '5.000 leads/mês',
-            'Retenção dos leads por 60 dias',
-            'Campos permitidos: Todos do Starter, Upload de arquivos, Assinatura, slider, gravação de áudio',
-            'Exportação: CSV avançado',
-            'Recursos: Captura automática de IP, localização, UTM, Notificações por email',
-            'Suporte padrão',
-        ],
-    },
-    {
-        name: 'Expert',
-        price: '99,90',
-        extra: 'R$ 0,05 por lead adicional',
-        description: 'Para agências, criadores e empresas com alto tráfego.',
-        cta: 'Selecionar Plano Expert',
-        features: [
-            'Formulários ilimitados',
-            '20.000 leads/mês incluídos',
-            'Retenção dos leads por 90 dias',
-            'Campos permitidos: Todos desbloqueados',
-            'Exportação: completa',
-            'Recursos: IP, UTM, referrer, localização, tempo de sessão, Webhooks + API, Notificações (email, Slack)',
-            'Dashboard avançado com filtros',
-            'Suporte prioritário (WhatsApp + email)',
-        ],
-    },
-];
+        {
+            name: 'Iniciante',
+            price: '19,90',
+            description: 'Para quem está começando a capturar leads de forma profissional.',
+            cta: 'Começar agora',
+            features: [
+                { icon: BarChart, text: '2 formulários ativos' },
+                { icon: FileDigit, text: '500 leads/mês' },
+                { icon: Database, text: 'Retenção dos leads por 30 dias' },
+                { icon: FileUp, text: 'Exportação em CSV' },
+            ],
+        },
+        {
+            name: 'Pro',
+            price: '49,90',
+            extra: 'R$ 0,10 por lead adicional',
+            description: 'Para sites ativos, capturas frequentes e páginas de vendas.',
+            cta: 'Selecionar Plano Pro',
+            features: [
+                { icon: BarChart, text: '10 formulários ativos' },
+                { icon: FileDigit, text: '5.000 leads/mês' },
+                { icon: Database, text: 'Retenção dos leads por 60 dias' },
+                { icon: FileUp, text: 'Upload de arquivos e gravação de áudio' },
+                { icon: Bot, text: 'Captura automática de dados (IP, UTM, etc)' },
+                { icon: Bell, text: 'Notificações por e-mail' },
+            ],
+        },
+        {
+            name: 'Expert',
+            price: '99,90',
+            extra: 'R$ 0,05 por lead adicional',
+            description: 'Para agências, criadores e empresas com alto tráfego.',
+            cta: 'Selecionar Plano Expert',
+            features: [
+                { icon: BarChart2, text: 'Formulários ilimitados' },
+                { icon: FileDigit, text: '20.000 leads/mês' },
+                { icon: DatabaseZap, text: 'Retenção dos leads por 90 dias' },
+                { icon: Cpu, text: 'Webhooks + Acesso à API' },
+                { icon: Bell, text: 'Notificações avançadas (Slack)' },
+            ],
+        },
+    ];
 
   const currentPlanDetails = plans.find(p => p.name === currentPlanName);
 

@@ -58,6 +58,7 @@ import {
   MousePointerClick,
   Settings2,
   Minus,
+  Search,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -83,6 +84,7 @@ import { Slider } from '@/components/ui/slider';
 import { useSidebar } from '@/components/ui/sidebar';
 import { Switch } from '@/components/ui/switch';
 import { cloneDeep } from 'lodash';
+import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const initialFieldGroups = [
   {
@@ -172,16 +174,25 @@ const DraggableField = ({ field }) => {
     };
 
     return (
-        <div
-            ref={setNodeRef}
-            style={style}
-            {...listeners}
-            {...attributes}
-            className="flex items-center gap-3 p-3 rounded-md bg-muted/50 cursor-grab active:cursor-grabbing border border-transparent hover:border-primary/50 transition-colors"
-        >
-            <field.icon className="h-5 w-5 text-muted-foreground" />
-            <span className="text-sm font-medium">{field.name}</span>
-        </div>
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div
+                ref={setNodeRef}
+                style={style}
+                {...listeners}
+                {...attributes}
+                className="flex items-center gap-3 p-3 rounded-md bg-muted/50 cursor-grab active:cursor-grabbing border border-transparent hover:border-primary/50 transition-colors"
+            >
+                <field.icon className="h-5 w-5 text-muted-foreground" />
+                <span className="text-sm font-medium">{field.name}</span>
+            </div>
+          </TooltipTrigger>
+          <TooltipContent side="right">
+            <p>{field.description}</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
     );
 };
 
@@ -409,8 +420,8 @@ const defaultStyles = {
     titleColor: '#FFFFFF',
     descriptionColor: '#A0A0A0',
     bodyColor: '#FFFFFF',
-    buttonBgColor: '#00FFFF',
-    buttonTextColor: '#121212',
+    buttonBgColor: '#8B5CF6',
+    buttonTextColor: '#FFFFFF',
     inputBgColor: '#1F1F1F',
     inputBorderColor: '#444444',
     titleFont: 'Space Grotesk',
@@ -522,6 +533,7 @@ export default function EditorPage() {
   const [formPages, setFormPages] = useState<any[]>([ { id: `page-0`, fields: [] } ]);
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
   const [selectedField, setSelectedField] = useState<any>(null);
+  const [fieldSearch, setFieldSearch] = useState('');
 
   const [styles, setStyles] = useState({
     pc: { ...defaultStyles },
@@ -681,6 +693,20 @@ export default function EditorPage() {
     }
   };
 
+  const filteredFieldGroups = React.useMemo(() => {
+    if (!fieldSearch) {
+      return initialFieldGroups;
+    }
+    return initialFieldGroups
+      .map(group => {
+        const filteredFields = group.fields.filter(field =>
+          field.name.toLowerCase().includes(fieldSearch.toLowerCase())
+        );
+        return { ...group, fields: filteredFields };
+      })
+      .filter(group => group.fields.length > 0);
+  }, [fieldSearch]);
+
   if (isPreview) {
       return (
         <div className="flex flex-col h-screen bg-muted/30">
@@ -767,12 +793,20 @@ export default function EditorPage() {
               <TabsTrigger value="capture" onClick={() => setSelectedField(null)}><MousePointerClick className="w-4 h-4 mr-2"/> Captura</TabsTrigger>
             </TabsList>
             <TabsContent value="fields" className="flex-1 overflow-y-auto">
-              <header className="p-4 border-b border-border/20">
+              <header className="p-4 border-b border-border/20 space-y-4">
                   <h2 className="text-lg font-semibold">Campos Disponíveis</h2>
-                  <p className="text-sm text-muted-foreground">Arraste para adicionar ao seu formulário</p>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input 
+                      placeholder="Buscar campo..." 
+                      className="pl-10" 
+                      value={fieldSearch}
+                      onChange={(e) => setFieldSearch(e.target.value)}
+                    />
+                  </div>
               </header>
-              <Accordion type="multiple" defaultValue={['👤 Informações Pessoais', '📝 Campos de Texto']} className="w-full">
-                    {initialFieldGroups.map(group => (
+              <Accordion type="multiple" defaultValue={initialFieldGroups.map(g => g.name)} className="w-full">
+                    {filteredFieldGroups.map(group => (
                         <AccordionItem value={group.name} key={group.name} className="border-b-0 px-2">
                             <AccordionTrigger className="px-2 py-3 text-sm font-medium hover:no-underline">
                               <div className="flex items-center gap-2">{group.name}</div>
@@ -786,6 +820,9 @@ export default function EditorPage() {
                             </AccordionContent>
                         </AccordionItem>
                     ))}
+                    {filteredFieldGroups.length === 0 && (
+                      <p className="text-center text-sm text-muted-foreground p-4">Nenhum campo encontrado.</p>
+                    )}
                 </Accordion>
             </TabsContent>
             <TabsContent value="capture" className="flex-1 overflow-y-auto p-4 space-y-6">
@@ -987,7 +1024,7 @@ export default function EditorPage() {
                             }}
                             className={cn("flex-shrink-0", formPages.length > 1 ? "pr-8" : "")}
                         >
-                            Etapa {index + 1}
+                            Etapa {index + 1} de {formPages.length}
                         </Button>
                         {formPages.length > 1 && (
                             <Button 
