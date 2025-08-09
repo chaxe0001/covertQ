@@ -204,7 +204,7 @@ const DraggableField = ({ field }) => {
 };
 
 const FormFieldComponent = ({ field, styles }) => {
-    const [sliderValue, setSliderValue] = useState(field.min || 0);
+    const [sliderValue, setSliderValue] = useState(field.defaultValue || field.min || 0);
 
     const commonProps = {
         id: field.id,
@@ -343,7 +343,6 @@ const FormCard = ({
     selectedFieldId,
     onPageIndexChange,
     onFieldChange,
-    onSelectField,
 }) => {
     const { setNodeRef, isOver } = useDroppable({
         id: `droppable-node-${nodeId}-page-${currentPageIndex}`,
@@ -1013,3 +1012,5 @@ export default function EditorPageWrapper() {
     </ReactFlowProvider>
   )
 }
+
+    
