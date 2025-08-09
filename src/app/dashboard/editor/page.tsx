@@ -92,6 +92,9 @@ import ReactFlow, {
   Controls,
   Background,
   Node,
+  addEdge,
+  Connection,
+  Edge,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 
@@ -329,19 +332,46 @@ const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) =>
     );
 };
 
-const FormCard = ({ formPages, currentPageIndex, onRemoveField, styles, content, onPrevPage, onNextPage, onSelectField, selectedField }) => {
+const FormCard = ({
+    nodeId,
+    formPages,
+    currentPageIndex,
+    styles,
+    content,
+    selectedFieldId,
+    onPageIndexChange,
+    onFieldChange,
+    onSelectField,
+}) => {
     const { setNodeRef, isOver } = useDroppable({
-        id: `droppable-form-${currentPageIndex}`,
+        id: `droppable-node-${nodeId}-page-${currentPageIndex}`,
     });
     
-    const formFields = formPages[currentPageIndex]?.fields || [];
+    const pageData = formPages[currentPageIndex];
+    if (!pageData) return <div>Página não encontrada</div>;
+
+    const formFields = pageData.fields || [];
+
+    const handleRemoveField = (fieldId: string) => {
+        const newFields = formFields.filter(f => f.id !== fieldId);
+        onFieldChange(newFields);
+    };
+
+    const handleSortEnd = (event: DragEndEvent) => {
+        const { active, over } = event;
+        if (active.id !== over?.id) {
+            const oldIndex = formFields.findIndex(f => f.id === active.id);
+            const newIndex = formFields.findIndex(f => f.id === over.id);
+            onFieldChange(arrayMove(formFields, oldIndex, newIndex));
+        }
+    };
     
     const formStyle = {
         backgroundColor: styles.formBgColor,
         fontFamily: styles.bodyFont,
         padding: `${styles.padding}px`,
         borderRadius: `${styles.borderRadius}px`,
-        maxWidth: '100%' // Changed to 100% to fit node
+        maxWidth: '100%' 
     };
 
     const headerAlignment = {
@@ -367,30 +397,32 @@ const FormCard = ({ formPages, currentPageIndex, onRemoveField, styles, content,
                         <p>Arraste e solte os campos aqui</p>
                     </div>
                 ) : (
-                    <SortableContext items={formFields.map(f => f.id)} strategy={verticalListSortingStrategy}>
-                        <div className="space-y-0">
-                            {formFields.map(field => (
-                                <SortableFormField 
-                                    key={field.id} 
-                                    field={field} 
-                                    onRemove={onRemoveField} 
-                                    styles={styles}
-                                    onSelect={onSelectField}
-                                    isSelected={selectedField?.id === field.id}
-                                />
-                            ))}
-                        </div>
-                    </SortableContext>
+                    <DndContext sensors={useSensors(useSensor(PointerSensor))} onDragEnd={handleSortEnd} collisionDetection={closestCenter}>
+                        <SortableContext items={formFields.map(f => f.id)} strategy={verticalListSortingStrategy}>
+                            <div className="space-y-0">
+                                {formFields.map(field => (
+                                    <SortableFormField 
+                                        key={field.id} 
+                                        field={field} 
+                                        onRemove={handleRemoveField} 
+                                        styles={styles}
+                                        onSelect={(field) => onSelectField(field.id)}
+                                        isSelected={selectedFieldId === field.id}
+                                    />
+                                ))}
+                            </div>
+                        </SortableContext>
+                    </DndContext>
                 )}
             </CardContent>
             <CardFooter className="flex flex-col sm:flex-row items-center gap-2">
                  {!isFirstPage && (
-                    <Button type="button" variant="outline" className="h-12 w-full sm:w-auto" onClick={onPrevPage}>
+                    <Button type="button" variant="outline" className="h-12 w-full sm:w-auto" onClick={() => onPageIndexChange(currentPageIndex - 1)}>
                         Anterior
                     </Button>
                 )}
                 {!isLastPage ? (
-                    <Button type="button" className="w-full h-12" onClick={onNextPage} style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: '9999px' }}>
+                    <Button type="button" className="w-full h-12" onClick={() => onPageIndexChange(currentPageIndex + 1)} style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: '9999px' }}>
                         Próximo <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
                 ) : (
@@ -449,6 +481,24 @@ const defaultStyles = {
     borderRadius: 12,
     textAlign: 'center' as 'left' | 'center' | 'right',
 };
+
+const defaultContent = {
+    title: 'Contato',
+    description: 'Preencha os campos abaixo para entrar em contato',
+    buttonText: 'Enviar Mensagem',
+};
+
+const createNewNodeData = (title: string = 'Nova Etapa') => ({
+    formPages: [{ id: 'page-0', fields: [] }],
+    currentPageIndex: 0,
+    styles: {
+        pc: { ...defaultStyles },
+        mobile: { ...defaultStyles, padding: 8, maxWidth: 100 },
+    },
+    content: { ...defaultContent, title },
+    selectedFieldId: null,
+});
+
 
 const FieldPropertiesPanel = ({ field, onUpdate }) => {
     if (!field) return null;
@@ -542,10 +592,10 @@ const FieldPropertiesPanel = ({ field, onUpdate }) => {
 };
 
 // Node component for React Flow
-const FormNode = ({ data }) => {
+const FormNode = ({ data, id }) => {
   return (
     <div className="w-[500px]">
-      <FormCard {...data} />
+      <FormCard {...data} nodeId={id} />
     </div>
   );
 };
@@ -560,26 +610,12 @@ const EditorInner = () => {
   const [isPreview, setIsPreview] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
   const [editingDevice, setEditingDevice] = useState<'pc' | 'mobile'>('pc');
-  
-  const [formPages, setFormPages] = useState<any[]>([ { id: `page-0`, fields: [] } ]);
-  const [currentPageIndex, setCurrentPageIndex] = useState(0);
-  const [selectedField, setSelectedField] = useState<any>(null);
-  const [fieldSearch, setFieldSearch] = useState('');
 
-  const [styles, setStyles] = useState({
-    pc: { ...defaultStyles },
-    mobile: { ...defaultStyles, padding: 8, maxWidth: 100 },
-  });
-  const [content, setContent] = useState({
-    title: 'Contato',
-    description: 'Preencha os campos abaixo para entrar em contato',
-    buttonText: 'Enviar Mensagem',
-  });
-  const [automaticCaptureSettings, setAutomaticCaptureSettings] = useState(
-    automaticCaptureFields.reduce((acc, field) => ({ ...acc, [field.id]: true }), {})
-  );
-  
-  const currentStyles = styles[editingDevice];
+  const [nodes, setNodes, onNodesChange] = useNodesState<Node[]>([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge[]>([]);
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+
+  const [fieldSearch, setFieldSearch] = useState('');
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -590,190 +626,138 @@ const EditorInner = () => {
   );
 
   useEffect(() => {
+    // Initialize with one node
+    if (nodes.length === 0) {
+        setNodes([{
+            id: 'node-1',
+            type: 'form',
+            position: { x: 100, y: 50 },
+            data: createNewNodeData('Etapa Inicial'),
+        }]);
+    }
+  }, []);
+  
+  useEffect(() => {
     setIsMounted(true);
     if (isMobile) {
       setOpenMobile(false);
     }
   }, [isMobile, setOpenMobile]);
 
-  const handleNodesChange = useCallback((changes) => {
-    // This is a placeholder. For a real app, you'd use useNodesState.
-    // For now, we only allow dragging.
-  }, []);
+  const onConnect = useCallback(
+    (params: Edge | Connection) => setEdges((eds) => addEdge(params, eds)),
+    [setEdges],
+  );
 
-  const onEdgesChange = useCallback((changes) => {
-    // Placeholder
-  }, []);
-
-  const onConnect = useCallback((params) => {
-    // Placeholder
-  }, []);
-
-  const initialNodes: Node[] = useMemo(() => [
-    { 
-      id: 'form-1', 
-      type: 'form', 
-      position: { x: 100, y: 100 }, 
-      data: {
-        formPages,
-        currentPageIndex,
-        onRemoveField: (fieldId) => removeField(fieldId),
-        styles: styles.pc,
-        content,
-        onPrevPage: () => setCurrentPageIndex(p => Math.max(0, p - 1)),
-        onNextPage: () => setCurrentPageIndex(p => Math.min(formPages.length - 1, p + 1)),
-        onSelectField: (field) => setSelectedField(field),
-        selectedField,
-      } 
-    }
-  ], [formPages, currentPageIndex, styles.pc, content, selectedField]);
-
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
-
-  useEffect(() => {
-    setNodes(initialNodes);
-  }, [initialNodes, setNodes]);
-
-  
-  const updateField = (key, value) => {
-      if (!selectedField) return;
-
-      const fieldId = selectedField.id;
-      setFormPages(pages => {
-          const newPages = cloneDeep(pages);
-          const page = newPages[currentPageIndex];
-          if (page) {
-              const fieldIndex = page.fields.findIndex(f => f.id === fieldId);
-              if (fieldIndex !== -1) {
-                  page.fields[fieldIndex][key] = value;
-                  setSelectedField(prev => ({...prev, [key]: value}));
-              }
-          }
-          return newPages;
-      });
-  };
-
-
-  const addPage = () => {
-    setFormPages(pages => [...pages, { id: `page-${pages.length}`, fields: [] }]);
-    setCurrentPageIndex(formPages.length);
-    setSelectedField(null);
+  const updateNodeData = (nodeId: string, newData: any) => {
+    setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
   };
   
-  const removePage = (indexToRemove: number) => {
-    if (formPages.length <= 1) return; 
-
-    setFormPages(pages => pages.filter((_, index) => index !== indexToRemove));
-
-    if (currentPageIndex >= indexToRemove) {
-      setCurrentPageIndex(prev => Math.max(0, prev - 1));
-    }
-    setSelectedField(null);
-  };
-
-  const removeField = (fieldId: string) => {
-    setFormPages(pages => {
-        const newPages = cloneDeep(pages);
-        const page = newPages[currentPageIndex];
-        if (page) {
-            page.fields = page.fields.filter(f => f.id !== fieldId);
-        }
-        if (selectedField?.id === fieldId) {
-            setSelectedField(null);
-        }
-        return newPages;
-    });
-  };
-
-  const handleStyleChange = (key, value) => {
-    setStyles(prev => ({ 
-        ...prev, 
-        [editingDevice]: {
-            ...prev[editingDevice],
-            [key]: value
-        } 
-    }));
-  };
-  
-  const handleContentChange = (key, value) => {
-    setContent(prev => ({ ...prev, [key]: value }));
+  const updateNodeFieldData = (nodeId, fieldId, key, value) => {
+    setNodes(nds =>
+        nds.map(node => {
+            if (node.id === nodeId) {
+                const newFormPages = cloneDeep(node.data.formPages);
+                const page = newFormPages[node.data.currentPageIndex];
+                if (page) {
+                    const fieldIndex = page.fields.findIndex(f => f.id === fieldId);
+                    if (fieldIndex !== -1) {
+                        page.fields[fieldIndex][key] = value;
+                         // Update selected field in node data as well
+                        const newSelectedField = page.fields[fieldIndex];
+                        return { ...node, data: { ...node.data, formPages: newFormPages, selectedField: newSelectedField } };
+                    }
+                }
+            }
+            return node;
+        })
+    );
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     
-    if (!over) return;
+    if (!over || !active.data.current?.isDraggableField) return;
+
+    const droppableId = over.id.toString();
+    const match = droppableId.match(/droppable-node-(.*?)-page-(.*)/);
     
-    if (selectedField?.id === active.id) {
-       setSelectedField(null);
-    }
+    if (!match) return;
 
-    const overId = over.id.toString();
-    const droppableId = `droppable-form-${currentPageIndex}`;
+    const [, nodeId, pageIndexStr] = match;
+    const pageIndex = parseInt(pageIndexStr, 10);
 
-    // Handle dropping a new field from the sidebar
-    if (active.data.current?.isDraggableField) {
-        setFormPages(pages => {
-            const newPages = cloneDeep(pages);
-            const page = newPages[currentPageIndex];
-            if (!page) return pages;
-
+    setNodes(nds => nds.map(node => {
+        if (node.id === nodeId && node.data.currentPageIndex === pageIndex) {
             const fieldData = active.data.current.field;
             const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}-${Math.random()}` };
-
-            const overIsDroppableArea = overId === droppableId;
-            const overIsSortableItem = page.fields.some(f => f.id === overId);
-
-            if (overIsDroppableArea) {
-                page.fields.push(newField);
-            } else if (overIsSortableItem) {
-                const overIndex = page.fields.findIndex((f) => f.id === overId);
-                if (overIndex !== -1) {
-                    page.fields.splice(overIndex, 0, newField);
-                }
-            }
-            return newPages;
-        });
-        return;
-    }
-    
-    // Handle reordering fields within the current page
-    if (active.id !== overId) {
-       setFormPages(pages => {
-            const newPages = cloneDeep(pages);
-            const page = newPages[currentPageIndex];
-            if (!page) return pages;
             
-            const isReorderingOnCurrentPage = page.fields.some(f => f.id === active.id) && page.fields.some(f => f.id === overId);
-            if(!isReorderingOnCurrentPage) return pages;
+            const newFormPages = cloneDeep(node.data.formPages);
+            const currentPage = newFormPages[pageIndex];
 
-            const activeIndex = page.fields.findIndex((f) => f.id === active.id);
-            const overIndex = page.fields.findIndex((f) => f.id === overId);
-
-            if (activeIndex > -1 && overIndex > -1) {
-                page.fields = arrayMove(page.fields, activeIndex, overIndex);
+            // If dropping on a sortable item, find its index, otherwise add to end
+            const overIsSortableItem = currentPage.fields.some(f => f.id === over.id);
+            if (overIsSortableItem) {
+                const overIndex = currentPage.fields.findIndex((f) => f.id === over.id);
+                currentPage.fields.splice(overIndex, 0, newField);
+            } else {
+                 currentPage.fields.push(newField);
             }
-            
-            return newPages;
-        });
-    }
+
+            return { ...node, data: { ...node.data, formPages: newFormPages } };
+        }
+        return node;
+    }));
   };
-  
+
   const addFormNode = () => {
-    const newNodeId = `form-${nodes.length + 1}`;
+    const newNodeId = `node-${nodes.length + 1}`;
     const lastNode = nodes[nodes.length - 1];
     const newPosition = lastNode 
-        ? { x: lastNode.position.x + 550, y: lastNode.position.y }
+        ? { x: lastNode.position.x, y: lastNode.position.y + 550 } // Position below
         : { x: 100, y: 100 };
 
     const newNode: Node = {
       id: newNodeId,
       type: 'form',
       position: newPosition,
-      data: { ...initialNodes[0].data, title: `Etapa ${nodes.length + 1}` }, // Copy data from first node
+      data: createNewNodeData(`Etapa ${nodes.length + 1}`),
     };
     setNodes((nds) => nds.concat(newNode));
   };
+  
+  useEffect(() => {
+    const onNodeClick = (event, node) => setSelectedNodeId(node.id);
+    const onPaneClick = () => setSelectedNodeId(null);
+
+    // This is a workaround since onNodeClick and onPaneClick are not direct props in React Flow v11 anymore
+    // A better approach would be to manage this within a custom hook or directly in the JSX.
+    // For now, let's pass down a selection handler.
+    setNodes(nds => nds.map(n => ({
+        ...n, 
+        data: { 
+            ...n.data, 
+            onSelectField: (fieldId) => {
+                updateNodeData(n.id, { selectedFieldId: fieldId });
+                setSelectedNodeId(n.id); // Also select the node
+            },
+            onPageIndexChange: (index) => updateNodeData(n.id, { currentPageIndex: index }),
+            onFieldChange: (newFields) => {
+                const newFormPages = cloneDeep(n.data.formPages);
+                newFormPages[n.data.currentPageIndex].fields = newFields;
+                updateNodeData(n.id, { formPages: newFormPages });
+            }
+        }
+    })));
+  }, [setNodes]); // Re-run when nodes array changes, to attach handlers
+
+  const selectedNode = useMemo(() => nodes.find(n => n.id === selectedNodeId), [nodes, selectedNodeId]);
+  
+  const selectedField = useMemo(() => {
+    if (!selectedNode || selectedNode.data.selectedFieldId === null) return null;
+    const page = selectedNode.data.formPages[selectedNode.data.currentPageIndex];
+    return page?.fields.find(f => f.id === selectedNode.data.selectedFieldId);
+  }, [selectedNode]);
 
 
   const filteredFieldGroups = React.useMemo(() => {
@@ -790,72 +774,28 @@ const EditorInner = () => {
       .filter(group => group.fields.length > 0);
   }, [fieldSearch]);
 
-  if (isPreview) {
-      return (
-        <div className="flex flex-col h-screen bg-muted/30">
-             <header className="p-4 flex items-center justify-between z-10 bg-background/20 backdrop-blur-sm border-b border-border/30">
-                <div className="flex items-center gap-4">
-                    <Button
-                        variant={previewDevice === 'pc' ? 'secondary' : 'ghost'}
-                        size="icon"
-                        onClick={() => setPreviewDevice('pc')}
-                        className="h-9 w-9"
-                    >
-                        <Monitor className="h-5 w-5" />
-                    </Button>
-                    <Button
-                        variant={previewDevice === 'mobile' ? 'secondary' : 'ghost'}
-                        size="icon"
-                        onClick={() => setPreviewDevice('mobile')}
-                        className="h-9 w-9"
-                    >
-                        <Smartphone className="h-5 w-5" />
-                    </Button>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setIsPreview(false)}
-                        className="bg-background/80 backdrop-blur-sm"
-                    >
-                        <X className="mr-2 h-4 w-4" /> Voltar ao Editor
-                    </Button>
-                </div>
-            </header>
-            <div className="flex-1 p-4 flex items-center justify-center">
-               <div className={cn(
-                  "transition-all duration-300 ease-in-out flex-shrink-0 shadow-2xl mx-auto",
-                  previewDevice === 'pc'
-                      ? 'w-full max-w-7xl h-full'
-                      : 'w-[390px] h-[844px] border-[14px] border-black rounded-[50px] relative'
-              )}>
-                  {previewDevice === 'mobile' && (
-                      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-8 bg-black rounded-b-2xl z-20">
-                        <div className="w-16 h-2 bg-gray-800 rounded-full mx-auto mt-2"></div>
-                      </div>
-                  )}
-                   <div className={cn(
-                     "w-full h-full",
-                     previewDevice === 'mobile' ? 'rounded-[36px] overflow-hidden' : ''
-                   )}>
-                      <WebsitePreview>
-                          <FormCard 
-                              formPages={formPages} 
-                              currentPageIndex={currentPageIndex} 
-                              onRemoveField={removeField} 
-                              styles={styles[previewDevice]} 
-                              content={content} 
-                              onPrevPage={() => setCurrentPageIndex(p => Math.max(0, p - 1))}
-                              onNextPage={() => setCurrentPageIndex(p => Math.min(formPages.length - 1, p + 1))}
-                              onSelectField={setSelectedField}
-                              selectedField={selectedField}
-                          />
-                      </WebsitePreview>
-                   </div>
-              </div>
-            </div>
-        </div>
-      )
-  }
+  const handleNodeDataChange = (key: string, value: any) => {
+    if (!selectedNode) return;
+    updateNodeData(selectedNode.id, {
+        ...selectedNode.data,
+        content: { ...selectedNode.data.content, [key]: value }
+    });
+  };
+
+  const handleStyleChange = (key: string, value: any) => {
+    if (!selectedNode) return;
+    const newStyles = {
+        ...selectedNode.data.styles,
+        [editingDevice]: {
+            ...selectedNode.data.styles[editingDevice],
+            [key]: value
+        }
+    };
+    updateNodeData(selectedNode.id, { styles: newStyles });
+  };
+  
+  const currentStyles = selectedNode ? selectedNode.data.styles[editingDevice] : defaultStyles;
+  const content = selectedNode ? selectedNode.data.content : defaultContent;
 
   if (!isMounted) {
     return null;
@@ -871,7 +811,7 @@ const EditorInner = () => {
         
           <Tabs defaultValue="fields" className="w-full flex flex-col flex-1">
             <TabsList className="grid w-full grid-cols-2 m-2">
-              <TabsTrigger value="fields" onClick={() => setSelectedField(null)}><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
+              <TabsTrigger value="fields"><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
               <TabsTrigger value="style"><Palette className="w-4 h-4 mr-2"/> Estilo</TabsTrigger>
             </TabsList>
             <TabsContent value="fields" className="flex-1 overflow-y-auto">
@@ -907,12 +847,13 @@ const EditorInner = () => {
             </TabsContent>
             
             <TabsContent value="style" className="flex-1 overflow-y-auto">
-               {selectedField ? (
+               {!selectedNodeId && <div className="p-4 text-center text-muted-foreground">Selecione uma etapa para editar.</div>}
+               {selectedNodeId && selectedField ? (
                   <FieldPropertiesPanel 
                     field={selectedField}
-                    onUpdate={updateField}
+                    onUpdate={(key, value) => updateNodeFieldData(selectedNode.id, selectedField.id, key, value)}
                  />
-               ) : (
+               ) : selectedNodeId && (
                   <div className="p-4 space-y-6">
                       <div className="flex items-center justify-center p-1 bg-muted rounded-lg">
                         <Button variant={editingDevice === 'pc' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => setEditingDevice('pc')}>
@@ -927,15 +868,15 @@ const EditorInner = () => {
                           <div className="space-y-2">
                             <div>
                                   <Label className="text-xs">Título do Formulário</Label>
-                                  <Input type="text" value={content.title} onChange={e => handleContentChange('title', e.target.value)} />
+                                  <Input type="text" value={content.title} onChange={e => handleNodeDataChange('title', e.target.value)} />
                             </div>
                             <div>
                                   <Label className="text-xs">Descrição</Label>
-                                  <Textarea value={content.description} onChange={e => handleContentChange('description', e.target.value)} />
+                                  <Textarea value={content.description} onChange={e => handleNodeDataChange('description', e.target.value)} />
                             </div>
                             <div>
                                   <Label className="text-xs">Texto do Botão</Label>
-                                  <Input type="text" value={content.buttonText} onChange={e => handleContentChange('buttonText', e.target.value)} />
+                                  <Input type="text" value={content.buttonText} onChange={e => handleNodeDataChange('buttonText', e.target.value)} />
                             </div>
                           </div>
                       </StyleControl>
@@ -1009,7 +950,7 @@ const EditorInner = () => {
           </Tabs>
       </aside>
 
-      <main className="flex-1 flex flex-col" onClick={() => selectedField && setSelectedField(null)}>
+      <main className="flex-1 flex flex-col" onClick={() => selectedNodeId && setSelectedNodeId(null)}>
         <header className="flex items-center justify-between p-4 border-b border-border/20 bg-background/50 backdrop-blur-sm sticky top-0 z-20">
           <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
@@ -1040,14 +981,16 @@ const EditorInner = () => {
         <div className="flex-1" onClick={(e) => e.stopPropagation()}>
             <ReactFlowProvider>
                 <ReactFlow
-                nodes={nodes}
-                edges={[]}
-                onNodesChange={onNodesChange}
-                onEdgesChange={onEdgesChange}
-                onConnect={onConnect}
-                nodeTypes={nodeTypes}
-                fitView
-                className="bg-muted/20"
+                    nodes={nodes}
+                    edges={edges}
+                    onNodesChange={onNodesChange}
+                    onEdgesChange={onEdgesChange}
+                    onConnect={onConnect}
+                    onNodeClick={(e, node) => setSelectedNodeId(node.id)}
+                    onPaneClick={() => setSelectedNodeId(null)}
+                    nodeTypes={nodeTypes}
+                    fitView
+                    className="bg-muted/20"
                 >
                 <Background />
                 <Controls />
