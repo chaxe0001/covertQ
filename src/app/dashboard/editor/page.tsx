@@ -198,6 +198,8 @@ const DraggableField = ({ field }) => {
 };
 
 const FormFieldComponent = ({ field, styles }) => {
+    const [sliderValue, setSliderValue] = useState(field.min || 0);
+
     const commonProps = {
         id: field.id,
         placeholder: field.description,
@@ -246,7 +248,21 @@ const FormFieldComponent = ({ field, styles }) => {
         case 'rating':
             return <div className="flex items-center gap-1 pt-2">{[...Array(field.max || 5)].map((_, i) => <Star key={i} className="h-6 w-6 text-yellow-400" />)}</div>;
         case 'slider':
-            return <Slider defaultValue={[field.min || 0]} min={field.min || 0} max={field.max || 100} step={field.step || 1} className="pt-2" />;
+            return (
+                <div className="pt-2">
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="text-sm" style={{color: styles.bodyColor}}>{field.description}</span>
+                      <span className="text-sm font-bold" style={{color: styles.bodyColor}}>{sliderValue}</span>
+                    </div>
+                    <Slider 
+                        defaultValue={[sliderValue]} 
+                        min={field.min || 0} 
+                        max={field.max || 100} 
+                        step={field.step || 1} 
+                        onValueChange={([val]) => setSliderValue(val)}
+                    />
+                </div>
+            );
         case 'unsupported':
              return (
                 <div className="flex items-center gap-3 p-3 rounded-md bg-muted/20 border-dashed border-border text-muted-foreground">
