@@ -559,6 +559,7 @@ const EditorInner = () => {
   const [isMounted, setIsMounted] = useState(false);
   const [isPreview, setIsPreview] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
+  const [editingDevice, setEditingDevice] = useState<'pc' | 'mobile'>('pc');
   
   const [formPages, setFormPages] = useState<any[]>([ { id: `page-0`, fields: [] } ]);
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
