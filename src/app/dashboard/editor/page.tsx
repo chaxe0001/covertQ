@@ -343,7 +343,6 @@ const FormCard = ({
     selectedFieldId,
     onPageIndexChange,
     onFieldChange,
-    onSelectField,
 }) => {
     const { setNodeRef, isOver } = useDroppable({
         id: `droppable-node-${nodeId}-page-${currentPageIndex}`,
@@ -1013,3 +1012,5 @@ export default function EditorPageWrapper() {
     </ReactFlowProvider>
   )
 }
+
+    
