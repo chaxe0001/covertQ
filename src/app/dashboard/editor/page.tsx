@@ -346,8 +346,12 @@ const FormCard = ({
     const { setNodeRef, isOver } = useDroppable({
         id: `droppable-node-${nodeId}-page-${currentPageIndex}`,
     });
-
+    
     const sensors = useSensors(useSensor(PointerSensor));
+
+    if (!formPages || !styles || !content) {
+        return <div>Carregando...</div>; 
+    }
     
     const pageData = formPages[currentPageIndex];
     if (!pageData) return <div>Página não encontrada</div>;
@@ -383,7 +387,7 @@ const FormCard = ({
     }[styles.textAlign] || 'text-center';
 
     const isFirstPage = currentPageIndex === 0;
-    const isLastPage = currentPageIndex === formPages.length - 1;
+    const isLastPage = formPages.length - 1;
 
     return (
         <div ref={setNodeRef} style={formStyle} className={cn("w-full mx-auto transition-all", isOver ? "shadow-lg shadow-primary/20" : "")} onClick={() => onSelectField(null)}>
@@ -491,7 +495,7 @@ const defaultContent = {
 };
 
 const createNewNodeData = (title: string = 'Nova Etapa') => ({
-    formPages: [{ id: 'page-0', fields: [] }],
+    formPages: [{ id: `page-${Date.now()}`, fields: [] }],
     currentPageIndex: 0,
     styles: {
         pc: { ...defaultStyles },
@@ -630,11 +634,12 @@ const EditorInner = () => {
   useEffect(() => {
     // Initialize with one node
     if (nodes.length === 0) {
+        const initialNodeData = createNewNodeData('Etapa Inicial');
         setNodes([{
             id: 'node-1',
             type: 'form',
             position: { x: 100, y: 50 },
-            data: createNewNodeData('Etapa Inicial'),
+            data: initialNodeData,
         }]);
     }
   }, []);
@@ -729,12 +734,6 @@ const EditorInner = () => {
   };
   
   useEffect(() => {
-    const onNodeClick = (event, node) => setSelectedNodeId(node.id);
-    const onPaneClick = () => setSelectedNodeId(null);
-
-    // This is a workaround since onNodeClick and onPaneClick are not direct props in React Flow v11 anymore
-    // A better approach would be to manage this within a custom hook or directly in the JSX.
-    // For now, let's pass down a selection handler.
     setNodes(nds => nds.map(n => ({
         ...n, 
         data: { 
@@ -745,13 +744,18 @@ const EditorInner = () => {
             },
             onPageIndexChange: (index) => updateNodeData(n.id, { currentPageIndex: index }),
             onFieldChange: (newFields) => {
-                const newFormPages = cloneDeep(n.data.formPages);
-                newFormPages[n.data.currentPageIndex].fields = newFields;
-                updateNodeData(n.id, { formPages: newFormPages });
+                setNodes(currentNodes => currentNodes.map(currentNode => {
+                    if (currentNode.id === n.id) {
+                        const newFormPages = cloneDeep(currentNode.data.formPages);
+                        newFormPages[currentNode.data.currentPageIndex].fields = newFields;
+                        return { ...currentNode, data: { ...currentNode.data, formPages: newFormPages }};
+                    }
+                    return currentNode;
+                }));
             }
         }
     })));
-  }, [setNodes]); // Re-run when nodes array changes, to attach handlers
+  }, [setNodes, nodes.length]); // Re-run when nodes array changes, to attach handlers
 
   const selectedNode = useMemo(() => nodes.find(n => n.id === selectedNodeId), [nodes, selectedNodeId]);
   
@@ -778,10 +782,8 @@ const EditorInner = () => {
 
   const handleNodeDataChange = (key: string, value: any) => {
     if (!selectedNode) return;
-    updateNodeData(selectedNode.id, {
-        ...selectedNode.data,
-        content: { ...selectedNode.data.content, [key]: value }
-    });
+    const newContent = { ...selectedNode.data.content, [key]: value };
+    updateNodeData(selectedNode.id, { content: newContent });
   };
 
   const handleStyleChange = (key: string, value: any) => {
@@ -855,7 +857,7 @@ const EditorInner = () => {
                     field={selectedField}
                     onUpdate={(key, value) => updateNodeFieldData(selectedNode.id, selectedField.id, key, value)}
                  />
-               ) : selectedNodeId && (
+               ) : selectedNodeId && selectedNode.data && (
                   <div className="p-4 space-y-6">
                       <div className="flex items-center justify-center p-1 bg-muted rounded-lg">
                         <Button variant={editingDevice === 'pc' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => setEditingDevice('pc')}>
