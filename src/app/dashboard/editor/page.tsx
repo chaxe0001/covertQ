@@ -346,6 +346,8 @@ const FormCard = ({
     const { setNodeRef, isOver } = useDroppable({
         id: `droppable-node-${nodeId}-page-${currentPageIndex}`,
     });
+
+    const sensors = useSensors(useSensor(PointerSensor));
     
     const pageData = formPages[currentPageIndex];
     if (!pageData) return <div>Página não encontrada</div>;
@@ -397,7 +399,7 @@ const FormCard = ({
                         <p>Arraste e solte os campos aqui</p>
                     </div>
                 ) : (
-                    <DndContext sensors={useSensors(useSensor(PointerSensor))} onDragEnd={handleSortEnd} collisionDetection={closestCenter}>
+                    <DndContext sensors={sensors} onDragEnd={handleSortEnd} collisionDetection={closestCenter}>
                         <SortableContext items={formFields.map(f => f.id)} strategy={verticalListSortingStrategy}>
                             <div className="space-y-0">
                                 {formFields.map(field => (
