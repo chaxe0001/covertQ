@@ -758,6 +758,23 @@ const EditorInner = () => {
         });
     }
   };
+  
+  const addFormNode = () => {
+    const newNodeId = `form-${nodes.length + 1}`;
+    const lastNode = nodes[nodes.length - 1];
+    const newPosition = lastNode 
+        ? { x: lastNode.position.x + 550, y: lastNode.position.y }
+        : { x: 100, y: 100 };
+
+    const newNode: Node = {
+      id: newNodeId,
+      type: 'form',
+      position: newPosition,
+      data: { ...initialNodes[0].data, title: `Etapa ${nodes.length + 1}` }, // Copy data from first node
+    };
+    setNodes((nds) => nds.concat(newNode));
+  };
+
 
   const filteredFieldGroups = React.useMemo(() => {
     if (!fieldSearch) {
@@ -1006,6 +1023,9 @@ const EditorInner = () => {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={addFormNode}>
+                <PlusCircle className="mr-2 h-4 w-4" /> Nova Etapa
+            </Button>
             <Button variant="outline" size="sm" onClick={() => setIsPreview(true)}>
                 <Eye className="mr-2 h-4 w-4" /> Visualizar
             </Button>
