@@ -92,9 +92,11 @@ import ReactFlow, {
   Controls,
   Background,
   Node,
-  addEdge,
-  Connection,
   Edge,
+  Connection,
+  addEdge,
+  Handle,
+  Position,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 
@@ -341,7 +343,6 @@ const FormCard = ({
     selectedFieldId,
     onPageIndexChange,
     onFieldChange,
-    onSelectField,
 }) => {
     const { setNodeRef, isOver } = useDroppable({
         id: `droppable-node-${nodeId}-page-${currentPageIndex}`,
@@ -391,6 +392,7 @@ const FormCard = ({
 
     return (
         <div ref={setNodeRef} style={formStyle} className={cn("w-full mx-auto transition-all", isOver ? "shadow-lg shadow-primary/20" : "")} onClick={() => onSelectField(null)}>
+            <Handle type="target" position={Position.Top} className="!bg-primary" />
             <CardHeader className={cn("text-center", headerAlignment)}>
                 <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: '2rem' }}>{content.title}</CardTitle>
                 <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor }}>
@@ -437,6 +439,7 @@ const FormCard = ({
                     </Button>
                 )}
             </CardFooter>
+            <Handle type="source" position={Position.Bottom} className="!bg-primary" />
         </div>
     );
 };
@@ -497,10 +500,7 @@ const defaultContent = {
 const createNewNodeData = (title: string = 'Nova Etapa') => ({
     formPages: [{ id: `page-${Date.now()}`, fields: [] }],
     currentPageIndex: 0,
-    styles: {
-        pc: { ...defaultStyles },
-        mobile: { ...defaultStyles, padding: 8, maxWidth: 100 },
-    },
+    styles: { ...defaultStyles },
     content: { ...defaultContent, title },
     selectedFieldId: null,
 });
@@ -632,17 +632,36 @@ const EditorInner = () => {
   );
 
   useEffect(() => {
-    // Initialize with one node
     if (nodes.length === 0) {
-        const initialNodeData = createNewNodeData('Etapa Inicial');
+        const initialNodeId = 'node-1';
+        const initialNodeData = {
+          ...createNewNodeData('Etapa Inicial'),
+           onSelectField: (fieldId) => {
+              updateNodeData(initialNodeId, { selectedFieldId: fieldId });
+              setSelectedNodeId(initialNodeId);
+          },
+          onPageIndexChange: (index) => updateNodeData(initialNodeId, { currentPageIndex: index }),
+          onFieldChange: (newFields) => {
+              setNodes(currentNodes => currentNodes.map(currentNode => {
+                  if (currentNode.id === initialNodeId) {
+                      const newFormPages = cloneDeep(currentNode.data.formPages);
+                      newFormPages[currentNode.data.currentPageIndex].fields = newFields;
+                      return { ...currentNode, data: { ...currentNode.data, formPages: newFormPages }};
+                  }
+                  return currentNode;
+              }));
+          }
+        };
+
         setNodes([{
-            id: 'node-1',
+            id: initialNodeId,
             type: 'form',
             position: { x: 100, y: 50 },
             data: initialNodeData,
         }]);
+        setSelectedNodeId(initialNodeId);
     }
-  }, []);
+  }, [setNodes]);
   
   useEffect(() => {
     setIsMounted(true);
@@ -670,9 +689,7 @@ const EditorInner = () => {
                     const fieldIndex = page.fields.findIndex(f => f.id === fieldId);
                     if (fieldIndex !== -1) {
                         page.fields[fieldIndex][key] = value;
-                         // Update selected field in node data as well
-                        const newSelectedField = page.fields[fieldIndex];
-                        return { ...node, data: { ...node.data, formPages: newFormPages, selectedField: newSelectedField } };
+                        return { ...node, data: { ...node.data, formPages: newFormPages } };
                     }
                 }
             }
@@ -701,8 +718,9 @@ const EditorInner = () => {
             
             const newFormPages = cloneDeep(node.data.formPages);
             const currentPage = newFormPages[pageIndex];
+            
+            if (!currentPage.fields) currentPage.fields = [];
 
-            // If dropping on a sortable item, find its index, otherwise add to end
             const overIsSortableItem = currentPage.fields.some(f => f.id === over.id);
             if (overIsSortableItem) {
                 const overIndex = currentPage.fields.findIndex((f) => f.id === over.id);
@@ -710,7 +728,8 @@ const EditorInner = () => {
             } else {
                  currentPage.fields.push(newField);
             }
-
+            
+            updateNodeData(nodeId, { selectedFieldId: newField.id });
             return { ...node, data: { ...node.data, formPages: newFormPages } };
         }
         return node;
@@ -721,14 +740,33 @@ const EditorInner = () => {
     const newNodeId = `node-${nodes.length + 1}`;
     const lastNode = nodes[nodes.length - 1];
     const newPosition = lastNode 
-        ? { x: lastNode.position.x, y: lastNode.position.y + 550 } // Position below
+        ? { x: lastNode.position.x, y: lastNode.position.y + 600 } 
         : { x: 100, y: 100 };
+
+    const newNodeData = {
+        ...createNewNodeData(`Etapa ${nodes.length + 1}`),
+        onSelectField: (fieldId) => {
+            updateNodeData(newNodeId, { selectedFieldId: fieldId });
+            setSelectedNodeId(newNodeId);
+        },
+        onPageIndexChange: (index) => updateNodeData(newNodeId, { currentPageIndex: index }),
+        onFieldChange: (newFields) => {
+            setNodes(currentNodes => currentNodes.map(currentNode => {
+                if (currentNode.id === newNodeId) {
+                    const newFormPages = cloneDeep(currentNode.data.formPages);
+                    newFormPages[currentNode.data.currentPageIndex].fields = newFields;
+                    return { ...currentNode, data: { ...currentNode.data, formPages: newFormPages }};
+                }
+                return currentNode;
+            }));
+        }
+    };
 
     const newNode: Node = {
       id: newNodeId,
       type: 'form',
       position: newPosition,
-      data: createNewNodeData(`Etapa ${nodes.length + 1}`),
+      data: newNodeData,
     };
     setNodes((nds) => nds.concat(newNode));
   };
@@ -740,13 +778,16 @@ const EditorInner = () => {
             ...n.data, 
             onSelectField: (fieldId) => {
                 updateNodeData(n.id, { selectedFieldId: fieldId });
-                setSelectedNodeId(n.id); // Also select the node
+                setSelectedNodeId(n.id);
             },
             onPageIndexChange: (index) => updateNodeData(n.id, { currentPageIndex: index }),
             onFieldChange: (newFields) => {
                 setNodes(currentNodes => currentNodes.map(currentNode => {
                     if (currentNode.id === n.id) {
                         const newFormPages = cloneDeep(currentNode.data.formPages);
+                        if (!newFormPages[currentNode.data.currentPageIndex]) {
+                           newFormPages[currentNode.data.currentPageIndex] = {id: `page-${Date.now()}`, fields: []};
+                        }
                         newFormPages[currentNode.data.currentPageIndex].fields = newFields;
                         return { ...currentNode, data: { ...currentNode.data, formPages: newFormPages }};
                     }
@@ -755,7 +796,7 @@ const EditorInner = () => {
             }
         }
     })));
-  }, [setNodes, nodes.length]); // Re-run when nodes array changes, to attach handlers
+  }, [setNodes, nodes.length]);
 
   const selectedNode = useMemo(() => nodes.find(n => n.id === selectedNodeId), [nodes, selectedNodeId]);
   
@@ -788,17 +829,11 @@ const EditorInner = () => {
 
   const handleStyleChange = (key: string, value: any) => {
     if (!selectedNode) return;
-    const newStyles = {
-        ...selectedNode.data.styles,
-        [editingDevice]: {
-            ...selectedNode.data.styles[editingDevice],
-            [key]: value
-        }
-    };
+    const newStyles = { ...selectedNode.data.styles, [key]: value };
     updateNodeData(selectedNode.id, { styles: newStyles });
   };
   
-  const currentStyles = selectedNode ? selectedNode.data.styles[editingDevice] : defaultStyles;
+  const currentStyles = selectedNode ? selectedNode.data.styles : defaultStyles;
   const content = selectedNode ? selectedNode.data.content : defaultContent;
 
   if (!isMounted) {
@@ -826,6 +861,8 @@ const EditorInner = () => {
                     <Input 
                       placeholder="Buscar campo..." 
                       className="pl-10"
+                      value={fieldSearch}
+                      onChange={(e) => setFieldSearch(e.target.value)}
                     />
                   </div>
               </header>
@@ -914,39 +951,34 @@ const EditorInner = () => {
                               <SelectTrigger><SelectValue /></SelectTrigger>
                               <SelectContent>
                                   <SelectItem value="Inter">Inter</SelectItem>
+                                  <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
+                                  <SelectItem value="Poppins">Poppins</SelectItem>
                               </SelectContent>
                           </Select>
                           <Select value={currentStyles.bodyFont} onValueChange={value => handleStyleChange('bodyFont', value)}>
                               <SelectTrigger><SelectValue /></SelectTrigger>
                               <SelectContent>
                                   <SelectItem value="Inter">Inter</SelectItem>
+                                  <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
+                                  <SelectItem value="Poppins">Poppins</SelectItem>
                               </SelectContent>
                           </Select>
                       </StyleControl>
-                      <StyleControl label="Tamanho" icon={Maximize}>
-                          <div className="space-y-1">
+                      <StyleControl label="Espaçamento e Bordas" icon={LayoutPanelLeft}>
+                            <div className="space-y-2">
                               <div className="flex justify-between items-center text-xs">
-                                <Label>Largura Máx.</Label>
-                                <span>{currentStyles.maxWidth}%</span>
-                              </div>
-                              <Slider value={[currentStyles.maxWidth]} onValueChange={([val]) => handleStyleChange('maxWidth', val)} max={100} min={30} step={1} />
-                          </div>
-                          <div className="space-y-1">
-                              <div className="flex justify-between items-center text-xs">
-                                <Label>Bordas</Label>
-                                <span>{currentStyles.borderRadius}px</span>
-                              </div>
-                              <Slider value={[currentStyles.borderRadius]} onValueChange={([val]) => handleStyleChange('borderRadius', val)} max={32} min={0} step={1} />
-                          </div>
-                      </StyleControl>
-                      <StyleControl label="Espaçamento" icon={LayoutPanelLeft}>
-                          <div className="space-y-1">
-                              <div className="flex justify-between items-center text-xs">
-                                <Label>Padding Interno</Label>
-                                <span>{currentStyles.padding}px</span>
+                                  <Label>Padding</Label>
+                                  <span>{currentStyles.padding}px</span>
                               </div>
                               <Slider value={[currentStyles.padding]} onValueChange={([val]) => handleStyleChange('padding', val)} max={64} min={0} step={1} />
-                          </div>
+                            </div>
+                            <div className="space-y-2">
+                                <div className="flex justify-between items-center text-xs">
+                                  <Label>Raio da Borda</Label>
+                                  <span>{currentStyles.borderRadius}px</span>
+                                </div>
+                                <Slider value={[currentStyles.borderRadius]} onValueChange={([val]) => handleStyleChange('borderRadius', val)} max={32} min={0} step={1} />
+                            </div>
                       </StyleControl>
                   </div>
                 )}
@@ -1014,3 +1046,5 @@ export default function EditorPageWrapper() {
     </ReactFlowProvider>
   )
 }
+
+    
