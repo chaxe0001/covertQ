@@ -544,7 +544,7 @@ const FieldPropertiesPanel = ({ field, onUpdate }) => {
 // Node component for React Flow
 const FormNode = ({ data }) => {
   return (
-    <div className="w-[500px] nodrag">
+    <div className="w-[500px]">
       <FormCard {...data} />
     </div>
   );
@@ -1018,19 +1018,21 @@ const EditorInner = () => {
         </header>
 
         <div className="flex-1" onClick={(e) => e.stopPropagation()}>
-            <ReactFlow
-              nodes={nodes}
-              edges={[]}
-              onNodesChange={onNodesChange}
-              onEdgesChange={onEdgesChange}
-              onConnect={onConnect}
-              nodeTypes={nodeTypes}
-              fitView
-              className="bg-muted/20"
-            >
-              <Background />
-              <Controls />
-            </ReactFlow>
+            <ReactFlowProvider>
+                <ReactFlow
+                nodes={nodes}
+                edges={[]}
+                onNodesChange={onNodesChange}
+                onEdgesChange={onEdgesChange}
+                onConnect={onConnect}
+                nodeTypes={nodeTypes}
+                fitView
+                className="bg-muted/20"
+                >
+                <Background />
+                <Controls />
+                </ReactFlow>
+            </ReactFlowProvider>
         </div>
       </main>
     </div>
@@ -1045,3 +1047,5 @@ export default function EditorPageWrapper() {
     </ReactFlowProvider>
   )
 }
+
+    
