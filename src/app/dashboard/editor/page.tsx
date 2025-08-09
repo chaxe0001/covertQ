@@ -1,8 +1,7 @@
 
-
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   ArrowLeft,
   Save,
@@ -86,6 +85,15 @@ import { useSidebar } from '@/components/ui/sidebar';
 import { Switch } from '@/components/ui/switch';
 import { cloneDeep } from 'lodash';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import ReactFlow, {
+  ReactFlowProvider,
+  useNodesState,
+  useEdgesState,
+  Controls,
+  Background,
+  Node,
+} from 'reactflow';
+import 'reactflow/dist/style.css';
 
 const initialFieldGroups = [
   {
@@ -153,13 +161,6 @@ const automaticCaptureFields = [
     { id: 'auto-timeonpage', name: 'Tempo na página', description: 'Calculado automaticamente', icon: Timer },
     { id: 'auto-sessionid', name: 'ID de sessão', description: 'Gerado automaticamente', icon: Hash },
     { id: 'auto-visitor-type', name: 'Visitante novo ou recorrente', description: 'Detectado automaticamente', icon: UserCheck },
-];
-
-const internalControlFields = [
-    { id: 'internal-hidden', name: 'Campo oculto', description: 'Usado internamente, invisível ao usuário', icon: Shield },
-    { id: 'internal-honeypot', name: 'Campo anti-spam (honeypot)', description: 'Campo oculto para proteger contra robôs', icon: ShieldAlert },
-    { id: 'internal-campaign', name: 'Chave de campanha ou tag', description: 'Código de rastreio interno', icon: Hash },
-    { id: 'internal-formid', name: 'ID do formulário', description: 'Identificador do formulário', icon: FileText },
 ];
 
 const DraggableField = ({ field }) => {
@@ -340,7 +341,7 @@ const FormCard = ({ formPages, currentPageIndex, onRemoveField, styles, content,
         fontFamily: styles.bodyFont,
         padding: `${styles.padding}px`,
         borderRadius: `${styles.borderRadius}px`,
-        maxWidth: `${styles.maxWidth}%`
+        maxWidth: '100%' // Changed to 100% to fit node
     };
 
     const headerAlignment = {
@@ -540,13 +541,25 @@ const FieldPropertiesPanel = ({ field, onUpdate }) => {
     );
 };
 
+// Node component for React Flow
+const FormNode = ({ data }) => {
+  return (
+    <div className="w-[500px] nodrag">
+      <FormCard {...data} />
+    </div>
+  );
+};
 
-export default function EditorPage() {
+const nodeTypes = {
+  form: FormNode,
+};
+
+const EditorInner = () => {
   const { isMobile, setOpenMobile } = useSidebar();
   const [isMounted, setIsMounted] = useState(false);
   const [isPreview, setIsPreview] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
-  const [editingDevice, setEditingDevice] = useState<'pc' | 'mobile'>('pc');
+  
   const [formPages, setFormPages] = useState<any[]>([ { id: `page-0`, fields: [] } ]);
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
   const [selectedField, setSelectedField] = useState<any>(null);
@@ -581,6 +594,45 @@ export default function EditorPage() {
       setOpenMobile(false);
     }
   }, [isMobile, setOpenMobile]);
+
+  const onNodesChange = useCallback((changes) => {
+    // This is a placeholder. For a real app, you'd use useNodesState.
+    // For now, we only allow dragging.
+  }, []);
+
+  const onEdgesChange = useCallback((changes) => {
+    // Placeholder
+  }, []);
+
+  const onConnect = useCallback((params) => {
+    // Placeholder
+  }, []);
+
+  const initialNodes: Node[] = useMemo(() => [
+    { 
+      id: 'form-1', 
+      type: 'form', 
+      position: { x: 100, y: 100 }, 
+      data: {
+        formPages,
+        currentPageIndex,
+        onRemoveField: (fieldId) => removeField(fieldId),
+        styles: styles.pc,
+        content,
+        onPrevPage: () => setCurrentPageIndex(p => Math.max(0, p - 1)),
+        onNextPage: () => setCurrentPageIndex(p => Math.min(formPages.length - 1, p + 1)),
+        onSelectField: (field) => setSelectedField(field),
+        selectedField,
+      } 
+    }
+  ], [formPages, currentPageIndex, styles.pc, content, selectedField]);
+
+  const [nodes, setNodes] = useState(initialNodes);
+
+  useEffect(() => {
+    setNodes(initialNodes);
+  }, [initialNodes]);
+
   
   const updateField = (key, value) => {
       if (!selectedField) return;
@@ -645,10 +697,6 @@ export default function EditorPage() {
   const handleContentChange = (key, value) => {
     setContent(prev => ({ ...prev, [key]: value }));
   };
-
-  const handleAutomaticCaptureChange = (id, checked) => {
-    setAutomaticCaptureSettings(prev => ({ ...prev, [id]: checked }));
-  }
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -804,10 +852,9 @@ export default function EditorPage() {
       <aside className={cn("w-80 border-r border-border/20 flex-col bg-card", isMobile ? "hidden" : "flex")}>
         
           <Tabs defaultValue="fields" className="w-full flex flex-col flex-1">
-            <TabsList className="grid w-full grid-cols-3 m-2">
+            <TabsList className="grid w-full grid-cols-2 m-2">
               <TabsTrigger value="fields" onClick={() => setSelectedField(null)}><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
               <TabsTrigger value="style"><Palette className="w-4 h-4 mr-2"/> Estilo</TabsTrigger>
-              <TabsTrigger value="capture" onClick={() => setSelectedField(null)}><MousePointerClick className="w-4 h-4 mr-2"/> Captura</TabsTrigger>
             </TabsList>
             <TabsContent value="fields" className="flex-1 overflow-y-auto">
               <header className="p-4 border-b border-border/20 space-y-4">
@@ -816,9 +863,7 @@ export default function EditorPage() {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input 
                       placeholder="Buscar campo..." 
-                      className="pl-10" 
-                      value={fieldSearch}
-                      onChange={(e) => setFieldSearch(e.target.value)}
+                      className="pl-10"
                     />
                   </div>
               </header>
@@ -842,30 +887,7 @@ export default function EditorPage() {
                     )}
                 </Accordion>
             </TabsContent>
-            <TabsContent value="capture" className="flex-1 overflow-y-auto p-4 space-y-6">
-                  <header className="space-y-1">
-                    <h2 className="text-lg font-semibold">Captura Automática</h2>
-                    <p className="text-sm text-muted-foreground">Escolha quais dados adicionais devem ser capturados sem que o usuário precise preencher.</p>
-                  </header>
-                  <div className='space-y-4'>
-                      {automaticCaptureFields.map(field => (
-                          <div key={field.id} className="flex items-start justify-between gap-4 p-3 rounded-lg bg-muted/50">
-                              <div className="flex items-start gap-3">
-                                  <field.icon className="h-5 w-5 text-muted-foreground mt-0.5" />
-                                  <div className="flex-1">
-                                      <Label htmlFor={field.id} className="font-medium">{field.name}</Label>
-                                      <p className="text-xs text-muted-foreground">{field.description}</p>
-                                  </div>
-                              </div>
-                              <Switch
-                                  id={field.id}
-                                  checked={automaticCaptureSettings[field.id]}
-                                  onCheckedChange={(checked) => handleAutomaticCaptureChange(field.id, checked)}
-                              />
-                          </div>
-                      ))}
-                  </div>
-            </TabsContent>
+            
             <TabsContent value="style" className="flex-1 overflow-y-auto">
                {selectedField ? (
                   <FieldPropertiesPanel 
@@ -929,56 +951,12 @@ export default function EditorPage() {
                               <SelectTrigger><SelectValue /></SelectTrigger>
                               <SelectContent>
                                   <SelectItem value="Inter">Inter</SelectItem>
-                                  <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
-                                  <SelectItem value="Poppins">Poppins</SelectItem>
-                                  <SelectItem value="Lato">Lato</SelectItem>
-                                  <SelectItem value="Lora">Lora</SelectItem>
-                                  <SelectItem value="Roboto Mono">Roboto Mono</SelectItem>
-                                  <SelectItem value="Playfair Display">Playfair Display</SelectItem>
-                                  <SelectItem value="Montserrat">Montserrat</SelectItem>
-                                  <SelectItem value="Oswald">Oswald</SelectItem>
-                                  <SelectItem value="Raleway">Raleway</SelectItem>
-                                  <SelectItem value="Nunito">Nunito</SelectItem>
-                                  <SelectItem value="Merriweather">Merriweather</SelectItem>
-                                  <SelectItem value="Open Sans">Open Sans</SelectItem>
-                                  <SelectItem value="Source Code Pro">Source Code Pro</SelectItem>
-                                  <SelectItem value="Ubuntu">Ubuntu</SelectItem>
-                                  <SelectItem value="PT Sans">PT Sans</SelectItem>
-                                  <SelectItem value="Noto Sans">Noto Sans</SelectItem>
-                                  <SelectItem value="Work Sans">Work Sans</SelectItem>
-                                  <SelectItem value="Bebas Neue">Bebas Neue</SelectItem>
-                                  <SelectItem value="Arimo">Arimo</SelectItem>
-                                  <SelectItem value="Crimson Text">Crimson Text</SelectItem>
-                                  <SelectItem value="Dancing Script">Dancing Script</SelectItem>
-                                  <SelectItem value="system-ui">System UI</SelectItem>
                               </SelectContent>
                           </Select>
                           <Select value={currentStyles.bodyFont} onValueChange={value => handleStyleChange('bodyFont', value)}>
                               <SelectTrigger><SelectValue /></SelectTrigger>
                               <SelectContent>
                                   <SelectItem value="Inter">Inter</SelectItem>
-                                  <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
-                                  <SelectItem value="Poppins">Poppins</SelectItem>
-                                  <SelectItem value="Lato">Lato</SelectItem>
-                                  <SelectItem value="Lora">Lora</SelectItem>
-                                  <SelectItem value="Roboto Mono">Roboto Mono</SelectItem>
-                                  <SelectItem value="Playfair Display">Playfair Display</SelectItem>
-                                  <SelectItem value="Montserrat">Montserrat</SelectItem>
-                                  <SelectItem value="Oswald">Oswald</SelectItem>
-                                  <SelectItem value="Raleway">Raleway</SelectItem>
-                                  <SelectItem value="Nunito">Nunito</SelectItem>
-                                  <SelectItem value="Merriweather">Merriweather</SelectItem>
-                                  <SelectItem value="Open Sans">Open Sans</SelectItem>
-                                  <SelectItem value="Source Code Pro">Source Code Pro</SelectItem>
-                                  <SelectItem value="Ubuntu">Ubuntu</SelectItem>
-                                  <SelectItem value="PT Sans">PT Sans</SelectItem>
-                                  <SelectItem value="Noto Sans">Noto Sans</SelectItem>
-                                  <SelectItem value="Work Sans">Work Sans</SelectItem>
-                                  <SelectItem value="Bebas Neue">Bebas Neue</SelectItem>
-                                  <SelectItem value="Arimo">Arimo</SelectItem>
-                                  <SelectItem value="Crimson Text">Crimson Text</SelectItem>
-                                  <SelectItem value="Dancing Script">Dancing Script</SelectItem>
-                                  <SelectItem value="system-ui">System UI</SelectItem>
                               </SelectContent>
                           </Select>
                       </StyleControl>
@@ -1038,53 +1016,31 @@ export default function EditorPage() {
           </div>
         </header>
 
-        <div className="flex-1 p-4 sm:p-8 overflow-y-auto bg-muted/20" onClick={(e) => e.stopPropagation()}>
-             <div className="mb-4 flex items-center gap-2 overflow-x-auto pb-2">
-                {formPages.map((page, index) => (
-                    <div key={page.id} className="relative group">
-                        <Button 
-                            variant={index === currentPageIndex ? 'secondary' : 'ghost'}
-                            onClick={() => {
-                                setCurrentPageIndex(index);
-                                setSelectedField(null);
-                            }}
-                            className={cn("flex-shrink-0", formPages.length > 1 ? "pr-8" : "")}
-                        >
-                            Etapa {index + 1} de {formPages.length}
-                        </Button>
-                        {formPages.length > 1 && (
-                            <Button 
-                                variant="ghost" 
-                                size="icon"
-                                className="absolute top-1/2 -translate-y-1/2 right-0 h-6 w-6 text-muted-foreground hover:text-red-500 opacity-50 group-hover:opacity-100"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    removePage(index);
-                                }}
-                            >
-                                <X className="h-4 w-4" />
-                            </Button>
-                        )}
-                    </div>
-                ))}
-                <Button variant="outline" size="icon" onClick={addPage} className="flex-shrink-0">
-                    <Plus className="h-4 w-4" />
-                </Button>
-            </div>
-            <FormCard 
-                formPages={formPages} 
-                currentPageIndex={currentPageIndex}
-                onRemoveField={removeField} 
-                styles={styles.pc} 
-                content={content} 
-                onPrevPage={() => setCurrentPageIndex(p => Math.max(0, p - 1))}
-                onNextPage={() => setCurrentPageIndex(p => Math.min(formPages.length - 1, p + 1))}
-                onSelectField={setSelectedField}
-                selectedField={selectedField}
-            />
+        <div className="flex-1" onClick={(e) => e.stopPropagation()}>
+            <ReactFlow
+              nodes={nodes}
+              edges={[]}
+              onNodesChange={onNodesChange}
+              onEdgesChange={onEdgesChange}
+              onConnect={onConnect}
+              nodeTypes={nodeTypes}
+              fitView
+              className="bg-muted/20"
+            >
+              <Background />
+              <Controls />
+            </ReactFlow>
         </div>
       </main>
     </div>
     </DndContext>
   );
+}
+
+export default function EditorPageWrapper() {
+  return (
+    <ReactFlowProvider>
+      <EditorInner />
+    </ReactFlowProvider>
+  )
 }
