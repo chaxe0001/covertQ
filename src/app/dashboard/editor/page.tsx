@@ -967,17 +967,26 @@ export default function EditorPage() {
                       </StyleControl>
                       <StyleControl label="Tamanho" icon={Maximize}>
                           <div className="space-y-1">
-                              <Label className="text-xs">Largura Máx. ({currentStyles.maxWidth}%)</Label>
+                              <div className="flex justify-between items-center text-xs">
+                                <Label>Largura Máx.</Label>
+                                <span>{currentStyles.maxWidth}%</span>
+                              </div>
                               <Slider value={[currentStyles.maxWidth]} onValueChange={([val]) => handleStyleChange('maxWidth', val)} max={100} min={30} step={1} />
                           </div>
                           <div className="space-y-1">
-                              <Label className="text-xs">Bordas ({currentStyles.borderRadius}px)</Label>
+                              <div className="flex justify-between items-center text-xs">
+                                <Label>Bordas</Label>
+                                <span>{currentStyles.borderRadius}px</span>
+                              </div>
                               <Slider value={[currentStyles.borderRadius]} onValueChange={([val]) => handleStyleChange('borderRadius', val)} max={32} min={0} step={1} />
                           </div>
                       </StyleControl>
                       <StyleControl label="Espaçamento" icon={LayoutPanelLeft}>
                           <div className="space-y-1">
-                              <Label className="text-xs">Padding Interno ({currentStyles.padding}px)</Label>
+                              <div className="flex justify-between items-center text-xs">
+                                <Label>Padding Interno</Label>
+                                <span>{currentStyles.padding}px</span>
+                              </div>
                               <Slider value={[currentStyles.padding]} onValueChange={([val]) => handleStyleChange('padding', val)} max={64} min={0} step={1} />
                           </div>
                       </StyleControl>
@@ -1062,5 +1071,3 @@ export default function EditorPage() {
     </DndContext>
   );
 }
-
-    
