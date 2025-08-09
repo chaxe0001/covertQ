@@ -596,7 +596,7 @@ const EditorInner = () => {
     }
   }, [isMobile, setOpenMobile]);
 
-  const onNodesChange = useCallback((changes) => {
+  const handleNodesChange = useCallback((changes) => {
     // This is a placeholder. For a real app, you'd use useNodesState.
     // For now, we only allow dragging.
   }, []);
@@ -628,11 +628,11 @@ const EditorInner = () => {
     }
   ], [formPages, currentPageIndex, styles.pc, content, selectedField]);
 
-  const [nodes, setNodes] = useState(initialNodes);
+  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
 
   useEffect(() => {
     setNodes(initialNodes);
-  }, [initialNodes]);
+  }, [initialNodes, setNodes]);
 
   
   const updateField = (key, value) => {
@@ -1047,5 +1047,3 @@ export default function EditorPageWrapper() {
     </ReactFlowProvider>
   )
 }
-
-    
