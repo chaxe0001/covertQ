@@ -343,6 +343,7 @@ const FormCard = ({
     selectedFieldId,
     onPageIndexChange,
     onFieldChange,
+    onSelectField,
 }) => {
     const { setNodeRef, isOver } = useDroppable({
         id: `droppable-node-${nodeId}-page-${currentPageIndex}`,
@@ -388,11 +389,11 @@ const FormCard = ({
     }[styles.textAlign] || 'text-center';
 
     const isFirstPage = currentPageIndex === 0;
-    const isLastPage = formPages.length - 1;
+    const isLastPage = currentPageIndex === formPages.length - 1;
 
     return (
         <div ref={setNodeRef} style={formStyle} className={cn("w-full mx-auto transition-all", isOver ? "shadow-lg shadow-primary/20" : "")} onClick={() => onSelectField(null)}>
-            <Handle type="target" position={Position.Top} className="!bg-primary" />
+            <Handle type="target" position={Position.Left} className="!bg-primary" />
             <CardHeader className={cn("text-center", headerAlignment)}>
                 <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: '2rem' }}>{content.title}</CardTitle>
                 <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor }}>
@@ -439,7 +440,7 @@ const FormCard = ({
                     </Button>
                 )}
             </CardFooter>
-            <Handle type="source" position={Position.Bottom} className="!bg-primary" />
+            <Handle type="source" position={Position.Right} className="!bg-primary" />
         </div>
     );
 };
@@ -634,34 +635,17 @@ const EditorInner = () => {
   useEffect(() => {
     if (nodes.length === 0) {
         const initialNodeId = 'node-1';
-        const initialNodeData = {
-          ...createNewNodeData('Etapa Inicial'),
-           onSelectField: (fieldId) => {
-              updateNodeData(initialNodeId, { selectedFieldId: fieldId });
-              setSelectedNodeId(initialNodeId);
-          },
-          onPageIndexChange: (index) => updateNodeData(initialNodeId, { currentPageIndex: index }),
-          onFieldChange: (newFields) => {
-              setNodes(currentNodes => currentNodes.map(currentNode => {
-                  if (currentNode.id === initialNodeId) {
-                      const newFormPages = cloneDeep(currentNode.data.formPages);
-                      newFormPages[currentNode.data.currentPageIndex].fields = newFields;
-                      return { ...currentNode, data: { ...currentNode.data, formPages: newFormPages }};
-                  }
-                  return currentNode;
-              }));
-          }
-        };
-
         setNodes([{
             id: initialNodeId,
             type: 'form',
             position: { x: 100, y: 50 },
-            data: initialNodeData,
+            data: {
+              ...createNewNodeData('Etapa Inicial'),
+            },
         }]);
         setSelectedNodeId(initialNodeId);
     }
-  }, [setNodes]);
+  }, []);
   
   useEffect(() => {
     setIsMounted(true);
@@ -740,33 +724,14 @@ const EditorInner = () => {
     const newNodeId = `node-${nodes.length + 1}`;
     const lastNode = nodes[nodes.length - 1];
     const newPosition = lastNode 
-        ? { x: lastNode.position.x, y: lastNode.position.y + 600 } 
+        ? { x: lastNode.position.x, y: lastNode.position.y + 650 } // Increased Y offset
         : { x: 100, y: 100 };
-
-    const newNodeData = {
-        ...createNewNodeData(`Etapa ${nodes.length + 1}`),
-        onSelectField: (fieldId) => {
-            updateNodeData(newNodeId, { selectedFieldId: fieldId });
-            setSelectedNodeId(newNodeId);
-        },
-        onPageIndexChange: (index) => updateNodeData(newNodeId, { currentPageIndex: index }),
-        onFieldChange: (newFields) => {
-            setNodes(currentNodes => currentNodes.map(currentNode => {
-                if (currentNode.id === newNodeId) {
-                    const newFormPages = cloneDeep(currentNode.data.formPages);
-                    newFormPages[currentNode.data.currentPageIndex].fields = newFields;
-                    return { ...currentNode, data: { ...currentNode.data, formPages: newFormPages }};
-                }
-                return currentNode;
-            }));
-        }
-    };
 
     const newNode: Node = {
       id: newNodeId,
       type: 'form',
       position: newPosition,
-      data: newNodeData,
+      data: createNewNodeData(`Etapa ${nodes.length + 1}`),
     };
     setNodes((nds) => nds.concat(newNode));
   };
@@ -853,38 +818,40 @@ const EditorInner = () => {
               <TabsTrigger value="fields"><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
               <TabsTrigger value="style"><Palette className="w-4 h-4 mr-2"/> Estilo</TabsTrigger>
             </TabsList>
-            <TabsContent value="fields" className="flex-1 overflow-y-auto">
-              <header className="p-4 border-b border-border/20 space-y-4">
-                  <h2 className="text-lg font-semibold">Campos Disponíveis</h2>
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input 
-                      placeholder="Buscar campo..." 
-                      className="pl-10"
-                      value={fieldSearch}
-                      onChange={(e) => setFieldSearch(e.target.value)}
-                    />
-                  </div>
-              </header>
-              <Accordion type="multiple" defaultValue={initialFieldGroups.map(g => g.name)} className="w-full">
-                    {filteredFieldGroups.map(group => (
-                        <AccordionItem value={group.name} key={group.name} className="border-b-0 px-2">
-                            <AccordionTrigger className="px-2 py-3 text-sm font-medium hover:no-underline">
-                              <div className="flex items-center gap-2">{group.name}</div>
-                            </AccordionTrigger>
-                            <AccordionContent className="pb-3">
-                              <div className="space-y-2">
-                                {group.fields.map(field => (
-                                    <DraggableField key={field.id} field={field} />
-                                ))}
-                              </div>
-                            </AccordionContent>
-                        </AccordionItem>
-                    ))}
-                    {filteredFieldGroups.length === 0 && (
-                      <p className="text-center text-sm text-muted-foreground p-4">Nenhum campo encontrado.</p>
-                    )}
-                </Accordion>
+            <TabsContent value="fields" className="flex-1 flex flex-col overflow-y-hidden">
+                <div className="p-4 border-b border-border/20 space-y-4 shrink-0">
+                    <h2 className="text-lg font-semibold">Campos Disponíveis</h2>
+                    <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input 
+                            placeholder="Buscar campo..." 
+                            className="pl-10"
+                            value={fieldSearch}
+                            onChange={(e) => setFieldSearch(e.target.value)}
+                        />
+                    </div>
+                </div>
+                <div className="flex-1 overflow-y-auto">
+                    <Accordion type="multiple" defaultValue={initialFieldGroups.map(g => g.name)} className="w-full">
+                        {filteredFieldGroups.map(group => (
+                            <AccordionItem value={group.name} key={group.name} className="border-b-0 px-2">
+                                <AccordionTrigger className="px-2 py-3 text-sm font-medium hover:no-underline">
+                                <div className="flex items-center gap-2">{group.name}</div>
+                                </AccordionTrigger>
+                                <AccordionContent className="pb-3">
+                                <div className="space-y-2">
+                                    {group.fields.map(field => (
+                                        <DraggableField key={field.id} field={field} />
+                                    ))}
+                                </div>
+                                </AccordionContent>
+                            </AccordionItem>
+                        ))}
+                        {filteredFieldGroups.length === 0 && (
+                        <p className="text-center text-sm text-muted-foreground p-4">Nenhum campo encontrado.</p>
+                        )}
+                    </Accordion>
+                </div>
             </TabsContent>
             
             <TabsContent value="style" className="flex-1 overflow-y-auto">
@@ -1046,5 +1013,3 @@ export default function EditorPageWrapper() {
     </ReactFlowProvider>
   )
 }
-
-    
