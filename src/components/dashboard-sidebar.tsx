@@ -64,12 +64,10 @@ export function DashboardSidebar() {
                     <SidebarMenuItem key={item.href}>
                       <Tooltip>
                           <TooltipTrigger asChild>
-                            <Link href={item.href} passHref onClick={handleLinkClick}>
-                                <SidebarMenuButton asChild variant={isActive ? 'secondary' : 'ghost'} className={cn("w-full h-12", isCollapsed ? 'justify-center' : 'justify-start pl-4')}>
-                                    <span>
-                                        <item.icon className="h-5 w-5 shrink-0" />
-                                        <span className={cn(isCollapsed ? "sr-only" : "flex-1 text-left")}>{item.label}</span>
-                                    </span>
+                            <Link href={item.href} onClick={handleLinkClick}>
+                                <SidebarMenuButton variant={isActive ? 'secondary' : 'ghost'} className={cn("w-full h-12", isCollapsed ? 'justify-center' : 'justify-start pl-4')}>
+                                    <item.icon className="h-5 w-5 shrink-0" />
+                                    <span className={cn(isCollapsed ? "sr-only" : "flex-1 text-left")}>{item.label}</span>
                                 </SidebarMenuButton>
                             </Link>
                           </TooltipTrigger>
@@ -86,12 +84,10 @@ export function DashboardSidebar() {
              <SidebarMenuItem>
                 <Tooltip>
                     <TooltipTrigger asChild>
-                        <Link href="/" passHref onClick={handleLinkClick}>
-                            <SidebarMenuButton asChild variant={'ghost'} className={cn("w-full h-12", isCollapsed ? 'justify-center' : 'justify-start pl-4')}>
-                                <span>
-                                    <LogOut className="h-5 w-5 shrink-0" />
-                                    <span className={cn(isCollapsed ? "sr-only" : "flex-1 text-left")}>Sair</span>
-                                </span>
+                        <Link href="/" onClick={handleLinkClick}>
+                            <SidebarMenuButton variant={'ghost'} className={cn("w-full h-12", isCollapsed ? 'justify-center' : 'justify-start pl-4')}>
+                                <LogOut className="h-5 w-5 shrink-0" />
+                                <span className={cn(isCollapsed ? "sr-only" : "flex-1 text-left")}>Sair</span>
                             </SidebarMenuButton>
                         </Link>
                     </TooltipTrigger>
