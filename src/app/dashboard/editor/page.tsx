@@ -402,7 +402,7 @@ const FormCard = ({
     const isLastPage = formPages.length - 1 === currentPageIndex;
 
     return (
-        <div ref={setNodeRef} style={formStyle} className={cn("w-full mx-auto transition-all", isOver ? "shadow-lg shadow-primary/20" : "")} onClick={() => onSelectField(null)}>
+        <div style={formStyle} className={cn("w-full mx-auto transition-all")} onClick={() => onSelectField(null)}>
             <Handle type="target" position={Position.Left} className="!bg-primary" />
             <CardHeader className={cn("text-center", headerAlignment)}>
                 <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: '2rem' }}>{content.title}</CardTitle>
@@ -410,7 +410,7 @@ const FormCard = ({
                   {content.description}
                 </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent ref={setNodeRef} className={cn("space-y-6 min-h-48", isOver ? "shadow-inner shadow-primary/20 bg-primary/5 rounded-lg" : "")}>
                 {formFields.length === 0 ? (
                     <div className="text-center text-muted-foreground py-12 border-2 border-dashed border-border/50 rounded-lg">
                         <p>Arraste e solte os campos aqui</p>
@@ -715,13 +715,7 @@ const EditorInner = () => {
             
             if (!currentPage.fields) currentPage.fields = [];
 
-            const overIsSortableItem = currentPage.fields.some(f => f.id === over.id);
-            if (overIsSortableItem) {
-                const overIndex = currentPage.fields.findIndex((f) => f.id === over.id);
-                currentPage.fields.splice(overIndex, 0, newField);
-            } else {
-                 currentPage.fields.push(newField);
-            }
+            currentPage.fields.push(newField);
             
             updateNodeData(nodeId, { selectedFieldId: newField.id });
             return { ...node, data: { ...node.data, formPages: newFormPages } };
@@ -1069,5 +1063,3 @@ export default function EditorPageWrapper() {
     </div>
   )
 }
-
-    
