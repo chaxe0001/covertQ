@@ -434,11 +434,11 @@ const FormCard = ({
                     </Button>
                 )}
                 {!isLastPage ? (
-                    <Button type="button" className="w-full h-12 rounded-full" onClick={() => onPageIndexChange(currentPageIndex + 1)} style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor }}>
+                    <Button type="button" className="w-full h-12 rounded-full" onClick={() => onPageIndexChange(currentPageIndex + 1)} style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: '9999px' }}>
                         Próximo <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
                 ) : (
-                    <Button type="submit" className="w-full h-12 rounded-full" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor }}>
+                    <Button type="submit" className="w-full h-12 rounded-full" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: '9999px' }}>
                         {content.buttonText}
                     </Button>
                 )}
@@ -617,7 +617,7 @@ const nodeTypes = {
 const EditorInner = () => {
   const { isMobile, setOpenMobile } = useSidebar();
   const [isMounted, setIsMounted] = useState(false);
-  const [isPreview, setIsPreview] = useState(isPreview);
+  const [isPreview, setIsPreview] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
   const [editingDevice, setEditingDevice] = useState<'pc' | 'mobile'>('pc');
 
@@ -816,7 +816,7 @@ const EditorInner = () => {
     <div className="flex h-screen bg-background">
       <aside className={cn("w-80 border-r border-border/20 flex-col bg-card", isMobile ? "hidden" : "flex")}>
         
-          <Tabs defaultValue="fields" className="w-full flex flex-col flex-1 overflow-hidden">
+          <Tabs defaultValue="fields" className="w-full flex flex-col flex-1 overflow-hidden min-h-0">
             <TabsList className="grid w-full grid-cols-2 m-2">
               <TabsTrigger value="fields"><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
               <TabsTrigger value="style"><Palette className="w-4 h-4 mr-2"/> Estilo</TabsTrigger>
