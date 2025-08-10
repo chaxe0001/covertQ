@@ -354,6 +354,8 @@ const FormCard = ({
     onPageIndexChange,
     onFieldChange,
     onSelectField,
+    isLast,
+    isFirst,
 }) => {
     const { setNodeRef, isOver } = useDroppable({
         id: `droppable-node-${nodeId}-page-${currentPageIndex}`,
@@ -398,8 +400,6 @@ const FormCard = ({
         'right': 'text-right'
     }[styles.textAlign] || 'text-center';
 
-    const isFirstPage = currentPageIndex === 0;
-    const isLastPage = formPages.length - 1 === currentPageIndex;
 
     return (
         <div style={formStyle} className={cn("w-full mx-auto transition-all")} onClick={() => onSelectField(null)}>
@@ -434,22 +434,13 @@ const FormCard = ({
                     </DndContext>
                 )}
             </CardContent>
-            <CardFooter className="flex flex-col sm:flex-row items-center gap-2">
-                 {!isFirstPage && (
-                    <Button type="button" variant="outline" className="h-12 w-full sm:w-auto" onClick={() => onPageIndexChange(currentPageIndex - 1)}>
-                        Anterior
-                    </Button>
-                )}
-                {!isLastPage ? (
-                    <Button type="button" className="w-full h-12 rounded-full" onClick={() => onPageIndexChange(currentPageIndex + 1)} style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: '9999px' }}>
-                        Próximo <ArrowRight className="ml-2 h-4 w-4" />
-                    </Button>
-                ) : (
-                    <Button type="submit" className="w-full h-12 rounded-full" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: `${styles.borderRadius}px` }}>
-                        {content.buttonText}
-                    </Button>
-                )}
-            </CardFooter>
+            {isLast && (
+              <CardFooter className="flex flex-col sm:flex-row items-center gap-2">
+                <Button type="submit" className="w-full h-12 rounded-full" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: `${styles.borderRadius}px` }}>
+                    {content.buttonText}
+                </Button>
+              </CardFooter>
+            )}
             <Handle type="source" position={Position.Right} className="!bg-primary" />
         </div>
     );
@@ -655,7 +646,7 @@ const EditorInner = () => {
         }]);
         setSelectedNodeId(initialNodeId);
     }
-  }, []);
+  }, [nodes.length, setNodes]);
   
   useEffect(() => {
     setIsMounted(true);
@@ -805,7 +796,40 @@ const EditorInner = () => {
   const currentStyles = selectedNode ? selectedNode.data.styles : defaultStyles;
   const content = selectedNode ? selectedNode.data.content : defaultContent;
 
-  const nodeToPreview = selectedNode ?? nodes[0];
+  const sortedNodesForPreview = useMemo(() => {
+    if (!nodes.length) return [];
+
+    const nodesById = new Map(nodes.map(node => [node.id, node]));
+    const edgesBySource = new Map<string, Edge[]>();
+    edges.forEach(edge => {
+      if (!edgesBySource.has(edge.source)) edgesBySource.set(edge.source, []);
+      edgesBySource.get(edge.source)!.push(edge);
+    });
+
+    const inDegree = new Map<string, number>(nodes.map(node => [node.id, 0]));
+    edges.forEach(edge => {
+      inDegree.set(edge.target, (inDegree.get(edge.target) || 0) + 1);
+    });
+
+    const queue = nodes.filter(node => inDegree.get(node.id) === 0);
+    const sortedNodes: Node[] = [];
+
+    while (queue.length > 0) {
+      const currentNode = queue.shift()!;
+      sortedNodes.push(currentNode);
+
+      const outgoingEdges = edgesBySource.get(currentNode.id) || [];
+      for (const edge of outgoingEdges) {
+        const targetNodeId = edge.target;
+        inDegree.set(targetNodeId, inDegree.get(targetNodeId)! - 1);
+        if (inDegree.get(targetNodeId) === 0) {
+          queue.push(nodesById.get(targetNodeId)!);
+        }
+      }
+    }
+
+    return sortedNodes.length === nodes.length ? sortedNodes : nodes;
+  }, [nodes, edges]);
 
   if (!isMounted) {
     return null;
@@ -816,7 +840,7 @@ const EditorInner = () => {
         onDragEnd={handleDragEnd}
         sensors={sensors}
     >
-      <div className="flex flex-1 min-h-0">
+      <div className="flex flex-1 min-h-0 w-full h-full">
         <aside className={cn("w-80 border-r border-border/20 flex flex-col bg-card", isMobile ? "hidden" : "flex")}>
             <Tabs defaultValue="fields" className="w-full flex flex-col flex-1 min-h-0">
               <TabsList className="grid w-full grid-cols-2 m-2">
@@ -1032,15 +1056,25 @@ const EditorInner = () => {
           <div className="flex-1 overflow-y-auto -m-6 p-6 bg-muted/20">
              <div
               className={cn(
-                'mx-auto transition-all duration-300',
+                'mx-auto transition-all duration-300 space-y-4',
                 previewDevice === 'pc' ? 'max-w-xl' : 'max-w-sm',
               )}
             >
-              {nodeToPreview && (
-                <div className="p-4 sm:p-8">
-                  <FormCard {...nodeToPreview.data} nodeId={nodeToPreview.id} />
+              {sortedNodesForPreview.map((node, index) => (
+                <div key={node.id} className="p-4 sm:p-8 first:pt-0 last:pb-0">
+                  <FormCard 
+                    {...node.data} 
+                    nodeId={node.id} 
+                    isFirst={index === 0}
+                    isLast={index === sortedNodesForPreview.length - 1}
+                  />
+                  {index < sortedNodesForPreview.length - 1 && (
+                    <div className="flex justify-center">
+                        <ArrowDown className="h-8 w-8 text-muted-foreground my-4" />
+                    </div>
+                  )}
                 </div>
-              )}
+              ))}
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-4">
@@ -1056,7 +1090,7 @@ const EditorInner = () => {
 
 export default function EditorPageWrapper() {
   return (
-    <div className='h-screen overflow-hidden flex flex-col'>
+    <div className='h-screen w-screen overflow-hidden flex flex-col'>
         <ReactFlowProvider>
           <EditorInner />
         </ReactFlowProvider>
