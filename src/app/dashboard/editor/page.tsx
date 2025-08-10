@@ -811,6 +811,8 @@ const EditorInner = () => {
   const currentStyles = selectedNode ? selectedNode.data.styles : defaultStyles;
   const content = selectedNode ? selectedNode.data.content : defaultContent;
 
+  const nodeToPreview = selectedNode ?? nodes[0];
+
   if (!isMounted) {
     return null;
   }
@@ -1040,9 +1042,9 @@ const EditorInner = () => {
                 previewDevice === 'pc' ? 'max-w-xl' : 'max-w-sm',
               )}
             >
-              {selectedNode && (
+              {nodeToPreview && (
                 <div className="p-4 sm:p-8">
-                  <FormCard {...selectedNode.data} nodeId={selectedNode.id} />
+                  <FormCard {...nodeToPreview.data} nodeId={nodeToPreview.id} />
                 </div>
               )}
             </div>
@@ -1067,3 +1069,5 @@ export default function EditorPageWrapper() {
     </div>
   )
 }
+
+    
