@@ -834,7 +834,7 @@ const EditorInner = () => {
                         />
                     </div>
                 </div>
-                <div className="flex-1 overflow-y-auto min-h-0">
+                <div className="flex-1 overflow-y-auto min-h-0 p-2">
                     <Accordion type="multiple" defaultValue={initialFieldGroups.map(g => g.name)} className="w-full">
                         {filteredFieldGroups.map(group => (
                             <AccordionItem value={group.name} key={group.name} className="border-b-0 px-2">
@@ -958,7 +958,7 @@ const EditorInner = () => {
           </Tabs>
       </aside>
 
-      <main className="flex-1 flex flex-col" onClick={() => selectedNodeId && setSelectedNodeId(null)}>
+      <main className="flex-1 flex flex-col min-h-0" onClick={() => selectedNodeId && setSelectedNodeId(null)}>
         <header className="flex items-center justify-between p-4 border-b border-border/20 bg-background/50 backdrop-blur-sm sticky top-0 z-20">
           <div className="flex items-center gap-4">
              <Button variant="outline" size="icon" asChild>
@@ -986,7 +986,7 @@ const EditorInner = () => {
           </div>
         </header>
 
-        <div className="flex-1" onClick={(e) => e.stopPropagation()}>
+        <div className="flex-1 min-h-0" onClick={(e) => e.stopPropagation()}>
             <ReactFlowProvider>
                 <ReactFlow
                     nodes={nodes}
