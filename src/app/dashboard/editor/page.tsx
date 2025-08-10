@@ -355,11 +355,11 @@ const FormCard = ({
     const sensors = useSensors(useSensor(PointerSensor));
 
     if (!formPages || !styles || !content) {
-        return <div>Carregando...</div>; 
+        return <div className="p-4">Carregando...</div>; 
     }
     
     const pageData = formPages[currentPageIndex];
-    if (!pageData) return <div>Página não encontrada</div>;
+    if (!pageData) return <div className="p-4">Página não encontrada</div>;
 
     const formFields = pageData.fields || [];
 
@@ -821,7 +821,7 @@ const EditorInner = () => {
               <TabsTrigger value="fields"><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
               <TabsTrigger value="style"><Palette className="w-4 h-4 mr-2"/> Estilo</TabsTrigger>
             </TabsList>
-            <TabsContent value="fields" className="flex-1 flex flex-col overflow-y-auto">
+            <TabsContent value="fields" className="flex-1 flex flex-col overflow-hidden">
                 <div className="p-4 border-b border-border/20 space-y-4 shrink-0">
                     <h2 className="text-lg font-semibold">Campos Disponíveis</h2>
                     <div className="relative">
@@ -1018,5 +1018,3 @@ export default function EditorPageWrapper() {
     </ReactFlowProvider>
   )
 }
-
-    
