@@ -434,11 +434,11 @@ const FormCard = ({
                     </Button>
                 )}
                 {!isLastPage ? (
-                    <Button type="button" className="w-full h-12" onClick={() => onPageIndexChange(currentPageIndex + 1)} style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: '9999px' }}>
+                    <Button type="button" className="w-full h-12 rounded-full" onClick={() => onPageIndexChange(currentPageIndex + 1)} style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor }}>
                         Próximo <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
                 ) : (
-                    <Button type="submit" className="w-full h-12" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: '9999px' }}>
+                    <Button type="submit" className="w-full h-12 rounded-full" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor }}>
                         {content.buttonText}
                     </Button>
                 )}
@@ -617,7 +617,7 @@ const nodeTypes = {
 const EditorInner = () => {
   const { isMobile, setOpenMobile } = useSidebar();
   const [isMounted, setIsMounted] = useState(false);
-  const [isPreview, setIsPreview] = useState(false);
+  const [isPreview, setIsPreview] = useState(isPreview);
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
   const [editingDevice, setEditingDevice] = useState<'pc' | 'mobile'>('pc');
 
@@ -821,7 +821,7 @@ const EditorInner = () => {
               <TabsTrigger value="fields"><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
               <TabsTrigger value="style"><Palette className="w-4 h-4 mr-2"/> Estilo</TabsTrigger>
             </TabsList>
-            <TabsContent value="fields" className="flex-1 flex flex-col overflow-hidden">
+            <TabsContent value="fields" className="flex-1 flex flex-col min-h-0">
                 <div className="p-4 border-b border-border/20 space-y-4 shrink-0">
                     <h2 className="text-lg font-semibold">Campos Disponíveis</h2>
                     <div className="relative">
@@ -857,7 +857,7 @@ const EditorInner = () => {
                 </div>
             </TabsContent>
             
-            <TabsContent value="style" className="flex-1 flex flex-col overflow-hidden">
+            <TabsContent value="style" className="flex-1 flex flex-col min-h-0">
               <div className="flex-1 overflow-y-auto">
                  {!selectedNodeId && <div className="p-4 text-center text-muted-foreground">Selecione uma etapa para editar.</div>}
                  {selectedNodeId && selectedField ? (
@@ -1019,3 +1019,5 @@ export default function EditorPageWrapper() {
   )
 }
  
+
+    
