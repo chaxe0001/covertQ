@@ -71,6 +71,13 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog"
 import { cn } from '@/lib/utils';
 import { DndContext, useDraggable, useDroppable, closestCenter, DragEndEvent, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
@@ -993,7 +1000,7 @@ const EditorInner = () => {
                       edges={edges}
                       onNodesChange={onNodesChange}
                       onEdgesChange={onEdgesChange}
-      onConnect={onConnect}
+                      onConnect={onConnect}
                       onNodeClick={(e, node) => setSelectedNodeId(node.id)}
                       onPaneClick={() => setSelectedNodeId(null)}
                       nodeTypes={nodeTypes}
@@ -1007,13 +1014,53 @@ const EditorInner = () => {
           </div>
         </main>
       </div>
+
+       <Dialog open={isPreview} onOpenChange={setIsPreview}>
+        <DialogContent className="max-w-4xl h-[90vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle>Visualização do Formulário</DialogTitle>
+            <DialogDescription>
+              Veja como seu formulário se comporta em diferentes tamanhos de tela.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="border-b -mx-6">
+            <div className="container mx-auto px-6">
+                <Tabs defaultValue="pc" onValueChange={value => setPreviewDevice(value as 'pc' | 'mobile')}>
+                <TabsList>
+                    <TabsTrigger value="pc"><Monitor className="mr-2 h-4 w-4" /> Desktop</TabsTrigger>
+                    <TabsTrigger value="mobile"><Smartphone className="mr-2 h-4 w-4" /> Mobile</TabsTrigger>
+                </TabsList>
+                </Tabs>
+            </div>
+          </div>
+          <div className="flex-1 overflow-y-auto -m-6 p-6 bg-muted/20">
+             <div
+              className={cn(
+                'mx-auto transition-all duration-300',
+                previewDevice === 'pc' ? 'max-w-xl' : 'max-w-sm',
+              )}
+            >
+              {selectedNode && (
+                <div className="p-4 sm:p-8">
+                  <FormCard {...selectedNode.data} nodeId={selectedNode.id} />
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 pt-4">
+            <Button variant="outline" onClick={() => setIsPreview(false)}>
+              Fechar
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </DndContext>
   );
 }
 
 export default function EditorPageWrapper() {
   return (
-    <div className='h-screen flex flex-col'>
+    <div className='h-screen w-screen overflow-hidden flex flex-col'>
         <ReactFlowProvider>
           <EditorInner />
         </ReactFlowProvider>
