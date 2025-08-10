@@ -1013,8 +1013,10 @@ const EditorInner = () => {
 
 export default function EditorPageWrapper() {
   return (
-    <ReactFlowProvider>
-      <EditorInner />
-    </ReactFlowProvider>
+    <div className='h-screen flex flex-col'>
+        <ReactFlowProvider>
+          <EditorInner />
+        </ReactFlowProvider>
+    </div>
   )
 }
