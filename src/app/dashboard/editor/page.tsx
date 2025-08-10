@@ -436,7 +436,7 @@ const FormCard = ({
                     </DndContext>
                 )}
             </CardContent>
-            {(isLast || !hasOutgoingEdge) && (
+            {!hasOutgoingEdge && (
               <CardFooter className="flex flex-col sm:flex-row items-center gap-2">
                 <Button type="submit" className="w-full h-12 rounded-full" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: `${styles.borderRadius}px` }}>
                     {content.buttonText}
@@ -721,7 +721,7 @@ const EditorInner = () => {
     const newNodeId = `node-${nodes.length + 1}`;
     const lastNode = nodes[nodes.length - 1];
     const newPosition = lastNode 
-        ? { x: lastNode.position.x, y: lastNode.position.y + 650 } // Increased Y offset
+        ? { x: lastNode.position.x, y: lastNode.position.y + (lastNode.height || 0) + 50 }
         : { x: 100, y: 100 };
 
     const newNode: Node = {
@@ -846,8 +846,8 @@ const EditorInner = () => {
         onDragEnd={handleDragEnd}
         sensors={sensors}
     >
-      <div className="flex flex-1 min-h-0 w-full h-full">
-        <aside className={cn("w-80 border-r border-border/20 flex flex-col bg-card", isMobile ? "hidden" : "flex")}>
+      <div className="flex flex-1 min-h-0">
+        <aside className="w-80 border-r border-border/20 flex flex-col bg-card">
             <Tabs defaultValue="fields" className="w-full flex flex-col flex-1 min-h-0">
               <TabsList className="grid w-full grid-cols-2 m-2">
                 <TabsTrigger value="fields"><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
