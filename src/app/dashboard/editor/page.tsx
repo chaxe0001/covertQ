@@ -59,6 +59,7 @@ import {
   Settings2,
   Minus,
   Search,
+  ArrowDown,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -1090,7 +1091,7 @@ const EditorInner = () => {
 
 export default function EditorPageWrapper() {
   return (
-    <div className='h-screen w-screen overflow-hidden flex flex-col'>
+    <div className='h-screen flex flex-col'>
         <ReactFlowProvider>
           <EditorInner />
         </ReactFlowProvider>
