@@ -857,101 +857,103 @@ const EditorInner = () => {
                 </div>
             </TabsContent>
             
-            <TabsContent value="style" className="flex-1 overflow-y-auto">
-               {!selectedNodeId && <div className="p-4 text-center text-muted-foreground">Selecione uma etapa para editar.</div>}
-               {selectedNodeId && selectedField ? (
-                  <FieldPropertiesPanel 
-                    field={selectedField}
-                    onUpdate={(key, value) => updateNodeFieldData(selectedNode.id, selectedField.id, key, value)}
-                 />
-               ) : selectedNodeId && selectedNode.data && (
-                  <div className="p-4 space-y-6">
-                      <div className="flex items-center justify-center p-1 bg-muted rounded-lg">
-                        <Button variant={editingDevice === 'pc' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => setEditingDevice('pc')}>
-                            <Monitor className="h-5 w-5"/>
-                        </Button>
-                        <Button variant={editingDevice === 'mobile' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => setEditingDevice('mobile')}>
-                            <Smartphone className="h-5 w-5"/>
-                        </Button>
-                      </div>
+            <TabsContent value="style" className="flex-1 flex flex-col overflow-hidden">
+              <div className="flex-1 overflow-y-auto">
+                 {!selectedNodeId && <div className="p-4 text-center text-muted-foreground">Selecione uma etapa para editar.</div>}
+                 {selectedNodeId && selectedField ? (
+                    <FieldPropertiesPanel 
+                      field={selectedField}
+                      onUpdate={(key, value) => updateNodeFieldData(selectedNode.id, selectedField.id, key, value)}
+                   />
+                 ) : selectedNodeId && selectedNode.data && (
+                    <div className="p-4 space-y-6">
+                        <div className="flex items-center justify-center p-1 bg-muted rounded-lg">
+                          <Button variant={editingDevice === 'pc' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => setEditingDevice('pc')}>
+                              <Monitor className="h-5 w-5"/>
+                          </Button>
+                          <Button variant={editingDevice === 'mobile' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => setEditingDevice('mobile')}>
+                              <Smartphone className="h-5 w-5"/>
+                          </Button>
+                        </div>
 
-                      <StyleControl label="Conteúdo" icon={PenSquare}>
-                          <div className="space-y-2">
-                            <div>
-                                  <Label className="text-xs">Título do Formulário</Label>
-                                  <Input type="text" value={content.title} onChange={e => handleNodeDataChange('title', e.target.value)} />
-                            </div>
-                            <div>
-                                  <Label className="text-xs">Descrição</Label>
-                                  <Textarea value={content.description} onChange={e => handleNodeDataChange('description', e.target.value)} />
-                            </div>
-                            <div>
-                                  <Label className="text-xs">Texto do Botão</Label>
-                                  <Input type="text" value={content.buttonText} onChange={e => handleNodeDataChange('buttonText', e.target.value)} />
-                            </div>
-                          </div>
-                      </StyleControl>
-                      <StyleControl label="Alinhamento" icon={AlignCenter}>
-                          <div className="flex items-center justify-center p-1 bg-muted rounded-lg">
-                              <Button variant={currentStyles.textAlign === 'left' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'left')}>
-                                  <AlignLeft className="h-5 w-5"/>
-                              </Button>
-                              <Button variant={currentStyles.textAlign === 'center' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'center')}>
-                                  <AlignCenter className="h-5 w-5"/>
-                              </Button>
-                              <Button variant={currentStyles.textAlign === 'right' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'right')}>
-                                  <AlignRight className="h-5 w-5"/>
-                              </Button>
-                          </div>
-                      </StyleControl>
-                      <StyleControl label="Cores" icon={Palette}>
-                          <div className="grid grid-cols-2 gap-4">
-                              <div><Label className="text-xs">Fundo Form.</Label><Input type="color" value={currentStyles.formBgColor} onChange={e => handleStyleChange('formBgColor', e.target.value)} /></div>
-                              <div><Label className="text-xs">Título</Label><Input type="color" value={currentStyles.titleColor} onChange={e => handleStyleChange('titleColor', e.target.value)} /></div>
-                              <div><Label className="text-xs">Descrição</Label><Input type="color" value={currentStyles.descriptionColor} onChange={e => handleStyleChange('descriptionColor', e.target.value)} /></div>
-                              <div><Label className="text-xs">Texto Corpo</Label><Input type="color" value={currentStyles.bodyColor} onChange={e => handleStyleChange('bodyColor', e.target.value)} /></div>
-                              <div><Label className="text-xs">Fundo Botão</Label><Input type="color" value={currentStyles.buttonBgColor} onChange={e => handleStyleChange('buttonBgColor', e.target.value)} /></div>
-                              <div><Label className="text-xs">Texto Botão</Label><Input type="color" value={currentStyles.buttonTextColor} onChange={e => handleStyleChange('buttonTextColor', e.target.value)} /></div>
-                              <div><Label className="text-xs">Fundo Campo</Label><Input type="color" value={currentStyles.inputBgColor} onChange={e => handleStyleChange('inputBgColor', e.target.value)} /></div>
-                              <div><Label className="text-xs">Borda Campo</Label><Input type="color" value={currentStyles.inputBorderColor} onChange={e => handleStyleChange('inputBorderColor', e.target.value)} /></div>
-                          </div>
-                      </StyleControl>
-                      <StyleControl label="Fontes" icon={Type}>
-                          <Select value={currentStyles.titleFont} onValueChange={value => handleStyleChange('titleFont', value)}>
-                              <SelectTrigger><SelectValue /></SelectTrigger>
-                              <SelectContent>
-                                  <SelectItem value="Inter">Inter</SelectItem>
-                                  <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
-                                  <SelectItem value="Poppins">Poppins</SelectItem>
-                              </SelectContent>
-                          </Select>
-                          <Select value={currentStyles.bodyFont} onValueChange={value => handleStyleChange('bodyFont', value)}>
-                              <SelectTrigger><SelectValue /></SelectTrigger>
-                              <SelectContent>
-                                  <SelectItem value="Inter">Inter</SelectItem>
-                                  <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
-                                  <SelectItem value="Poppins">Poppins</SelectItem>
-                              </SelectContent>
-                          </Select>
-                      </StyleControl>
-                      <StyleControl label="Espaçamento e Bordas" icon={LayoutPanelLeft}>
+                        <StyleControl label="Conteúdo" icon={PenSquare}>
                             <div className="space-y-2">
-                              <div className="flex justify-between items-center text-xs">
-                                  <Label>Padding</Label>
-                                  <span>{currentStyles.padding}px</span>
+                              <div>
+                                    <Label className="text-xs">Título do Formulário</Label>
+                                    <Input type="text" value={content.title} onChange={e => handleNodeDataChange('title', e.target.value)} />
                               </div>
-                              <Slider value={[currentStyles.padding]} onValueChange={([val]) => handleStyleChange('padding', val)} max={64} min={0} step={1} />
+                              <div>
+                                    <Label className="text-xs">Descrição</Label>
+                                    <Textarea value={content.description} onChange={e => handleNodeDataChange('description', e.target.value)} />
+                              </div>
+                              <div>
+                                    <Label className="text-xs">Texto do Botão</Label>
+                                    <Input type="text" value={content.buttonText} onChange={e => handleNodeDataChange('buttonText', e.target.value)} />
+                              </div>
                             </div>
-                            <div className="space-y-2">
+                        </StyleControl>
+                        <StyleControl label="Alinhamento" icon={AlignCenter}>
+                            <div className="flex items-center justify-center p-1 bg-muted rounded-lg">
+                                <Button variant={currentStyles.textAlign === 'left' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'left')}>
+                                    <AlignLeft className="h-5 w-5"/>
+                                </Button>
+                                <Button variant={currentStyles.textAlign === 'center' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'center')}>
+                                    <AlignCenter className="h-5 w-5"/>
+                                </Button>
+                                <Button variant={currentStyles.textAlign === 'right' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'right')}>
+                                    <AlignRight className="h-5 w-5"/>
+                                </Button>
+                            </div>
+                        </StyleControl>
+                        <StyleControl label="Cores" icon={Palette}>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div><Label className="text-xs">Fundo Form.</Label><Input type="color" value={currentStyles.formBgColor} onChange={e => handleStyleChange('formBgColor', e.target.value)} /></div>
+                                <div><Label className="text-xs">Título</Label><Input type="color" value={currentStyles.titleColor} onChange={e => handleStyleChange('titleColor', e.target.value)} /></div>
+                                <div><Label className="text-xs">Descrição</Label><Input type="color" value={currentStyles.descriptionColor} onChange={e => handleStyleChange('descriptionColor', e.target.value)} /></div>
+                                <div><Label className="text-xs">Texto Corpo</Label><Input type="color" value={currentStyles.bodyColor} onChange={e => handleStyleChange('bodyColor', e.target.value)} /></div>
+                                <div><Label className="text-xs">Fundo Botão</Label><Input type="color" value={currentStyles.buttonBgColor} onChange={e => handleStyleChange('buttonBgColor', e.target.value)} /></div>
+                                <div><Label className="text-xs">Texto Botão</Label><Input type="color" value={currentStyles.buttonTextColor} onChange={e => handleStyleChange('buttonTextColor', e.target.value)} /></div>
+                                <div><Label className="text-xs">Fundo Campo</Label><Input type="color" value={currentStyles.inputBgColor} onChange={e => handleStyleChange('inputBgColor', e.target.value)} /></div>
+                                <div><Label className="text-xs">Borda Campo</Label><Input type="color" value={currentStyles.inputBorderColor} onChange={e => handleStyleChange('inputBorderColor', e.target.value)} /></div>
+                            </div>
+                        </StyleControl>
+                        <StyleControl label="Fontes" icon={Type}>
+                            <Select value={currentStyles.titleFont} onValueChange={value => handleStyleChange('titleFont', value)}>
+                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Inter">Inter</SelectItem>
+                                    <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
+                                    <SelectItem value="Poppins">Poppins</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <Select value={currentStyles.bodyFont} onValueChange={value => handleStyleChange('bodyFont', value)}>
+                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Inter">Inter</SelectItem>
+                                    <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
+                                    <SelectItem value="Poppins">Poppins</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </StyleControl>
+                        <StyleControl label="Espaçamento e Bordas" icon={LayoutPanelLeft}>
+                              <div className="space-y-2">
                                 <div className="flex justify-between items-center text-xs">
-                                  <Label>Raio da Borda</Label>
-                                  <span>{currentStyles.borderRadius}px</span>
+                                    <Label>Padding</Label>
+                                    <span>{currentStyles.padding}px</span>
                                 </div>
-                                <Slider value={[currentStyles.borderRadius]} onValueChange={([val]) => handleStyleChange('borderRadius', val)} max={32} min={0} step={1} />
-                            </div>
-                      </StyleControl>
-                  </div>
-                )}
+                                <Slider value={[currentStyles.padding]} onValueChange={([val]) => handleStyleChange('padding', val)} max={64} min={0} step={1} />
+                              </div>
+                              <div className="space-y-2">
+                                  <div className="flex justify-between items-center text-xs">
+                                    <Label>Raio da Borda</Label>
+                                    <span>{currentStyles.borderRadius}px</span>
+                                  </div>
+                                  <Slider value={[currentStyles.borderRadius]} onValueChange={([val]) => handleStyleChange('borderRadius', val)} max={32} min={0} step={1} />
+                              </div>
+                        </StyleControl>
+                    </div>
+                  )}
+              </div>
             </TabsContent>
           </Tabs>
       </aside>
