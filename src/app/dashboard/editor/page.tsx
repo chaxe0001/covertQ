@@ -159,14 +159,14 @@ const initialFieldGroups = [
   {
     name: '🕵️ Captura Automática',
     fields: [
-        { id: 'auto-ip', name: 'IP do visitante', description: 'Capturado automaticamente', icon: Fingerprint },
-        { id: 'auto-referrer', name: 'Referrer', description: 'URL da página anterior (capturado automaticamente)', icon: Route },
-        { id: 'auto-origin', name: 'Página de origem', description: 'URL atual onde está o formulário', icon: Target },
-        { id: 'auto-browser', name: 'Navegador e sistema operacional', description: 'Detectado automaticamente', icon: Scan },
-        { id: 'auto-useragent', name: 'User Agent', description: 'Dispositivo e navegador (capturado automaticamente)', icon: UserRound },
-        { id: 'auto-timeonpage', name: 'Tempo na página', description: 'Calculado automaticamente', icon: Timer },
-        { id: 'auto-sessionid', name: 'ID de sessão', description: 'Gerado automaticamente', icon: Hash },
-        { id: 'auto-visitor-type', name: 'Visitante novo ou recorrente', description: 'Detectado automaticamente', icon: UserCheck },
+        { id: 'auto-ip', name: 'IP do visitante', description: 'Capturado automaticamente', icon: Fingerprint, type: 'unsupported' },
+        { id: 'auto-referrer', name: 'Referrer', description: 'URL da página anterior (capturado automaticamente)', icon: Route, type: 'unsupported' },
+        { id: 'auto-origin', name: 'Página de origem', description: 'URL atual onde está o formulário', icon: Target, type: 'unsupported' },
+        { id: 'auto-browser', name: 'Navegador e sistema operacional', description: 'Detectado automaticamente', icon: Scan, type: 'unsupported' },
+        { id: 'auto-useragent', name: 'User Agent', description: 'Dispositivo e navegador (capturado automaticamente)', icon: UserRound, type: 'unsupported' },
+        { id: 'auto-timeonpage', name: 'Tempo na página', description: 'Calculado automaticamente', icon: Timer, type: 'unsupported' },
+        { id: 'auto-sessionid', name: 'ID de sessão', description: 'Gerado automaticamente', icon: Hash, type: 'unsupported' },
+        { id: 'auto-visitor-type', name: 'Visitante novo ou recorrente', description: 'Detectado automaticamente', icon: UserCheck, type: 'unsupported' },
     ]
   }
 ];
@@ -438,7 +438,7 @@ const FormCard = ({
                         Próximo <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
                 ) : (
-                    <Button type="submit" className="w-full h-12 rounded-full" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: '9999px' }}>
+                    <Button type="submit" className="w-full h-12 rounded-full" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: `${styles.borderRadius}px` }}>
                         {content.buttonText}
                     </Button>
                 )}
@@ -816,12 +816,13 @@ const EditorInner = () => {
     <div className="flex h-screen bg-background">
       <aside className={cn("w-80 border-r border-border/20 flex-col bg-card", isMobile ? "hidden" : "flex")}>
         
-          <Tabs defaultValue="fields" className="w-full flex flex-col flex-1 overflow-hidden min-h-0">
+          <Tabs defaultValue="fields" className="w-full flex flex-col flex-1 min-h-0">
             <TabsList className="grid w-full grid-cols-2 m-2">
               <TabsTrigger value="fields"><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
               <TabsTrigger value="style"><Palette className="w-4 h-4 mr-2"/> Estilo</TabsTrigger>
             </TabsList>
-            <TabsContent value="fields" className="flex-1 flex flex-col min-h-0">
+
+            <TabsContent value="fields" className="flex flex-col flex-1 min-h-0">
                 <div className="p-4 border-b border-border/20 space-y-4 shrink-0">
                     <h2 className="text-lg font-semibold">Campos Disponíveis</h2>
                     <div className="relative">
@@ -857,8 +858,8 @@ const EditorInner = () => {
                 </div>
             </TabsContent>
             
-            <TabsContent value="style" className="flex-1 flex flex-col min-h-0">
-              <div className="flex-1 overflow-y-auto">
+            <TabsContent value="style" className="flex flex-col flex-1 min-h-0">
+              <div className="flex-1 overflow-y-auto min-h-0">
                  {!selectedNodeId && <div className="p-4 text-center text-muted-foreground">Selecione uma etapa para editar.</div>}
                  {selectedNodeId && selectedField ? (
                     <FieldPropertiesPanel 
@@ -1019,5 +1020,3 @@ export default function EditorPageWrapper() {
   )
 }
  
-
-    
