@@ -816,7 +816,7 @@ const EditorInner = () => {
     <div className="flex h-screen bg-background">
       <aside className={cn("w-80 border-r border-border/20 flex-col bg-card", isMobile ? "hidden" : "flex")}>
         
-          <Tabs defaultValue="fields" className="w-full flex flex-col flex-1">
+          <Tabs defaultValue="fields" className="w-full flex flex-col flex-1 overflow-hidden">
             <TabsList className="grid w-full grid-cols-2 m-2">
               <TabsTrigger value="fields"><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
               <TabsTrigger value="style"><Palette className="w-4 h-4 mr-2"/> Estilo</TabsTrigger>
