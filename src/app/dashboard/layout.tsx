@@ -24,11 +24,11 @@ export default function DashboardLayout({
 }) {
   return (
     <SidebarProvider>
-      <div className="relative flex h-screen w-screen overflow-hidden">
+      <div className="relative flex min-h-screen w-full">
         <DashboardSidebar />
-        <div className="flex-1 flex flex-col min-h-0">
+        <div className="flex-1 flex flex-col">
           <MobileHeader />
-          <main className="flex-1 flex flex-col min-h-0">
+          <main className="flex-1 overflow-y-auto">
             {children}
           </main>
         </div>

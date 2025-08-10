@@ -813,200 +813,200 @@ const EditorInner = () => {
         onDragEnd={handleDragEnd}
         sensors={sensors}
     >
-    <div className="flex flex-1 h-full bg-background min-h-0">
-      <aside className={cn("w-80 border-r border-border/20 flex flex-col bg-card", isMobile ? "hidden" : "flex")}>
-          <Tabs defaultValue="fields" className="w-full flex flex-col flex-1 min-h-0">
-            <TabsList className="grid w-full grid-cols-2 m-2">
-              <TabsTrigger value="fields"><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
-              <TabsTrigger value="style"><Palette className="w-4 h-4 mr-2"/> Estilo</TabsTrigger>
-            </TabsList>
+      <div className="flex flex-1 min-h-0">
+        <aside className={cn("w-80 border-r border-border/20 flex flex-col bg-card", isMobile ? "hidden" : "flex")}>
+            <Tabs defaultValue="fields" className="w-full flex flex-col flex-1 min-h-0">
+              <TabsList className="grid w-full grid-cols-2 m-2">
+                <TabsTrigger value="fields"><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
+                <TabsTrigger value="style"><Palette className="w-4 h-4 mr-2"/> Estilo</TabsTrigger>
+              </TabsList>
 
-            <TabsContent value="fields" className="flex flex-col flex-1 min-h-0 data-[state=inactive]:hidden">
-                <div className="p-4 border-b border-border/20 space-y-4 shrink-0">
-                    <h2 className="text-lg font-semibold">Campos Disponíveis</h2>
-                    <div className="relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input 
-                            placeholder="Buscar campo..." 
-                            className="pl-10"
-                            value={fieldSearch}
-                            onChange={(e) => setFieldSearch(e.target.value)}
-                        />
-                    </div>
-                </div>
-                <div className="flex-1 overflow-y-auto min-h-0 p-2">
-                    <Accordion type="multiple" defaultValue={initialFieldGroups.map(g => g.name)} className="w-full">
-                        {filteredFieldGroups.map(group => (
-                            <AccordionItem value={group.name} key={group.name} className="border-b-0 px-2">
-                                <AccordionTrigger className="px-2 py-3 text-sm font-medium hover:no-underline">
-                                <div className="flex items-center gap-2">{group.name}</div>
-                                </AccordionTrigger>
-                                <AccordionContent className="pb-3">
-                                <div className="space-y-2">
-                                    {group.fields.map(field => (
-                                        <DraggableField key={field.id} field={field} />
-                                    ))}
-                                </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                        ))}
-                        {filteredFieldGroups.length === 0 && (
-                        <p className="text-center text-sm text-muted-foreground p-4">Nenhum campo encontrado.</p>
-                        )}
-                    </Accordion>
-                </div>
-            </TabsContent>
-            
-            <TabsContent value="style" className="flex flex-col flex-1 min-h-0 data-[state=inactive]:hidden">
-              <div className="flex-1 overflow-y-auto min-h-0">
-                 {!selectedNodeId && <div className="p-4 text-center text-muted-foreground">Selecione uma etapa para editar.</div>}
-                 {selectedNodeId && selectedField ? (
-                    <FieldPropertiesPanel 
-                      field={selectedField}
-                      onUpdate={(key, value) => updateNodeFieldData(selectedNode.id, selectedField.id, key, value)}
-                   />
-                 ) : selectedNodeId && selectedNode.data && (
-                    <div className="p-4 space-y-6">
-                        <div className="flex items-center justify-center p-1 bg-muted rounded-lg">
-                          <Button variant={editingDevice === 'pc' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => setEditingDevice('pc')}>
-                              <Monitor className="h-5 w-5"/>
-                          </Button>
-                          <Button variant={editingDevice === 'mobile' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => setEditingDevice('mobile')}>
-                              <Smartphone className="h-5 w-5"/>
-                          </Button>
-                        </div>
-
-                        <StyleControl label="Conteúdo" icon={PenSquare}>
-                            <div className="space-y-2">
-                              <div>
-                                    <Label className="text-xs">Título do Formulário</Label>
-                                    <Input type="text" value={content.title} onChange={e => handleNodeDataChange('title', e.target.value)} />
-                              </div>
-                              <div>
-                                    <Label className="text-xs">Descrição</Label>
-                                    <Textarea value={content.description} onChange={e => handleNodeDataChange('description', e.target.value)} />
-                              </div>
-                              <div>
-                                    <Label className="text-xs">Texto do Botão</Label>
-                                    <Input type="text" value={content.buttonText} onChange={e => handleNodeDataChange('buttonText', e.target.value)} />
-                              </div>
-                            </div>
-                        </StyleControl>
-                        <StyleControl label="Alinhamento" icon={AlignCenter}>
-                            <div className="flex items-center justify-center p-1 bg-muted rounded-lg">
-                                <Button variant={currentStyles.textAlign === 'left' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'left')}>
-                                    <AlignLeft className="h-5 w-5"/>
-                                </Button>
-                                <Button variant={currentStyles.textAlign === 'center' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'center')}>
-                                    <AlignCenter className="h-5 w-5"/>
-                                </Button>
-                                <Button variant={currentStyles.textAlign === 'right' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'right')}>
-                                    <AlignRight className="h-5 w-5"/>
-                                </Button>
-                            </div>
-                        </StyleControl>
-                        <StyleControl label="Cores" icon={Palette}>
-                            <div className="grid grid-cols-2 gap-4">
-                                <div><Label className="text-xs">Fundo Form.</Label><Input type="color" value={currentStyles.formBgColor} onChange={e => handleStyleChange('formBgColor', e.target.value)} /></div>
-                                <div><Label className="text-xs">Título</Label><Input type="color" value={currentStyles.titleColor} onChange={e => handleStyleChange('titleColor', e.target.value)} /></div>
-                                <div><Label className="text-xs">Descrição</Label><Input type="color" value={currentStyles.descriptionColor} onChange={e => handleStyleChange('descriptionColor', e.target.value)} /></div>
-                                <div><Label className="text-xs">Texto Corpo</Label><Input type="color" value={currentStyles.bodyColor} onChange={e => handleStyleChange('bodyColor', e.target.value)} /></div>
-                                <div><Label className="text-xs">Fundo Botão</Label><Input type="color" value={currentStyles.buttonBgColor} onChange={e => handleStyleChange('buttonBgColor', e.target.value)} /></div>
-                                <div><Label className="text-xs">Texto Botão</Label><Input type="color" value={currentStyles.buttonTextColor} onChange={e => handleStyleChange('buttonTextColor', e.target.value)} /></div>
-                                <div><Label className="text-xs">Fundo Campo</Label><Input type="color" value={currentStyles.inputBgColor} onChange={e => handleStyleChange('inputBgColor', e.target.value)} /></div>
-                                <div><Label className="text-xs">Borda Campo</Label><Input type="color" value={currentStyles.inputBorderColor} onChange={e => handleStyleChange('inputBorderColor', e.target.value)} /></div>
-                            </div>
-                        </StyleControl>
-                        <StyleControl label="Fontes" icon={Type}>
-                            <Select value={currentStyles.titleFont} onValueChange={value => handleStyleChange('titleFont', value)}>
-                                <SelectTrigger><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="Inter">Inter</SelectItem>
-                                    <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
-                                    <SelectItem value="Poppins">Poppins</SelectItem>
-                                </SelectContent>
-                            </Select>
-                            <Select value={currentStyles.bodyFont} onValueChange={value => handleStyleChange('bodyFont', value)}>
-                                <SelectTrigger><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="Inter">Inter</SelectItem>
-                                    <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
-                                    <SelectItem value="Poppins">Poppins</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </StyleControl>
-                        <StyleControl label="Espaçamento e Bordas" icon={LayoutPanelLeft}>
-                              <div className="space-y-2">
-                                <div className="flex justify-between items-center text-xs">
-                                    <Label>Padding</Label>
-                                    <span>{currentStyles.padding}px</span>
-                                </div>
-                                <Slider value={[currentStyles.padding]} onValueChange={([val]) => handleStyleChange('padding', val)} max={64} min={0} step={1} />
-                              </div>
-                              <div className="space-y-2">
-                                  <div className="flex justify-between items-center text-xs">
-                                    <Label>Raio da Borda</Label>
-                                    <span>{currentStyles.borderRadius}px</span>
+              <TabsContent value="fields" className="flex flex-col flex-1 min-h-0 data-[state=inactive]:hidden">
+                  <div className="p-4 border-b border-border/20 space-y-4 shrink-0">
+                      <h2 className="text-lg font-semibold">Campos Disponíveis</h2>
+                      <div className="relative">
+                          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                          <Input 
+                              placeholder="Buscar campo..." 
+                              className="pl-10"
+                              value={fieldSearch}
+                              onChange={(e) => setFieldSearch(e.target.value)}
+                          />
+                      </div>
+                  </div>
+                  <div className="flex-1 overflow-y-auto min-h-0 p-2">
+                      <Accordion type="multiple" defaultValue={initialFieldGroups.map(g => g.name)} className="w-full">
+                          {filteredFieldGroups.map(group => (
+                              <AccordionItem value={group.name} key={group.name} className="border-b-0 px-2">
+                                  <AccordionTrigger className="px-2 py-3 text-sm font-medium hover:no-underline">
+                                  <div className="flex items-center gap-2">{group.name}</div>
+                                  </AccordionTrigger>
+                                  <AccordionContent className="pb-3">
+                                  <div className="space-y-2">
+                                      {group.fields.map(field => (
+                                          <DraggableField key={field.id} field={field} />
+                                      ))}
                                   </div>
-                                  <Slider value={[currentStyles.borderRadius]} onValueChange={([val]) => handleStyleChange('borderRadius', val)} max={32} min={0} step={1} />
+                                  </AccordionContent>
+                              </AccordionItem>
+                          ))}
+                          {filteredFieldGroups.length === 0 && (
+                          <p className="text-center text-sm text-muted-foreground p-4">Nenhum campo encontrado.</p>
+                          )}
+                      </Accordion>
+                  </div>
+              </TabsContent>
+              
+              <TabsContent value="style" className="flex flex-col flex-1 min-h-0 data-[state=inactive]:hidden">
+                <div className="flex-1 overflow-y-auto min-h-0">
+                   {!selectedNodeId && <div className="p-4 text-center text-muted-foreground">Selecione uma etapa para editar.</div>}
+                   {selectedNodeId && selectedField ? (
+                      <FieldPropertiesPanel 
+                        field={selectedField}
+                        onUpdate={(key, value) => updateNodeFieldData(selectedNode.id, selectedField.id, key, value)}
+                     />
+                   ) : selectedNodeId && selectedNode.data && (
+                      <div className="p-4 space-y-6">
+                          <div className="flex items-center justify-center p-1 bg-muted rounded-lg">
+                            <Button variant={editingDevice === 'pc' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => setEditingDevice('pc')}>
+                                <Monitor className="h-5 w-5"/>
+                            </Button>
+                            <Button variant={editingDevice === 'mobile' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => setEditingDevice('mobile')}>
+                                <Smartphone className="h-5 w-5"/>
+                            </Button>
+                          </div>
+
+                          <StyleControl label="Conteúdo" icon={PenSquare}>
+                              <div className="space-y-2">
+                                <div>
+                                      <Label className="text-xs">Título do Formulário</Label>
+                                      <Input type="text" value={content.title} onChange={e => handleNodeDataChange('title', e.target.value)} />
+                                </div>
+                                <div>
+                                      <Label className="text-xs">Descrição</Label>
+                                      <Textarea value={content.description} onChange={e => handleNodeDataChange('description', e.target.value)} />
+                                </div>
+                                <div>
+                                      <Label className="text-xs">Texto do Botão</Label>
+                                      <Input type="text" value={content.buttonText} onChange={e => handleNodeDataChange('buttonText', e.target.value)} />
+                                </div>
                               </div>
-                        </StyleControl>
-                    </div>
-                  )}
+                          </StyleControl>
+                          <StyleControl label="Alinhamento" icon={AlignCenter}>
+                              <div className="flex items-center justify-center p-1 bg-muted rounded-lg">
+                                  <Button variant={currentStyles.textAlign === 'left' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'left')}>
+                                      <AlignLeft className="h-5 w-5"/>
+                                  </Button>
+                                  <Button variant={currentStyles.textAlign === 'center' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'center')}>
+                                      <AlignCenter className="h-5 w-5"/>
+                                  </Button>
+                                  <Button variant={currentStyles.textAlign === 'right' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'right')}>
+                                      <AlignRight className="h-5 w-5"/>
+                                  </Button>
+                              </div>
+                          </StyleControl>
+                          <StyleControl label="Cores" icon={Palette}>
+                              <div className="grid grid-cols-2 gap-4">
+                                  <div><Label className="text-xs">Fundo Form.</Label><Input type="color" value={currentStyles.formBgColor} onChange={e => handleStyleChange('formBgColor', e.target.value)} /></div>
+                                  <div><Label className="text-xs">Título</Label><Input type="color" value={currentStyles.titleColor} onChange={e => handleStyleChange('titleColor', e.target.value)} /></div>
+                                  <div><Label className="text-xs">Descrição</Label><Input type="color" value={currentStyles.descriptionColor} onChange={e => handleStyleChange('descriptionColor', e.target.value)} /></div>
+                                  <div><Label className="text-xs">Texto Corpo</Label><Input type="color" value={currentStyles.bodyColor} onChange={e => handleStyleChange('bodyColor', e.target.value)} /></div>
+                                  <div><Label className="text-xs">Fundo Botão</Label><Input type="color" value={currentStyles.buttonBgColor} onChange={e => handleStyleChange('buttonBgColor', e.target.value)} /></div>
+                                  <div><Label className="text-xs">Texto Botão</Label><Input type="color" value={currentStyles.buttonTextColor} onChange={e => handleStyleChange('buttonTextColor', e.target.value)} /></div>
+                                  <div><Label className="text-xs">Fundo Campo</Label><Input type="color" value={currentStyles.inputBgColor} onChange={e => handleStyleChange('inputBgColor', e.target.value)} /></div>
+                                  <div><Label className="text-xs">Borda Campo</Label><Input type="color" value={currentStyles.inputBorderColor} onChange={e => handleStyleChange('inputBorderColor', e.target.value)} /></div>
+                              </div>
+                          </StyleControl>
+                          <StyleControl label="Fontes" icon={Type}>
+                              <Select value={currentStyles.titleFont} onValueChange={value => handleStyleChange('titleFont', value)}>
+                                  <SelectTrigger><SelectValue /></SelectTrigger>
+                                  <SelectContent>
+                                      <SelectItem value="Inter">Inter</SelectItem>
+                                      <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
+                                      <SelectItem value="Poppins">Poppins</SelectItem>
+                                  </SelectContent>
+                              </Select>
+                              <Select value={currentStyles.bodyFont} onValueChange={value => handleStyleChange('bodyFont', value)}>
+                                  <SelectTrigger><SelectValue /></SelectTrigger>
+                                  <SelectContent>
+                                      <SelectItem value="Inter">Inter</SelectItem>
+                                      <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
+                                      <SelectItem value="Poppins">Poppins</SelectItem>
+                                  </SelectContent>
+                              </Select>
+                          </StyleControl>
+                          <StyleControl label="Espaçamento e Bordas" icon={LayoutPanelLeft}>
+                                <div className="space-y-2">
+                                  <div className="flex justify-between items-center text-xs">
+                                      <Label>Padding</Label>
+                                      <span>{currentStyles.padding}px</span>
+                                  </div>
+                                  <Slider value={[currentStyles.padding]} onValueChange={([val]) => handleStyleChange('padding', val)} max={64} min={0} step={1} />
+                                </div>
+                                <div className="space-y-2">
+                                    <div className="flex justify-between items-center text-xs">
+                                      <Label>Raio da Borda</Label>
+                                      <span>{currentStyles.borderRadius}px</span>
+                                    </div>
+                                    <Slider value={[currentStyles.borderRadius]} onValueChange={([val]) => handleStyleChange('borderRadius', val)} max={32} min={0} step={1} />
+                                </div>
+                          </StyleControl>
+                      </div>
+                    )}
+                </div>
+              </TabsContent>
+            </Tabs>
+        </aside>
+
+        <main className="flex-1 flex flex-col min-h-0" onClick={() => selectedNodeId && setSelectedNodeId(null)}>
+          <header className="flex items-center justify-between p-4 border-b border-border/20 bg-background/50 backdrop-blur-sm sticky top-0 z-20">
+            <div className="flex items-center gap-4">
+               <Button variant="outline" size="icon" asChild>
+                  <Link href="/dashboard">
+                      <ArrowLeft className="h-4 w-4" />
+                  </Link>
+              </Button>
+              <div className="flex-1">
+                <h1 className="text-lg sm:text-xl font-bold font-headline">Editor: Formulário Principal</h1>
+                <p className="text-sm text-muted-foreground hidden sm:block">Adicione e configure os campos abaixo</p>
               </div>
-            </TabsContent>
-          </Tabs>
-      </aside>
-
-      <main className="flex-1 flex flex-col min-h-0" onClick={() => selectedNodeId && setSelectedNodeId(null)}>
-        <header className="flex items-center justify-between p-4 border-b border-border/20 bg-background/50 backdrop-blur-sm sticky top-0 z-20">
-          <div className="flex items-center gap-4">
-             <Button variant="outline" size="icon" asChild>
-                <Link href="/dashboard">
-                    <ArrowLeft className="h-4 w-4" />
-                </Link>
-            </Button>
-            <div className="flex-1">
-              <h1 className="text-lg sm:text-xl font-bold font-headline">Editor: Formulário Principal</h1>
-              <p className="text-sm text-muted-foreground hidden sm:block">Adicione e configure os campos abaixo</p>
             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={addFormNode}>
-                <PlusCircle className="mr-2 h-4 w-4" /> Nova Etapa
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setIsPreview(true)}>
-                <Eye className="mr-2 h-4 w-4" /> Visualizar
-            </Button>
-            <Button variant="default" size="sm" asChild>
-              <Link href="/dashboard/embed">
-                <Save className="mr-2 h-4 w-4" /> Salvar
-              </Link>
-            </Button>
-          </div>
-        </header>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={addFormNode}>
+                  <PlusCircle className="mr-2 h-4 w-4" /> Nova Etapa
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => setIsPreview(true)}>
+                  <Eye className="mr-2 h-4 w-4" /> Visualizar
+              </Button>
+              <Button variant="default" size="sm" asChild>
+                <Link href="/dashboard/embed">
+                  <Save className="mr-2 h-4 w-4" /> Salvar
+                </Link>
+              </Button>
+            </div>
+          </header>
 
-        <div className="flex-1 min-h-0" onClick={(e) => e.stopPropagation()}>
-            <ReactFlowProvider>
-                <ReactFlow
-                    nodes={nodes}
-                    edges={edges}
-                    onNodesChange={onNodesChange}
-                    onEdgesChange={onEdgesChange}
-                    onConnect={onConnect}
-                    onNodeClick={(e, node) => setSelectedNodeId(node.id)}
-                    onPaneClick={() => setSelectedNodeId(null)}
-                    nodeTypes={nodeTypes}
-                    fitView
-                    className="bg-muted/20"
-                >
-                <Background />
-                <Controls />
-                </ReactFlow>
-            </ReactFlowProvider>
-        </div>
-      </main>
-    </div>
+          <div className="flex-1 min-h-0" onClick={(e) => e.stopPropagation()}>
+              <ReactFlowProvider>
+                  <ReactFlow
+                      nodes={nodes}
+                      edges={edges}
+                      onNodesChange={onNodesChange}
+                      onEdgesChange={onEdgesChange}
+      onConnect={onConnect}
+                      onNodeClick={(e, node) => setSelectedNodeId(node.id)}
+                      onPaneClick={() => setSelectedNodeId(null)}
+                      nodeTypes={nodeTypes}
+                      fitView
+                      className="bg-muted/20"
+                  >
+                  <Background />
+                  <Controls />
+                  </ReactFlow>
+              </ReactFlowProvider>
+          </div>
+        </main>
+      </div>
     </DndContext>
   );
 }
