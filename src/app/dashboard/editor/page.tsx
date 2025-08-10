@@ -97,6 +97,7 @@ import ReactFlow, {
   addEdge,
   Handle,
   Position,
+  NodeDragHandler,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 
@@ -154,18 +155,20 @@ const initialFieldGroups = [
       { id: 'visual-signature', name: 'Assinatura', description: 'Assine com o dedo ou mouse', icon: Signature, type: 'unsupported' },
       { id: 'visual-color', name: 'Cor', description: 'Escolha uma cor', icon: Palette, type: 'color' },
     ]
+  },
+  {
+    name: '🕵️ Captura Automática',
+    fields: [
+        { id: 'auto-ip', name: 'IP do visitante', description: 'Capturado automaticamente', icon: Fingerprint },
+        { id: 'auto-referrer', name: 'Referrer', description: 'URL da página anterior (capturado automaticamente)', icon: Route },
+        { id: 'auto-origin', name: 'Página de origem', description: 'URL atual onde está o formulário', icon: Target },
+        { id: 'auto-browser', name: 'Navegador e sistema operacional', description: 'Detectado automaticamente', icon: Scan },
+        { id: 'auto-useragent', name: 'User Agent', description: 'Dispositivo e navegador (capturado automaticamente)', icon: UserRound },
+        { id: 'auto-timeonpage', name: 'Tempo na página', description: 'Calculado automaticamente', icon: Timer },
+        { id: 'auto-sessionid', name: 'ID de sessão', description: 'Gerado automaticamente', icon: Hash },
+        { id: 'auto-visitor-type', name: 'Visitante novo ou recorrente', description: 'Detectado automaticamente', icon: UserCheck },
+    ]
   }
-];
-
-const automaticCaptureFields = [
-    { id: 'auto-ip', name: 'IP do visitante', description: 'Capturado automaticamente', icon: Fingerprint },
-    { id: 'auto-referrer', name: 'Referrer', description: 'URL da página anterior (capturado automaticamente)', icon: Route },
-    { id: 'auto-origin', name: 'Página de origem', description: 'URL atual onde está o formulário', icon: Target },
-    { id: 'auto-browser', name: 'Navegador e sistema operacional', description: 'Detectado automaticamente', icon: Scan },
-    { id: 'auto-useragent', name: 'User Agent', description: 'Dispositivo e navegador (capturado automaticamente)', icon: UserRound },
-    { id: 'auto-timeonpage', name: 'Tempo na página', description: 'Calculado automaticamente', icon: Timer },
-    { id: 'auto-sessionid', name: 'ID de sessão', description: 'Gerado automaticamente', icon: Hash },
-    { id: 'auto-visitor-type', name: 'Visitante novo ou recorrente', description: 'Detectado automaticamente', icon: UserCheck },
 ];
 
 const DraggableField = ({ field }) => {
@@ -343,6 +346,7 @@ const FormCard = ({
     selectedFieldId,
     onPageIndexChange,
     onFieldChange,
+    onSelectField,
 }) => {
     const { setNodeRef, isOver } = useDroppable({
         id: `droppable-node-${nodeId}-page-${currentPageIndex}`,
@@ -388,7 +392,7 @@ const FormCard = ({
     }[styles.textAlign] || 'text-center';
 
     const isFirstPage = currentPageIndex === 0;
-    const isLastPage = currentPageIndex === formPages.length - 1;
+    const isLastPage = formPages.length - 1 === currentPageIndex;
 
     return (
         <div ref={setNodeRef} style={formStyle} className={cn("w-full mx-auto transition-all", isOver ? "shadow-lg shadow-primary/20" : "")} onClick={() => onSelectField(null)}>
@@ -1012,5 +1016,3 @@ export default function EditorPageWrapper() {
     </ReactFlowProvider>
   )
 }
-
-    
