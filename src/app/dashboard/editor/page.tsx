@@ -1060,7 +1060,7 @@ const EditorInner = () => {
 
 export default function EditorPageWrapper() {
   return (
-    <div className='h-screen w-screen overflow-hidden flex flex-col'>
+    <div className='h-screen overflow-hidden flex flex-col'>
         <ReactFlowProvider>
           <EditorInner />
         </ReactFlowProvider>
