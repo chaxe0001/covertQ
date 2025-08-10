@@ -357,6 +357,7 @@ const FormCard = ({
     onSelectField,
     isLast,
     isFirst,
+    hasOutgoingEdge,
 }) => {
     const { setNodeRef, isOver } = useDroppable({
         id: `droppable-node-${nodeId}-page-${currentPageIndex}`,
@@ -435,7 +436,7 @@ const FormCard = ({
                     </DndContext>
                 )}
             </CardContent>
-            {isLast && (
+            {(isLast || !hasOutgoingEdge) && (
               <CardFooter className="flex flex-col sm:flex-row items-center gap-2">
                 <Button type="submit" className="w-full h-12 rounded-full" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: `${styles.borderRadius}px` }}>
                     {content.buttonText}
@@ -737,6 +738,7 @@ const EditorInner = () => {
         ...n, 
         data: { 
             ...n.data, 
+            hasOutgoingEdge: edges.some(edge => edge.source === n.id),
             onSelectField: (fieldId) => {
                 updateNodeData(n.id, { selectedFieldId: fieldId });
                 setSelectedNodeId(n.id);
@@ -757,7 +759,7 @@ const EditorInner = () => {
             }
         }
     })));
-  }, [setNodes, nodes.length]);
+  }, [setNodes, nodes.length, edges]);
 
   const selectedNode = useMemo(() => nodes.find(n => n.id === selectedNodeId), [nodes, selectedNodeId]);
   
@@ -828,9 +830,12 @@ const EditorInner = () => {
         }
       }
     }
-
+    // If there is a cycle, topological sort won't include all nodes.
+    // In that case, fall back to the original node order.
     return sortedNodes.length === nodes.length ? sortedNodes : nodes;
   }, [nodes, edges]);
+
+  const nodeToPreview = selectedNode || nodes[0];
 
   if (!isMounted) {
     return null;
@@ -1061,21 +1066,34 @@ const EditorInner = () => {
                 previewDevice === 'pc' ? 'max-w-xl' : 'max-w-sm',
               )}
             >
-              {sortedNodesForPreview.map((node, index) => (
-                <div key={node.id} className="p-4 sm:p-8 first:pt-0 last:pb-0">
-                  <FormCard 
-                    {...node.data} 
-                    nodeId={node.id} 
-                    isFirst={index === 0}
-                    isLast={index === sortedNodesForPreview.length - 1}
-                  />
-                  {index < sortedNodesForPreview.length - 1 && (
-                    <div className="flex justify-center">
-                        <ArrowDown className="h-8 w-8 text-muted-foreground my-4" />
-                    </div>
-                  )}
-                </div>
-              ))}
+              {sortedNodesForPreview.length > 0 ? (
+                sortedNodesForPreview.map((node, index) => (
+                  <div key={node.id} className="p-4 sm:p-8 first:pt-0 last:pb-0">
+                    <FormCard 
+                      {...node.data} 
+                      nodeId={node.id} 
+                      isFirst={index === 0}
+                      isLast={index === sortedNodesForPreview.length - 1}
+                    />
+                    {index < sortedNodesForPreview.length - 1 && (
+                      <div className="flex justify-center">
+                          <ArrowDown className="h-8 w-8 text-muted-foreground my-4" />
+                      </div>
+                    )}
+                  </div>
+                ))
+              ) : (
+                nodeToPreview && (
+                   <div className="p-4 sm:p-8">
+                      <FormCard 
+                        {...nodeToPreview.data} 
+                        nodeId={nodeToPreview.id} 
+                        isFirst={true}
+                        isLast={true}
+                      />
+                   </div>
+                )
+              )}
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-4">
