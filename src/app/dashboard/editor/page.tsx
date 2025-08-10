@@ -305,7 +305,7 @@ const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) =>
             className="relative group mb-4"
             onClick={(e) => {
               e.stopPropagation();
-              onSelect(field);
+              onSelect(field.id);
             }}
         >
           <div
@@ -418,7 +418,7 @@ const FormCard = ({
                                         field={field} 
                                         onRemove={handleRemoveField} 
                                         styles={styles}
-                                        onSelect={(field) => onSelectField(field.id)}
+                                        onSelect={onSelectField}
                                         isSelected={selectedFieldId === field.id}
                                     />
                                 ))}
@@ -821,7 +821,7 @@ const EditorInner = () => {
               <TabsTrigger value="fields"><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
               <TabsTrigger value="style"><Palette className="w-4 h-4 mr-2"/> Estilo</TabsTrigger>
             </TabsList>
-            <TabsContent value="fields" className="flex-1 flex flex-col overflow-hidden">
+            <TabsContent value="fields" className="flex-1 flex flex-col overflow-y-auto">
                 <div className="p-4 border-b border-border/20 space-y-4 shrink-0">
                     <h2 className="text-lg font-semibold">Campos Disponíveis</h2>
                     <div className="relative">
@@ -1018,3 +1018,5 @@ export default function EditorPageWrapper() {
     </ReactFlowProvider>
   )
 }
+
+    
