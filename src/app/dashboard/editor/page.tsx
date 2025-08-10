@@ -813,16 +813,15 @@ const EditorInner = () => {
         onDragEnd={handleDragEnd}
         sensors={sensors}
     >
-    <div className="flex h-screen bg-background">
+    <div className="flex h-full bg-background">
       <aside className={cn("w-80 border-r border-border/20 flex-col bg-card", isMobile ? "hidden" : "flex")}>
-        
           <Tabs defaultValue="fields" className="w-full flex flex-col flex-1 min-h-0">
             <TabsList className="grid w-full grid-cols-2 m-2">
               <TabsTrigger value="fields"><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
               <TabsTrigger value="style"><Palette className="w-4 h-4 mr-2"/> Estilo</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="fields" className="flex flex-col flex-1 min-h-0">
+            <TabsContent value="fields" className="flex flex-col flex-1 min-h-0 data-[state=inactive]:hidden">
                 <div className="p-4 border-b border-border/20 space-y-4 shrink-0">
                     <h2 className="text-lg font-semibold">Campos Disponíveis</h2>
                     <div className="relative">
@@ -835,7 +834,7 @@ const EditorInner = () => {
                         />
                     </div>
                 </div>
-                <div className="flex-1 overflow-y-auto">
+                <div className="flex-1 overflow-y-auto min-h-0">
                     <Accordion type="multiple" defaultValue={initialFieldGroups.map(g => g.name)} className="w-full">
                         {filteredFieldGroups.map(group => (
                             <AccordionItem value={group.name} key={group.name} className="border-b-0 px-2">
@@ -858,7 +857,7 @@ const EditorInner = () => {
                 </div>
             </TabsContent>
             
-            <TabsContent value="style" className="flex flex-col flex-1 min-h-0">
+            <TabsContent value="style" className="flex flex-col flex-1 min-h-0 data-[state=inactive]:hidden">
               <div className="flex-1 overflow-y-auto min-h-0">
                  {!selectedNodeId && <div className="p-4 text-center text-muted-foreground">Selecione uma etapa para editar.</div>}
                  {selectedNodeId && selectedField ? (
@@ -1019,4 +1018,3 @@ export default function EditorPageWrapper() {
     </ReactFlowProvider>
   )
 }
- 
