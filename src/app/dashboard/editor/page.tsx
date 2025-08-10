@@ -79,7 +79,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Tabs, TabsContent, TabsList } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Slider } from '@/components/ui/slider';
 import { useSidebar } from '@/components/ui/sidebar';
 import { Switch } from '@/components/ui/switch';
@@ -813,8 +813,8 @@ const EditorInner = () => {
         onDragEnd={handleDragEnd}
         sensors={sensors}
     >
-    <div className="flex h-full bg-background">
-      <aside className={cn("w-80 border-r border-border/20 flex-col bg-card", isMobile ? "hidden" : "flex")}>
+    <div className="flex flex-1 h-full bg-background min-h-0">
+      <aside className={cn("w-80 border-r border-border/20 flex flex-col bg-card", isMobile ? "hidden" : "flex")}>
           <Tabs defaultValue="fields" className="w-full flex flex-col flex-1 min-h-0">
             <TabsList className="grid w-full grid-cols-2 m-2">
               <TabsTrigger value="fields"><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
