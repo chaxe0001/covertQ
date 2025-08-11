@@ -154,7 +154,6 @@ const initialFieldGroups = [
       { id: 'time-date', name: 'Data', description: 'Escolha uma data', icon: Calendar, type: 'date' },
       { id: 'time-hour', name: 'Hora', description: 'Escolha um horário', icon: Clock, type: 'time' },
       { id: 'time-datetime', name: 'Data e hora combinadas', description: 'Escolha data e hora juntos', icon: Calendar, type: 'datetime-local' },
-      { id: 'time-duration', name: 'Duração', description: 'Informe um intervalo de tempo', icon: Timer, type: 'unsupported' },
     ]
   },
   {
@@ -172,6 +171,7 @@ const initialFieldGroups = [
         { id: 'auto-browser', name: 'Navegador e sistema operacional', description: 'Detectado automaticamente', icon: Scan, type: 'unsupported' },
         { id: 'auto-useragent', name: 'User Agent', description: 'Dispositivo e navegador (capturado automaticamente)', icon: UserRound, type: 'unsupported' },
         { id: 'auto-timeonpage', name: 'Tempo na página', description: 'Calculado automaticamente', icon: Timer, type: 'unsupported' },
+        { id: 'time-duration', name: 'Duração', description: 'Informe um intervalo de tempo', icon: Timer, type: 'unsupported' },
         { id: 'auto-sessionid', name: 'ID de sessão', description: 'Gerado automaticamente', icon: Hash, type: 'unsupported' },
         { id: 'auto-visitor-type', name: 'Visitante novo ou recorrente', description: 'Detectado automaticamente', icon: UserCheck, type: 'unsupported' },
     ]
