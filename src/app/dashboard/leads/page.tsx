@@ -56,7 +56,6 @@ const allColumns = {
     { id: 'color', label: 'Cor' },
   ],
   '🌍 Captura Automática': [
-    { id: 'ip', label: 'IP do visitante' },
     { id: 'referrer', label: 'Referrer' },
     { id: 'originPage', label: 'Página de origem' },
     { id: 'browserOs', label: 'Navegador e SO' },
@@ -80,14 +79,14 @@ export default function LeadsPage() {
       Object.values(allColumns).flat().reduce((acc, col) => ({ 
         ...acc, 
         // Default visibility settings
-        [col.id]: ['name', 'email', 'ip', 'originPage'].includes(col.id) 
+        [col.id]: ['name', 'email', 'originPage'].includes(col.id) 
       }), { sentAt: true })
     );
 
     const leads = [
-        { name: 'Ana Paula', email: 'ana@email.com', ip: '189.10.23.1', originPage: 'simula.funil.com', sentAt: '27/07/2025 11:13' },
-        { name: 'Lucas Bento', email: 'lucas@gmail.com', ip: '179.55.43.9', originPage: '/blog/ebook', sentAt: '27/07/2025 10:59' },
-        { name: 'Camila L.', email: 'camila@dominio.com', ip: '200.201.2.5', originPage: '/quiz?utm=facebook', sentAt: '26/07/2025 21:40' },
+        { name: 'Ana Paula', email: 'ana@email.com', originPage: 'simula.funil.com', sentAt: '27/07/2025 11:13' },
+        { name: 'Lucas Bento', email: 'lucas@gmail.com', originPage: '/blog/ebook', sentAt: '27/07/2025 10:59' },
+        { name: 'Camila L.', email: 'camila@dominio.com', originPage: '/quiz?utm=facebook', sentAt: '26/07/2025 21:40' },
     ];
     
     const visibleColumns = React.useMemo(() => {
@@ -123,9 +122,6 @@ export default function LeadsPage() {
                             <CardContent className="p-4 pt-0 text-sm space-y-2">
                                 <div>
                                     <strong>Origem:</strong> <Badge variant="outline">{lead.originPage}</Badge>
-                                </div>
-                                <div>
-                                    <strong>IP:</strong> {lead.ip}
                                 </div>
                                 <div>
                                     <strong>Enviado em:</strong> {lead.sentAt}
@@ -218,5 +214,3 @@ export default function LeadsPage() {
         </div>
     );
 }
-
-    

@@ -167,7 +167,6 @@ const initialFieldGroups = [
   {
     name: '🕵️ Captura Automática',
     fields: [
-        { id: 'auto-ip', name: 'IP do visitante', description: 'Capturado automaticamente', icon: Fingerprint, type: 'unsupported' },
         { id: 'auto-referrer', name: 'Referrer', description: 'URL da página anterior (capturado automaticamente)', icon: Route, type: 'unsupported' },
         { id: 'auto-origin', name: 'Página de origem', description: 'URL atual onde está o formulário', icon: Target, type: 'unsupported' },
         { id: 'auto-browser', name: 'Navegador e sistema operacional', description: 'Detectado automaticamente', icon: Scan, type: 'unsupported' },
@@ -661,11 +660,11 @@ const EditorInner = () => {
     [setEdges],
   );
 
-  const updateNodeData = (nodeId: string, newData: any) => {
+  const updateNodeData = useCallback((nodeId: string, newData: any) => {
     setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
-  };
+  }, [setNodes]);
   
-  const updateNodeFieldData = (nodeId, fieldId, key, value) => {
+  const updateNodeFieldData = useCallback((nodeId, fieldId, key, value) => {
     setNodes(nds =>
         nds.map(node => {
             if (node.id === nodeId) {
@@ -682,7 +681,7 @@ const EditorInner = () => {
             return node;
         })
     );
-  };
+  }, [setNodes]);
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -735,7 +734,7 @@ const EditorInner = () => {
   const onSelectField = useCallback((nodeId, fieldId) => {
       updateNodeData(nodeId, { selectedFieldId: fieldId });
       setSelectedNodeId(nodeId);
-  }, [updateNodeData, setSelectedNodeId]);
+  }, [updateNodeData]);
 
   const onPageIndexChange = useCallback((nodeId, index) => {
       updateNodeData(nodeId, { currentPageIndex: index });
@@ -1123,5 +1122,3 @@ export default function EditorPageWrapper() {
     </div>
   )
 }
-
-    
