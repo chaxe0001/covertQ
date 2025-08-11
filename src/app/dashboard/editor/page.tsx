@@ -355,8 +355,6 @@ const FormCard = ({
     onPageIndexChange,
     onFieldChange,
     onSelectField,
-    isLast,
-    isFirst,
     edges,
 }) => {
     const { setNodeRef, isOver } = useDroppable({
@@ -733,33 +731,29 @@ const EditorInner = () => {
     };
     setNodes((nds) => nds.concat(newNode));
   };
-  
-  useEffect(() => {
-    setNodes(nds => nds.map(n => ({
-        ...n, 
-        data: { 
-            ...n.data,
-            onSelectField: (fieldId) => {
-                updateNodeData(n.id, { selectedFieldId: fieldId });
-                setSelectedNodeId(n.id);
-            },
-            onPageIndexChange: (index) => updateNodeData(n.id, { currentPageIndex: index }),
-            onFieldChange: (newFields) => {
-                setNodes(currentNodes => currentNodes.map(currentNode => {
-                    if (currentNode.id === n.id) {
-                        const newFormPages = cloneDeep(currentNode.data.formPages);
-                        if (!newFormPages[currentNode.data.currentPageIndex]) {
-                           newFormPages[currentNode.data.currentPageIndex] = {id: `page-${Date.now()}`, fields: []};
-                        }
-                        newFormPages[currentNode.data.currentPageIndex].fields = newFields;
-                        return { ...currentNode, data: { ...currentNode.data, formPages: newFormPages }};
-                    }
-                    return currentNode;
-                }));
-            }
-        }
-    })));
-  }, [setNodes, nodes.length]);
+
+  const onSelectField = useCallback((nodeId, fieldId) => {
+      updateNodeData(nodeId, { selectedFieldId: fieldId });
+      setSelectedNodeId(nodeId);
+  }, [updateNodeData, setSelectedNodeId]);
+
+  const onPageIndexChange = useCallback((nodeId, index) => {
+      updateNodeData(nodeId, { currentPageIndex: index });
+  }, [updateNodeData]);
+
+  const onFieldChange = useCallback((nodeId, newFields) => {
+      setNodes(currentNodes => currentNodes.map(currentNode => {
+          if (currentNode.id === nodeId) {
+              const newFormPages = cloneDeep(currentNode.data.formPages);
+              if (!newFormPages[currentNode.data.currentPageIndex]) {
+                  newFormPages[currentNode.data.currentPageIndex] = { id: `page-${Date.now()}`, fields: [] };
+              }
+              newFormPages[currentNode.data.currentPageIndex].fields = newFields;
+              return { ...currentNode, data: { ...currentNode.data, formPages: newFormPages } };
+          }
+          return currentNode;
+      }));
+  }, [setNodes]);
 
   const selectedNode = useMemo(() => nodes.find(n => n.id === selectedNodeId), [nodes, selectedNodeId]);
   
@@ -830,12 +824,10 @@ const EditorInner = () => {
         }
       }
     }
-    // If there is a cycle, topological sort won't include all nodes.
-    // In that case, fall back to the original node order.
     return sortedNodes.length === nodes.length ? sortedNodes : nodes;
   }, [nodes, edges]);
 
-  const nodeToPreview = selectedNode || nodes[0];
+  const nodeToPreview = selectedNode || sortedNodesForPreview[0] || nodes[0];
   
   const nodesWithData = useMemo(() => {
     return nodes.map(node => ({
@@ -843,9 +835,12 @@ const EditorInner = () => {
       data: {
         ...node.data,
         edges: edges,
+        onSelectField: (fieldId) => onSelectField(node.id, fieldId),
+        onPageIndexChange: (index) => onPageIndexChange(node.id, index),
+        onFieldChange: (newFields) => onFieldChange(node.id, newFields),
       }
     }));
-  }, [nodes, edges]);
+  }, [nodes, edges, onSelectField, onPageIndexChange, onFieldChange]);
 
 
   if (!isMounted) {
@@ -1086,8 +1081,6 @@ const EditorInner = () => {
                     <FormCard 
                       {...node.data} 
                       nodeId={node.id} 
-                      isFirst={index === 0}
-                      isLast={index === sortedNodesForPreview.length - 1}
                       edges={edges}
                     />
                     {index < sortedNodesForPreview.length - 1 && (
@@ -1103,8 +1096,6 @@ const EditorInner = () => {
                       <FormCard 
                         {...nodeToPreview.data} 
                         nodeId={nodeToPreview.id} 
-                        isFirst={true}
-                        isLast={true}
                         edges={edges}
                       />
                    </div>
@@ -1132,3 +1123,5 @@ export default function EditorPageWrapper() {
     </div>
   )
 }
+
+    
