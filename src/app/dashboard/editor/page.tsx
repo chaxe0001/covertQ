@@ -613,10 +613,10 @@ const FieldPropertiesPanel = ({ field, onUpdate }) => {
 // Node component for React Flow
 const FormNode = ({ data, id }) => {
   return (
-    <div className="w-[500px]">
-       <Handle type="target" position={Position.Left} className="!bg-primary opacity-0" />
+    <div className="w-[500px] group">
+       <Handle type="target" position={Position.Left} className="!bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
       <FormCard {...data} nodeId={id} />
-      <Handle type="source" position={Position.Right} className="!bg-primary opacity-0" />
+      <Handle type="source" position={Position.Right} className="!bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
     </div>
   );
 };
@@ -1183,5 +1183,6 @@ export default function EditorPageWrapper() {
   )
 }
  
+    
 
     
