@@ -688,7 +688,7 @@ const EditorInner = () => {
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    
+
     if (!over || !active.data.current?.isDraggableField) return;
 
     const droppableId = over.id.toString();
@@ -699,23 +699,30 @@ const EditorInner = () => {
     const [, nodeId, pageIndexStr] = match;
     const pageIndex = parseInt(pageIndexStr, 10);
 
-    setNodes(nds => nds.map(node => {
+    setNodes((currentNodes) =>
+      currentNodes.map((node) => {
         if (node.id === nodeId && node.data.currentPageIndex === pageIndex) {
-            const fieldData = active.data.current.field;
-            const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}-${Math.random()}` };
-            
-            const newFormPages = cloneDeep(node.data.formPages);
-            const currentPage = newFormPages[pageIndex];
-            
-            if (!currentPage.fields) currentPage.fields = [];
+          const newFormPages = cloneDeep(node.data.formPages);
+          const currentPage = newFormPages[pageIndex];
 
-            currentPage.fields.push(newField);
-            
-            updateNodeData(nodeId, { selectedFieldId: newField.id });
-            return { ...node, data: { ...node.data, formPages: newFormPages } };
+          const fieldData = active.data.current.field;
+          const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
+
+          if (!currentPage.fields) currentPage.fields = [];
+          currentPage.fields.push(newField);
+
+          return {
+            ...node,
+            data: {
+              ...node.data,
+              formPages: newFormPages,
+              selectedFieldId: newField.id,
+            },
+          };
         }
         return node;
-    }));
+      })
+    );
   };
 
   const addFormNode = () => {
@@ -842,7 +849,7 @@ const EditorInner = () => {
         onFieldChange: (newFields) => onFieldChange(node.id, newFields),
       }
     }));
-  }, [nodes, edges]);
+  }, [nodes, edges, onSelectField, onPageIndexChange, onFieldChange]);
 
 
   if (!isMounted) {
@@ -854,7 +861,7 @@ const EditorInner = () => {
         onDragEnd={handleDragEnd}
         sensors={sensors}
     >
-      <div className="h-screen w-full flex flex-col">
+      <div className="h-screen flex flex-col">
         <div className="flex flex-1 min-h-0">
           <aside className="w-80 border-r border-border/20 flex flex-col bg-card">
               <Tabs defaultValue="fields" className="w-full flex flex-col flex-1 min-h-0">
@@ -1125,10 +1132,11 @@ const EditorInner = () => {
 
 export default function EditorPageWrapper() {
   return (
-    <div className='h-screen flex flex-col'>
+    <div className='h-screen flex flex-col overflow-hidden'>
         <ReactFlowProvider>
           <EditorInner />
         </ReactFlowProvider>
     </div>
   )
 }
+ 
