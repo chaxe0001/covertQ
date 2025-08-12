@@ -734,16 +734,16 @@ const EditorInner = () => {
     setNodes((nds) => nds.concat(newNode));
   };
 
-  const onSelectField = useCallback((nodeId, fieldId) => {
+  const onSelectField = (nodeId, fieldId) => {
       updateNodeData(nodeId, { selectedFieldId: fieldId });
       setSelectedNodeId(nodeId);
-  }, [updateNodeData]);
+  };
 
-  const onPageIndexChange = useCallback((nodeId, index) => {
+  const onPageIndexChange = (nodeId, index) => {
       updateNodeData(nodeId, { currentPageIndex: index });
-  }, [updateNodeData]);
+  };
 
-  const onFieldChange = useCallback((nodeId, newFields) => {
+  const onFieldChange = (nodeId, newFields) => {
       setNodes(currentNodes => currentNodes.map(currentNode => {
           if (currentNode.id === nodeId) {
               const newFormPages = cloneDeep(currentNode.data.formPages);
@@ -755,7 +755,7 @@ const EditorInner = () => {
           }
           return currentNode;
       }));
-  }, [setNodes]);
+  };
 
   const selectedNode = useMemo(() => nodes.find(n => n.id === selectedNodeId), [nodes, selectedNodeId]);
   
@@ -842,7 +842,7 @@ const EditorInner = () => {
         onFieldChange: (newFields) => onFieldChange(node.id, newFields),
       }
     }));
-  }, [nodes, edges, onSelectField, onPageIndexChange, onFieldChange]);
+  }, [nodes, edges]);
 
 
   if (!isMounted) {
