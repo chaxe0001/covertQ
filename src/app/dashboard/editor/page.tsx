@@ -60,6 +60,7 @@ import {
   Minus,
   Search,
   ArrowDown,
+  Square,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -223,6 +224,7 @@ const FormFieldComponent = ({ field, styles }) => {
             backgroundColor: styles.inputBgColor,
             borderColor: styles.inputBorderColor,
             color: styles.bodyColor,
+            borderWidth: `${styles.inputBorderWidth}px`,
         }
     };
     switch (field.type) {
@@ -485,6 +487,7 @@ const defaultStyles = {
     buttonTextColor: '#FFFFFF',
     inputBgColor: '#1F1F1F',
     inputBorderColor: '#444444',
+    inputBorderWidth: 0,
     titleFont: 'Space Grotesk',
     bodyFont: 'Inter',
     maxWidth: 100,
@@ -988,6 +991,13 @@ const EditorInner = () => {
                                         <span>{currentStyles.borderRadius}px</span>
                                       </div>
                                       <Slider value={[currentStyles.borderRadius]} onValueChange={([val]) => handleStyleChange('borderRadius', val)} max={32} min={0} step={1} />
+                                  </div>
+                                  <div className="space-y-2">
+                                    <div className="flex justify-between items-center text-xs">
+                                        <Label>Largura da Borda do Campo</Label>
+                                        <span>{currentStyles.inputBorderWidth}px</span>
+                                    </div>
+                                    <Slider value={[currentStyles.inputBorderWidth]} onValueChange={([val]) => handleStyleChange('inputBorderWidth', val)} max={4} min={0} step={1} />
                                   </div>
                             </StyleControl>
                         </div>
