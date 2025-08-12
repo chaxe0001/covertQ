@@ -61,6 +61,7 @@ import {
   Search,
   ArrowDown,
   Square,
+  FontSize,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -247,7 +248,7 @@ const FormFieldComponent = ({ field, styles }) => {
                     {field.options?.map(opt => (
                         <div key={opt.value} className="flex items-center space-x-2">
                             <Checkbox id={`${field.id}-${opt.value}`} />
-                            <label htmlFor={`${field.id}-${opt.value}`} style={{ color: styles.bodyColor }} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">{opt.label}</label>
+                            <label htmlFor={`${field.id}-${opt.value}`} style={{ color: styles.bodyColor, fontSize: `${styles.labelSize}px` }} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">{opt.label}</label>
                         </div>
                     ))}
                 </div>
@@ -258,7 +259,7 @@ const FormFieldComponent = ({ field, styles }) => {
                      {field.options?.map(opt => (
                         <div key={opt.value} className="flex items-center space-x-2">
                             <RadioGroupItem value={opt.value} id={`${field.id}-${opt.value}`} />
-                            <Label htmlFor={`${field.id}-${opt.value}`} style={{ color: styles.bodyColor }}>{opt.label}</Label>
+                            <Label htmlFor={`${field.id}-${opt.value}`} style={{ color: styles.bodyColor, fontSize: `${styles.labelSize}px` }}>{opt.label}</Label>
                         </div>
                     ))}
                 </RadioGroup>
@@ -325,7 +326,7 @@ const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) =>
             >
               <div {...attributes} {...listeners} className="w-full space-y-2 cursor-grab">
                   <div className="flex items-center gap-2">
-                    <Label htmlFor={field.id} style={{ fontFamily: styles.bodyFont, color: styles.bodyColor }}>{field.name}</Label>
+                    <Label htmlFor={field.id} style={{ fontFamily: styles.bodyFont, color: styles.bodyColor, fontSize: `${styles.labelSize}px` }}>{field.name}</Label>
                   </div>
                   <FormFieldComponent field={field} styles={styles} />
               </div>
@@ -407,8 +408,8 @@ const FormCard = ({
         <div style={formStyle} className={cn("w-full mx-auto transition-all")} onClick={() => onSelectField(null)}>
             <Handle type="target" position={Position.Left} className="!bg-primary" />
             <CardHeader className={cn("text-center", headerAlignment)}>
-                <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: '2rem' }}>{content.title}</CardTitle>
-                <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor }}>
+                <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: `${styles.titleSize}px` }}>{content.title}</CardTitle>
+                <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor, fontSize: `${styles.descriptionSize}px` }}>
                   {content.description}
                 </CardDescription>
             </CardHeader>
@@ -490,6 +491,9 @@ const defaultStyles = {
     inputBorderWidth: 0,
     titleFont: 'Space Grotesk',
     bodyFont: 'Inter',
+    titleSize: 32,
+    descriptionSize: 16,
+    labelSize: 14,
     maxWidth: 100,
     padding: 16,
     borderRadius: 12,
@@ -953,6 +957,29 @@ const EditorInner = () => {
                                         <AlignRight className="h-5 w-5"/>
                                     </Button>
                                 </div>
+                            </StyleControl>
+                             <StyleControl label="Tamanhos de Texto" icon={FontSize}>
+                                  <div className="space-y-2">
+                                    <div className="flex justify-between items-center text-xs">
+                                        <Label>Tamanho do Título</Label>
+                                        <span>{currentStyles.titleSize}px</span>
+                                    </div>
+                                    <Slider value={[currentStyles.titleSize]} onValueChange={([val]) => handleStyleChange('titleSize', val)} max={64} min={12} step={1} />
+                                  </div>
+                                  <div className="space-y-2">
+                                      <div className="flex justify-between items-center text-xs">
+                                        <Label>Tamanho da Descrição</Label>
+                                        <span>{currentStyles.descriptionSize}px</span>
+                                      </div>
+                                      <Slider value={[currentStyles.descriptionSize]} onValueChange={([val]) => handleStyleChange('descriptionSize', val)} max={24} min={10} step={1} />
+                                  </div>
+                                  <div className="space-y-2">
+                                    <div className="flex justify-between items-center text-xs">
+                                        <Label>Tamanho do Rótulo</Label>
+                                        <span>{currentStyles.labelSize}px</span>
+                                    </div>
+                                    <Slider value={[currentStyles.labelSize]} onValueChange={([val]) => handleStyleChange('labelSize', val)} max={20} min={10} step={1} />
+                                  </div>
                             </StyleControl>
                             <StyleControl label="Cores" icon={Palette}>
                                 <div className="grid grid-cols-2 gap-4">
