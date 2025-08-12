@@ -109,6 +109,7 @@ import ReactFlow, {
   NodeDragHandler,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
+import { Badge } from '@/components/ui/badge';
 
 const initialFieldGroups = [
   {
@@ -357,6 +358,7 @@ const FormCard = ({
     onFieldChange,
     onSelectField,
     edges,
+    stepNumber,
 }) => {
     const { setNodeRef, isOver } = useDroppable({
         id: `droppable-node-${nodeId}-page-${currentPageIndex}`,
@@ -404,9 +406,13 @@ const FormCard = ({
     const hasOutgoingEdge = edges.some(edge => edge.source === nodeId);
 
     return (
-        <div style={formStyle} className={cn("w-full mx-auto transition-all")} onClick={() => onSelectField(null)}>
-            <Handle type="target" position={Position.Left} className="!bg-primary" />
-            <CardHeader className={cn("text-center", headerAlignment)}>
+        <div style={formStyle} className={cn("w-full mx-auto transition-all relative")} onClick={() => onSelectField(null)}>
+            {stepNumber > 0 && (
+                <Badge variant="secondary" className="absolute -top-3 left-1/2 -translate-x-1/2 text-sm">
+                    Passo {stepNumber}
+                </Badge>
+            )}
+            <CardHeader className={cn("text-center pt-8", headerAlignment)}>
                 <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: `${styles.titleSize}px` }}>{content.title}</CardTitle>
                 <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor, fontSize: `${styles.descriptionSize}px` }}>
                   {content.description}
@@ -443,7 +449,6 @@ const FormCard = ({
                 </Button>
               </CardFooter>
             )}
-            <Handle type="source" position={Position.Right} className="!bg-primary" />
         </div>
     );
 };
@@ -609,7 +614,9 @@ const FieldPropertiesPanel = ({ field, onUpdate }) => {
 const FormNode = ({ data, id }) => {
   return (
     <div className="w-[500px]">
+       <Handle type="target" position={Position.Left} className="!bg-primary opacity-0" />
       <FormCard {...data} nodeId={id} />
+      <Handle type="source" position={Position.Right} className="!bg-primary opacity-0" />
     </div>
   );
 };
@@ -832,16 +839,23 @@ const EditorInner = () => {
         const targetNodeId = edge.target;
         inDegree.set(targetNodeId, inDegree.get(targetNodeId)! - 1);
         if (inDegree.get(targetNodeId) === 0) {
-          queue.push(nodesById.get(targetNodeId)!);
+          const nextNode = nodesById.get(targetNodeId);
+          if (nextNode) {
+            queue.push(nextNode);
+          }
         }
       }
     }
+    
+    // Fallback if there's a cycle, just return original nodes
     return sortedNodes.length === nodes.length ? sortedNodes : nodes;
   }, [nodes, edges]);
 
   const nodeToPreview = selectedNode || sortedNodesForPreview[0] || nodes[0];
   
   const nodesWithData = useMemo(() => {
+    const nodeIndexMap = new Map(sortedNodesForPreview.map((node, index) => [node.id, index]));
+    
     return nodes.map(node => ({
       ...node,
       data: {
@@ -850,9 +864,10 @@ const EditorInner = () => {
         onSelectField: (fieldId) => onSelectField(node.id, fieldId),
         onPageIndexChange: (index) => onPageIndexChange(node.id, index),
         onFieldChange: (newFields) => onFieldChange(node.id, newFields),
+        stepNumber: edges.length > 0 && nodeIndexMap.has(node.id) ? nodeIndexMap.get(node.id)! + 1 : 0,
       }
     }));
-  }, [nodes, edges, onSelectField, onPageIndexChange, onFieldChange]);
+  }, [nodes, edges, onSelectField, onPageIndexChange, onFieldChange, sortedNodesForPreview]);
 
 
   if (!isMounted) {
@@ -1121,7 +1136,8 @@ const EditorInner = () => {
                 sortedNodesForPreview.map((node, index) => (
                   <div key={node.id} className="p-4 sm:p-8 first:pt-0 last:pb-0">
                     <FormCard 
-                      {...node.data} 
+                      {...node.data}
+                      stepNumber={index + 1}
                       nodeId={node.id} 
                       edges={edges}
                     />
@@ -1139,6 +1155,7 @@ const EditorInner = () => {
                         {...nodeToPreview.data} 
                         nodeId={nodeToPreview.id} 
                         edges={edges}
+                        stepNumber={1}
                       />
                    </div>
                 )
@@ -1166,3 +1183,5 @@ export default function EditorPageWrapper() {
   )
 }
  
+
+    
