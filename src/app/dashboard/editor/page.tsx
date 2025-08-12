@@ -61,7 +61,6 @@ import {
   Search,
   ArrowDown,
   Square,
-  FontSize,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -958,7 +957,7 @@ const EditorInner = () => {
                                     </Button>
                                 </div>
                             </StyleControl>
-                             <StyleControl label="Tamanhos de Texto" icon={FontSize}>
+                             <StyleControl label="Tamanhos de Texto" icon={CaseSensitive}>
                                   <div className="space-y-2">
                                     <div className="flex justify-between items-center text-xs">
                                         <Label>Tamanho do Título</Label>
