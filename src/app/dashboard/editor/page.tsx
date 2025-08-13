@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   ArrowLeft,
   Save,
@@ -81,7 +81,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog"
 import { cn } from '@/lib/utils';
-import { DndContext, useDraggable, useDroppable, closestCenter, DragEndEvent, PointerSensor, useSensor, useSensors, DragOverlay, Active } from '@dnd-kit/core';
+import { DndContext, useDraggable, closestCenter, DragEndEvent, PointerSensor, useSensor, useSensors, DragOverlay, Active } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Textarea } from '@/components/ui/textarea';
@@ -110,6 +110,8 @@ import ReactFlow, {
     Connection,
     useReactFlow,
     ReactFlowProvider,
+    useNodesState,
+    useEdgesState,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 
@@ -185,32 +187,32 @@ const initialFieldGroups = [
 ];
 
 const DraggableField = ({ field }) => {
-  const { attributes, listeners, setNodeRef } = useDraggable({
-    id: `field-${field.id}`,
-    data: { field, isDraggableField: true },
-  });
+    const onDragStart = (event, fieldData) => {
+        event.dataTransfer.setData('application/reactflow', JSON.stringify(fieldData));
+        event.dataTransfer.effectAllowed = 'move';
+    };
 
-  return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <div
-            ref={setNodeRef}
-            {...listeners}
-            {...attributes}
-            className="flex items-center gap-3 p-3 rounded-md bg-muted/50 cursor-grab active:cursor-grabbing border border-transparent hover:border-primary/50 transition-colors"
-          >
-            <field.icon className="h-5 w-5 text-muted-foreground" />
-            <span className="text-sm font-medium">{field.name}</span>
-          </div>
-        </TooltipTrigger>
-        <TooltipContent side="right">
-          <p>{field.description}</p>
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
-  );
+    return (
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <div
+                        onDragStart={(event) => onDragStart(event, field)}
+                        draggable
+                        className="flex items-center gap-3 p-3 rounded-md bg-muted/50 cursor-grab active:cursor-grabbing border border-transparent hover:border-primary/50 transition-colors"
+                    >
+                        <field.icon className="h-5 w-5 text-muted-foreground" />
+                        <span className="text-sm font-medium">{field.name}</span>
+                    </div>
+                </TooltipTrigger>
+                <TooltipContent side="right">
+                    <p>{field.description}</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
+    );
 };
+
 
 const FormFieldComponent = ({ field, styles }) => {
     const [sliderValue, setSliderValue] = useState(field.defaultValue || field.min || 0);
@@ -347,6 +349,8 @@ const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) =>
     transition,
   };
 
+  const sensors = useSensors(useSensor(PointerSensor));
+
   return (
     <div
       ref={setNodeRef}
@@ -402,11 +406,6 @@ const FormCard = ({
         isLast,
         onDeleteNode
     } = data;
-    
-    const { setNodeRef, isOver } = useDroppable({
-        id: `droppable-node-${nodeId}`,
-        data: { nodeId }
-    });
     
     const sensors = useSensors(useSensor(PointerSensor));
 
@@ -476,7 +475,7 @@ const FormCard = ({
                   {content.description}
                 </CardDescription>
             </CardHeader>
-            <CardContent ref={setNodeRef} className={cn("space-y-2 min-h-48", isOver ? "shadow-inner shadow-primary/20 bg-primary/5 rounded-lg" : "")}>
+            <CardContent className="space-y-2 min-h-48">
                 {formFields.length === 0 ? (
                     <div className="text-center text-muted-foreground py-12 border-2 border-dashed border-border/50 rounded-lg">
                         <p>Arraste e solte os campos aqui</p>
@@ -659,17 +658,14 @@ const StyleControl = ({ label, children, icon: Icon }) => (
 const EditorPage = () => {
     const [isMounted, setIsMounted] = useState(false);
     const [isPreview, setIsPreview] = useState(false);
-    
-    const [nodes, setNodes] = useState<Node[]>([]);
-    const [edges, setEdges] = useState<Edge[]>([]);
+    const reactFlowWrapper = useRef(null);
+    const [reactFlowInstance, setReactFlowInstance] = useState(null);
+    const [nodes, setNodes, onNodesChange] = useNodesState([]);
+    const [edges, setEdges, onEdgesChange] = useEdgesState([]);
     const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
-    const reactFlowWrapper = React.useRef(null);
-    const { setViewport, screenToFlowPosition } = useReactFlow();
     const [fieldSearch, setFieldSearch] = useState('');
-
-    const onNodesChange = useCallback((changes: NodeChange[]) => setNodes((nds) => applyNodeChanges(changes, nds)), []);
-    const onEdgesChange = useCallback((changes: EdgeChange[]) => setEdges((eds) => applyEdgeChanges(changes, eds)), []);
-    const onConnect = useCallback((params: Connection | Edge) => setEdges((eds) => addEdge(params, eds)), []);
+    
+    const onConnect = useCallback((params: Connection | Edge) => setEdges((eds) => addEdge(params, eds)), [setEdges]);
 
     useEffect(() => {
         setIsMounted(true);
@@ -678,7 +674,7 @@ const EditorPage = () => {
             setNodes([initialNode]);
             setSelectedNodeId(initialNode.id);
         }
-    }, []);
+    }, [setNodes, nodes.length]);
 
     const updateNodeData = useCallback((nodeId: string, partialData: any) => {
         setNodes((nds) =>
@@ -688,7 +684,7 @@ const EditorPage = () => {
                     : node
             )
         );
-    }, []);
+    }, [setNodes]);
 
     const updateFieldData = useCallback((nodeId, fieldId, key, value) => {
         setNodes((nds) =>
@@ -707,7 +703,7 @@ const EditorPage = () => {
                 return node;
             })
         );
-    }, []);
+    }, [setNodes]);
     
     const addNode = () => {
         const newNode = createNewNodeData(`Etapa ${nodes.length + 1}`, { x: 250, y: 100 + (nodes.length * 500) });
@@ -737,33 +733,58 @@ const EditorPage = () => {
             return node;
         }));
     };
+    
+    const onDragOver = useCallback((event) => {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'move';
+    }, []);
 
-    const handleDragEnd = (event: DragEndEvent) => {
-        const { active, over } = event;
-        if (!active || !over) return;
-    
-        const isDraggableField = active.data.current?.isDraggableField;
-        const isDroppableNode = over.data.current?.nodeId;
-    
-        if (isDraggableField && isDroppableNode) {
-            const fieldData = active.data.current.field;
-            const targetNodeId = over.data.current.nodeId;
-    
-            const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
-    
-            setNodes(nds => nds.map(node => {
-                if (node.id === targetNodeId) {
-                    const newFormPages = cloneDeep(node.data.formPages);
-                    const currentPage = newFormPages[node.data.currentPageIndex];
-                    if (!currentPage.fields) currentPage.fields = [];
-                    currentPage.fields.push(newField);
-                    return { ...node, data: { ...node.data, formPages: newFormPages, selectedFieldId: newField.id } };
-                }
-                return node;
-            }));
-            setSelectedNodeId(targetNodeId);
-        }
-    };
+    const onDrop = useCallback(
+        (event) => {
+            event.preventDefault();
+
+            if (!reactFlowInstance) {
+                return;
+            }
+
+            const fieldData = JSON.parse(event.dataTransfer.getData('application/reactflow'));
+
+            // check if the dropped element is valid
+            if (typeof fieldData === 'undefined' || !fieldData) {
+                return;
+            }
+            
+            const position = reactFlowInstance.screenToFlowPosition({
+                x: event.clientX,
+                y: event.clientY,
+            });
+
+            // find the node that the field was dropped on
+            const targetNode = reactFlowInstance.getNodes().find(
+                (node) =>
+                    position.x >= node.position.x &&
+                    position.x <= node.position.x + node.width &&
+                    position.y >= node.position.y &&
+                    position.y <= node.position.y + node.height
+            );
+
+            if (targetNode) {
+                 const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
+                 setNodes(nds => nds.map(node => {
+                    if (node.id === targetNode.id) {
+                        const newFormPages = cloneDeep(node.data.formPages);
+                        const currentPage = newFormPages[node.data.currentPageIndex];
+                        if (!currentPage.fields) currentPage.fields = [];
+                        currentPage.fields.push(newField);
+                        return { ...node, data: { ...node.data, formPages: newFormPages, selectedFieldId: newField.id } };
+                    }
+                    return node;
+                }));
+                setSelectedNodeId(targetNode.id);
+            }
+        },
+        [reactFlowInstance, setNodes]
+    );
 
     const onNodeClick = (event, node) => {
         setSelectedNodeId(node.id);
@@ -852,7 +873,7 @@ const EditorPage = () => {
     }
   
     return (
-        <DndContext onDragEnd={handleDragEnd}>
+        <>
             <div className="h-screen flex flex-col">
                 <div className="flex flex-1 min-h-0">
                     <aside className="w-80 border-r border-border/20 flex flex-col bg-card">
@@ -962,6 +983,9 @@ const EditorPage = () => {
                                 onConnect={onConnect}
                                 onNodeClick={onNodeClick}
                                 nodeTypes={nodeTypes}
+                                onInit={setReactFlowInstance}
+                                onDrop={onDrop}
+                                onDragOver={onDragOver}
                                 fitView
                                 className="bg-muted/30"
                             >
@@ -995,7 +1019,7 @@ const EditorPage = () => {
                   <div className="flex justify-end gap-2 pt-4"><Button variant="outline" onClick={() => setIsPreview(false)}>Fechar</Button></div>
                 </DialogContent>
             </Dialog>
-        </DndContext>
+        </>
     );
 }
 
@@ -1028,5 +1052,7 @@ function EditorPageWrapper(props) {
 }
 
 export default EditorPageWrapper;
+
+    
 
     
