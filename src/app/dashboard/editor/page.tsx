@@ -109,6 +109,7 @@ import ReactFlow, {
     EdgeChange,
     Connection,
     useReactFlow,
+    ReactFlowProvider,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 
@@ -738,21 +739,22 @@ const EditorPage = () => {
     };
 
     const handleDragEnd = (event: DragEndEvent) => {
-        const { active, over, delta } = event;
-        if (!active || !reactFlowInstance) return;
+        const { active, over } = event;
+        if (!active || !over || !reactFlowInstance) return;
 
         if (active.data.current?.isDraggableField) {
             const fieldData = active.data.current.field;
             
-            // Calculate drop position in flow coordinates
             const pane = reactFlowWrapper.current.querySelector('.react-flow__pane');
+            if (!pane) return;
+
             const rect = pane.getBoundingClientRect();
+            
             const position = reactFlowInstance.screenToFlowPosition({
-                x: event.activatorEvent.clientX - rect.left,
-                y: event.activatorEvent.clientY - rect.top,
+                x: event.activatorEvent.clientX,
+                y: event.activatorEvent.clientY,
             });
 
-            // Find node under the drop position
             const targetNode = reactFlowInstance.getNodes().find(node =>
                 position.x >= node.position.x &&
                 position.x <= node.position.x + (node.width || 0) &&
