@@ -61,6 +61,7 @@ import {
   Search,
   ArrowDown,
   Square,
+  MapPin,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -94,20 +95,6 @@ import { useSidebar } from '@/components/ui/sidebar';
 import { Switch } from '@/components/ui/switch';
 import { cloneDeep } from 'lodash';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import ReactFlow, {
-  ReactFlowProvider,
-  useNodesState,
-  useEdgesState,
-  Controls,
-  Background,
-  Node,
-  Edge,
-  Connection,
-  addEdge,
-  Handle,
-  Position,
-  NodeDragHandler,
-} from 'reactflow';
 import 'reactflow/dist/style.css';
 import { Badge } from '@/components/ui/badge';
 
@@ -115,39 +102,40 @@ const initialFieldGroups = [
   {
     name: '👤 Informações Pessoais',
     fields: [
-      { id: 'personal-name', name: 'Nome completo', description: 'Digite seu nome completo', icon: User, type: 'text' },
-      { id: 'personal-email', name: 'Email', description: 'Digite seu endereço de e-mail', icon: Mail, type: 'email' },
-      { id: 'personal-phone', name: 'Telefone', description: 'Informe seu número com DDD', icon: Phone, type: 'tel' },
-      { id: 'personal-id', name: 'CPF / CNPJ', description: 'Digite seu CPF ou CNPJ válido', icon: Fingerprint, type: 'text' },
-      { id: 'personal-job', name: 'Cargo / profissão', description: 'Informe sua profissão ou cargo atual', icon: Briefcase, type: 'text' },
+      { id: 'personal-name', name: 'Nome completo', description: 'Nome completo', icon: User, type: 'text' },
+      { id: 'personal-email', name: 'Email', description: 'Email', icon: Mail, type: 'email' },
+      { id: 'personal-phone', name: 'Telefone', description: 'Número de telefone', icon: Phone, type: 'tel' },
+      { id: 'personal-address', name: 'Endereço', description: 'Endereço', icon: MapPin, type: 'text' },
+      { id: 'personal-id', name: 'CPF / CNPJ', description: 'CPF ou CNPJ', icon: Fingerprint, type: 'text' },
+      { id: 'personal-job', name: 'Cargo / profissão', description: 'Profissão ou cargo atual', icon: Briefcase, type: 'text' },
     ]
   },
   {
     name: '📝 Campos de Texto',
     fields: [
-      { id: 'text-long', name: 'Mensagem longa', description: 'Escreva sua mensagem, dúvida ou observação', icon: MessageSquare, type: 'textarea' },
-      { id: 'text-short', name: 'Texto curto personalizado', description: 'Digite um texto curto ou palavra-chave', icon: CaseSensitive, type: 'text' },
-      { id: 'text-number', name: 'Número', description: 'Digite um número (ex: idade, quantidade, valor etc.)', icon: ListOrdered, type: 'number' },
+      { id: 'text-long', name: 'Mensagem longa', description: 'Mensagem longa', icon: MessageSquare, type: 'textarea' },
+      { id: 'text-short', name: 'Texto curto personalizado', description: 'Texto curto', icon: CaseSensitive, type: 'text' },
+      { id: 'text-number', name: 'Número', description: 'Número', icon: ListOrdered, type: 'number' },
     ]
   },
   {
     name: '📂 Uploads e Mídia',
     fields: [
-      { id: 'media-file', name: 'Upload de arquivos', description: 'Anexe um arquivo (PDF, DOC, PNG etc.)', icon: Paperclip, type: 'file' },
-      { id: 'media-image', name: 'Imagem', description: 'Envie uma imagem ou tire uma foto agora', icon: ImageIcon, type: 'file', accept: 'image/*' },
-      { id: 'media-audio', name: 'Gravação de áudio', description: 'Grave um áudio diretamente aqui', icon: Mic, type: 'unsupported' },
-      { id: 'media-video', name: 'Gravação de vídeo', description: 'Grave ou envie um vídeo (webcam ou tela)', icon: VideoIcon, type: 'unsupported' },
-      { id: 'media-link', name: 'Link (URL externa)', description: 'Cole aqui o link (ex: site, portfólio, rede social)', icon: LinkIcon, type: 'url' },
+      { id: 'media-file', name: 'Upload de arquivos', description: 'Anexe um arquivo', icon: Paperclip, type: 'file' },
+      { id: 'media-image', name: 'Imagem', description: 'Envie uma imagem', icon: ImageIcon, type: 'file', accept: 'image/*' },
+      { id: 'media-audio', name: 'Gravação de áudio', description: 'Grave um áudio', icon: Mic, type: 'unsupported' },
+      { id: 'media-video', name: 'Gravação de vídeo', description: 'Grave ou envie um vídeo', icon: VideoIcon, type: 'unsupported' },
+      { id: 'media-link', name: 'Link (URL externa)', description: 'Cole um link', icon: LinkIcon, type: 'url' },
     ]
   },
   {
     name: '🎛️ Escolhas e Interações',
     fields: [
       { id: 'choice-radio', name: 'Radio (escolha única)', description: 'Escolha uma opção', icon: CircleDot, type: 'radio', options: [{value: 'opt1', label: 'Opção 1'}, {value: 'opt2', label: 'Opção 2'}] },
-      { id: 'choice-checkbox', name: 'Checkbox (múltipla escolha)', description: 'Marque todas as opções que quiser', icon: CheckSquare, type: 'checkbox', options: [{value: 'opt1', label: 'Opção 1'}, {value: 'opt2', label: 'Opção 2'}] },
-      { id: 'choice-select', name: 'Select dropdown', description: 'Selecione uma opção da lista', icon: ChevronDown, type: 'select', options: [{value: 'opt1', label: 'Opção 1'}, {value: 'opt2', label: 'Opção 2'}] },
-      { id: 'choice-rating', name: 'Avaliação', description: 'Dê uma nota ou avaliação', icon: Star, type: 'rating', max: 5 },
-      { id: 'choice-slider', name: 'Slider', description: 'Arraste para escolher o valor desejado', icon: SlidersHorizontal, type: 'slider', min: 0, max: 100, step: 1 },
+      { id: 'choice-checkbox', name: 'Checkbox (múltipla escolha)', description: 'Marque as opções', icon: CheckSquare, type: 'checkbox', options: [{value: 'opt1', label: 'Opção 1'}, {value: 'opt2', label: 'Opção 2'}] },
+      { id: 'choice-select', name: 'Select dropdown', description: 'Selecione uma opção', icon: ChevronDown, type: 'select', options: [{value: 'opt1', label: 'Opção 1'}, {value: 'opt2', label: 'Opção 2'}] },
+      { id: 'choice-rating', name: 'Avaliação', description: 'Dê uma avaliação', icon: Star, type: 'rating', max: 5 },
+      { id: 'choice-slider', name: 'Slider', description: 'Arraste para escolher um valor', icon: SlidersHorizontal, type: 'slider', min: 0, max: 100, step: 1 },
     ]
   },
   {
@@ -155,27 +143,27 @@ const initialFieldGroups = [
     fields: [
       { id: 'time-date', name: 'Data', description: 'Escolha uma data', icon: Calendar, type: 'date' },
       { id: 'time-hour', name: 'Hora', description: 'Escolha um horário', icon: Clock, type: 'time' },
-      { id: 'time-datetime', name: 'Data e hora combinadas', description: 'Escolha data e hora juntos', icon: Calendar, type: 'datetime-local' },
+      { id: 'time-datetime', name: 'Data e hora combinadas', description: 'Escolha data e hora', icon: Calendar, type: 'datetime-local' },
     ]
   },
   {
     name: '✍️ Interação Visual',
     fields: [
-      { id: 'visual-signature', name: 'Assinatura', description: 'Assine com o dedo ou mouse', icon: Signature, type: 'unsupported' },
+      { id: 'visual-signature', name: 'Assinatura', description: 'Assine aqui', icon: Signature, type: 'unsupported' },
       { id: 'visual-color', name: 'Cor', description: 'Escolha uma cor', icon: Palette, type: 'color' },
     ]
   },
   {
     name: '🕵️ Captura Automática',
     fields: [
-        { id: 'auto-referrer', name: 'Referrer', description: 'URL da página anterior (capturado automaticamente)', icon: Route, type: 'unsupported' },
-        { id: 'auto-origin', name: 'Página de origem', description: 'URL atual onde está o formulário', icon: Target, type: 'unsupported' },
-        { id: 'auto-browser', name: 'Navegador e sistema operacional', description: 'Detectado automaticamente', icon: Scan, type: 'unsupported' },
-        { id: 'auto-useragent', name: 'User Agent', description: 'Dispositivo e navegador (capturado automaticamente)', icon: UserRound, type: 'unsupported' },
+        { id: 'auto-referrer', name: 'Referrer', description: 'URL anterior (automático)', icon: Route, type: 'unsupported' },
+        { id: 'auto-origin', name: 'Página de origem', description: 'URL atual (automático)', icon: Target, type: 'unsupported' },
+        { id: 'auto-browser', name: 'Navegador e SO', description: 'Detectado automaticamente', icon: Scan, type: 'unsupported' },
+        { id: 'auto-useragent', name: 'User Agent', description: 'Dispositivo (automático)', icon: UserRound, type: 'unsupported' },
         { id: 'auto-timeonpage', name: 'Tempo na página', description: 'Calculado automaticamente', icon: Timer, type: 'unsupported' },
-        { id: 'time-duration', name: 'Duração', description: 'Informe um intervalo de tempo', icon: Timer, type: 'unsupported' },
+        { id: 'time-duration', name: 'Duração', description: 'Intervalo de tempo', icon: Timer, type: 'unsupported' },
         { id: 'auto-sessionid', name: 'ID de sessão', description: 'Gerado automaticamente', icon: Hash, type: 'unsupported' },
-        { id: 'auto-visitor-type', name: 'Visitante novo ou recorrente', description: 'Detectado automaticamente', icon: UserCheck, type: 'unsupported' },
+        { id: 'auto-visitor-type', name: 'Visitante novo/recorrente', description: 'Detectado automaticamente', icon: UserCheck, type: 'unsupported' },
     ]
   }
 ];
@@ -217,69 +205,100 @@ const DraggableField = ({ field }) => {
 
 const FormFieldComponent = ({ field, styles }) => {
     const [sliderValue, setSliderValue] = useState(field.defaultValue || field.min || 0);
+    const FieldIcon = field.icon;
 
-    const commonProps = {
-        id: field.id,
-        placeholder: field.description,
-        style: {
-            backgroundColor: styles.inputBgColor,
-            borderColor: styles.inputBorderColor,
-            color: styles.bodyColor,
-            borderWidth: `${styles.inputBorderWidth}px`,
-        }
+    const commonInputClass = "w-full pl-10 pr-4 py-2 bg-transparent border-none focus:ring-0 focus:outline-none";
+
+    const containerStyle = {
+        backgroundColor: styles.inputBgColor,
+        borderColor: styles.inputBorderColor,
+        color: styles.bodyColor,
+        borderWidth: `${styles.inputBorderWidth}px`,
+        borderRadius: `${styles.borderRadius}px`
     };
+
+    const simpleInputTypes = ['text', 'email', 'tel', 'number', 'url', 'date', 'time', 'datetime-local', 'color'];
+
+    if (simpleInputTypes.includes(field.type)) {
+        return (
+            <div className="relative flex items-center w-full" style={containerStyle}>
+                <FieldIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input 
+                    type={field.type} 
+                    placeholder={field.description}
+                    className={commonInputClass}
+                    style={{color: styles.bodyColor}}
+                />
+            </div>
+        );
+    }
+    
     switch (field.type) {
         case 'textarea':
-            return <Textarea {...commonProps} />;
+             return (
+                <div className="relative flex items-start w-full" style={containerStyle}>
+                    <FieldIcon className="absolute left-3 top-4 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Textarea 
+                        placeholder={field.description} 
+                        className={cn(commonInputClass, "pt-3")} 
+                        style={{color: styles.bodyColor}}
+                    />
+                </div>
+            );
         case 'select':
             return (
-                <Select>
-                    <SelectTrigger id={field.id} style={commonProps.style}>
-                        <SelectValue placeholder={field.description} />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {field.options?.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
-                    </SelectContent>
-                </Select>
+                 <div className="relative flex items-center w-full" style={containerStyle}>
+                    <FieldIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Select>
+                        <SelectTrigger className={cn(commonInputClass, 'h-auto')}>
+                            <SelectValue placeholder={field.description} />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {field.options?.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                 </div>
             );
         case 'checkbox':
             return (
-                <div className="space-y-2 pt-2">
+                <div className="space-y-3 pt-2">
                     {field.options?.map(opt => (
-                        <div key={opt.value} className="flex items-center space-x-2">
+                        <div key={opt.value} className="flex items-center space-x-3 p-3 rounded-md" style={{backgroundColor: styles.inputBgColor}}>
                             <Checkbox id={`${field.id}-${opt.value}`} />
-                            <label htmlFor={`${field.id}-${opt.value}`} style={{ color: styles.bodyColor, fontSize: `${styles.labelSize}px` }} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">{opt.label}</label>
+                            <label htmlFor={`${field.id}-${opt.value}`} style={{ color: styles.bodyColor }} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">{opt.label}</label>
                         </div>
                     ))}
                 </div>
             );
         case 'radio':
             return (
-                <RadioGroup className="pt-2">
+                <RadioGroup className="space-y-3 pt-2">
                      {field.options?.map(opt => (
-                        <div key={opt.value} className="flex items-center space-x-2">
+                        <div key={opt.value} className="flex items-center space-x-3 p-3 rounded-md" style={{backgroundColor: styles.inputBgColor}}>
                             <RadioGroupItem value={opt.value} id={`${field.id}-${opt.value}`} />
-                            <Label htmlFor={`${field.id}-${opt.value}`} style={{ color: styles.bodyColor, fontSize: `${styles.labelSize}px` }}>{opt.label}</Label>
+                            <Label htmlFor={`${field.id}-${opt.value}`} style={{ color: styles.bodyColor }}>{opt.label}</Label>
                         </div>
                     ))}
                 </RadioGroup>
             );
         case 'rating':
-            return <div className="flex items-center gap-1 pt-2">{[...Array(field.max || 5)].map((_, i) => <Star key={i} className="h-6 w-6 text-yellow-400" />)}</div>;
+            return <div className="flex items-center justify-center gap-2 pt-2">{[...Array(field.max || 5)].map((_, i) => <Star key={i} className="h-8 w-8 text-yellow-400 cursor-pointer" />)}</div>;
         case 'slider':
             return (
-                <div className="pt-2">
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm" style={{color: styles.bodyColor}}>{field.description}</span>
-                      <span className="text-sm font-bold" style={{color: styles.bodyColor}}>{sliderValue}</span>
+                <div className="pt-2" style={containerStyle}>
+                    <div className="p-4">
+                        <div className="flex justify-between items-center mb-2">
+                          <span className="text-sm" style={{color: styles.bodyColor}}>{field.description}</span>
+                          <span className="text-sm font-bold" style={{color: styles.bodyColor}}>{sliderValue}</span>
+                        </div>
+                        <Slider 
+                            defaultValue={[sliderValue]} 
+                            min={field.min || 0} 
+                            max={field.max || 100} 
+                            step={field.step || 1} 
+                            onValueChange={([val]) => setSliderValue(val)}
+                        />
                     </div>
-                    <Slider 
-                        defaultValue={[sliderValue]} 
-                        min={field.min || 0} 
-                        max={field.max || 100} 
-                        step={field.step || 1} 
-                        onValueChange={([val]) => setSliderValue(val)}
-                    />
                 </div>
             );
         case 'unsupported':
@@ -290,7 +309,18 @@ const FormFieldComponent = ({ field, styles }) => {
                 </div>
             );
         default:
-            return <Input {...commonProps} type={field.type} accept={field.accept} />;
+            return (
+                <div className="relative flex items-center w-full" style={containerStyle}>
+                    <FieldIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input 
+                        type={field.type} 
+                        placeholder={field.description}
+                        accept={field.accept}
+                        className={commonInputClass}
+                        style={{color: styles.bodyColor}}
+                    />
+                </div>
+            );
     }
 };
 
@@ -320,28 +350,25 @@ const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) =>
         >
           <div
               className={cn(
-                "p-4 bg-background/20 rounded-lg cursor-pointer transition-all",
-                isSelected ? 'ring-2 ring-primary shadow-lg' : 'hover:bg-background/30'
+                "p-2 bg-transparent rounded-lg cursor-pointer transition-all",
+                isSelected ? 'ring-2 ring-primary' : 'hover:bg-background/10'
               )}
             >
               <div {...attributes} {...listeners} className="w-full space-y-2 cursor-grab">
-                  <div className="flex items-center gap-2">
-                    <Label htmlFor={field.id} style={{ fontFamily: styles.bodyFont, color: styles.bodyColor, fontSize: `${styles.labelSize}px` }}>{field.name}</Label>
-                  </div>
                   <FormFieldComponent field={field} styles={styles} />
               </div>
             </div>
             <Button
                 variant="ghost"
                 size="icon"
-                className="absolute top-2 right-2 h-8 w-8 opacity-0 group-hover:opacity-100 text-red-500 hover:text-red-400 z-10"
+                className="absolute -top-2 -right-2 h-7 w-7 opacity-0 group-hover:opacity-100 bg-destructive/80 hover:bg-destructive text-destructive-foreground rounded-full z-10"
                 onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
                     onRemove(field.id)
                 }}
             >
-                <Trash2 className="h-5 w-5" />
+                <Trash2 className="h-4 w-4" />
             </Button>
         </div>
     );
@@ -357,7 +384,7 @@ const FormCard = ({
     onPageIndexChange,
     onFieldChange,
     onSelectField,
-    edges,
+    isLast,
     stepNumber,
 }) => {
     const { setNodeRef, isOver } = useDroppable({
@@ -403,7 +430,6 @@ const FormCard = ({
         'right': 'text-right'
     }[styles.textAlign] || 'text-center';
 
-    const hasOutgoingEdge = edges.some(edge => edge.source === nodeId);
 
     return (
         <div style={formStyle} className={cn("w-full mx-auto transition-all relative")} onClick={() => onSelectField(null)}>
@@ -412,13 +438,13 @@ const FormCard = ({
                     Passo {stepNumber}
                 </Badge>
             )}
-            <CardHeader className={cn("text-center pt-8", headerAlignment)}>
-                <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: `${styles.titleSize}px` }}>{content.title}</CardTitle>
+            <CardHeader className={cn("text-center pt-8 pb-8", headerAlignment)}>
+                <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: `${styles.titleSize}px`, fontWeight: 'bold' }}>{content.title.toUpperCase()}</CardTitle>
                 <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor, fontSize: `${styles.descriptionSize}px` }}>
                   {content.description}
                 </CardDescription>
             </CardHeader>
-            <CardContent ref={setNodeRef} className={cn("space-y-6 min-h-48", isOver ? "shadow-inner shadow-primary/20 bg-primary/5 rounded-lg" : "")}>
+            <CardContent ref={setNodeRef} className={cn("space-y-2 min-h-48", isOver ? "shadow-inner shadow-primary/20 bg-primary/5 rounded-lg" : "")}>
                 {formFields.length === 0 ? (
                     <div className="text-center text-muted-foreground py-12 border-2 border-dashed border-border/50 rounded-lg">
                         <p>Arraste e solte os campos aqui</p>
@@ -426,7 +452,7 @@ const FormCard = ({
                 ) : (
                     <DndContext sensors={sensors} onDragEnd={handleSortEnd} collisionDetection={closestCenter}>
                         <SortableContext items={formFields.map(f => f.id)} strategy={verticalListSortingStrategy}>
-                            <div className="space-y-0">
+                            <div className="space-y-2">
                                 {formFields.map(field => (
                                     <SortableFormField 
                                         key={field.id} 
@@ -442,9 +468,9 @@ const FormCard = ({
                     </DndContext>
                 )}
             </CardContent>
-            {!hasOutgoingEdge && (
-              <CardFooter className="flex flex-col sm:flex-row items-center gap-2">
-                <Button type="submit" className="w-full h-12 rounded-full" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: `${styles.borderRadius}px` }}>
+            {isLast && (
+              <CardFooter className="flex flex-col sm:flex-row items-center gap-2 pt-4">
+                <Button type="submit" className="w-full h-12 text-lg" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: '9999px' }}>
                     {content.buttonText}
                 </Button>
               </CardFooter>
@@ -492,21 +518,21 @@ const defaultStyles = {
     buttonTextColor: '#FFFFFF',
     inputBgColor: '#1F1F1F',
     inputBorderColor: '#444444',
-    inputBorderWidth: 0,
+    inputBorderWidth: 1,
     titleFont: 'Space Grotesk',
     bodyFont: 'Inter',
     titleSize: 32,
     descriptionSize: 16,
     labelSize: 14,
     maxWidth: 100,
-    padding: 16,
+    padding: 24,
     borderRadius: 12,
     textAlign: 'center' as 'left' | 'center' | 'right',
 };
 
 const defaultContent = {
-    title: 'Contato',
-    description: 'Preencha os campos abaixo para entrar em contato',
+    title: 'TITULO',
+    description: 'Preencha os dados corretamente',
     buttonText: 'Enviar Mensagem',
 };
 
@@ -555,7 +581,7 @@ const FieldPropertiesPanel = ({ field, onUpdate }) => {
                 </div>
             </header>
             <div className="space-y-4">
-                <StyleControl label="Nome do Campo (Label)" icon={PenSquare}>
+                <StyleControl label="Nome do Campo (Uso Interno)" icon={PenSquare}>
                     <Input value={field.name} onChange={e => onUpdate('name', e.target.value)} />
                 </StyleControl>
                  <StyleControl label="Texto de Ajuda (Placeholder)" icon={MessageSquare}>
@@ -610,30 +636,15 @@ const FieldPropertiesPanel = ({ field, onUpdate }) => {
     );
 };
 
-// Node component for React Flow
-const FormNode = ({ data, id }) => {
-  return (
-    <div className="w-[500px] group">
-       <Handle type="target" position={Position.Left} className="!bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
-      <FormCard {...data} nodeId={id} />
-      <Handle type="source" position={Position.Right} className="!bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
-    </div>
-  );
-};
 
-const nodeTypes = {
-  form: FormNode,
-};
-
-const EditorInner = () => {
+const EditorPage = () => {
   const { isMobile, setOpenMobile } = useSidebar();
   const [isMounted, setIsMounted] = useState(false);
   const [isPreview, setIsPreview] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
   const [editingDevice, setEditingDevice] = useState<'pc' | 'mobile'>('pc');
 
-  const [nodes, setNodes, onNodesChange] = useNodesState<Node[]>([]);
-  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge[]>([]);
+  const [nodes, setNodes] = useState([]);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
   const [fieldSearch, setFieldSearch] = useState('');
@@ -653,9 +664,7 @@ const EditorInner = () => {
             id: initialNodeId,
             type: 'form',
             position: { x: 100, y: 50 },
-            data: {
-              ...createNewNodeData('Etapa Inicial'),
-            },
+            ...createNewNodeData('Etapa Inicial'),
         }]);
         setSelectedNodeId(initialNodeId);
     }
@@ -663,31 +672,23 @@ const EditorInner = () => {
   
   useEffect(() => {
     setIsMounted(true);
-    if (isMobile) {
-      setOpenMobile(false);
-    }
-  }, [isMobile, setOpenMobile]);
-
-  const onConnect = useCallback(
-    (params: Edge | Connection) => setEdges((eds) => addEdge(params, eds)),
-    [setEdges],
-  );
+  }, []);
 
   const updateNodeData = useCallback((nodeId: string, newData: any) => {
-    setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, ...newData } : n));
   }, [setNodes]);
   
   const updateNodeFieldData = useCallback((nodeId, fieldId, key, value) => {
     setNodes(nds =>
         nds.map(node => {
             if (node.id === nodeId) {
-                const newFormPages = cloneDeep(node.data.formPages);
-                const page = newFormPages[node.data.currentPageIndex];
+                const newFormPages = cloneDeep(node.formPages);
+                const page = newFormPages[node.currentPageIndex];
                 if (page) {
                     const fieldIndex = page.fields.findIndex(f => f.id === fieldId);
                     if (fieldIndex !== -1) {
                         page.fields[fieldIndex][key] = value;
-                        return { ...node, data: { ...node.data, formPages: newFormPages } };
+                        return { ...node, formPages: newFormPages };
                     }
                 }
             }
@@ -696,7 +697,7 @@ const EditorInner = () => {
     );
   }, [setNodes]);
 
-  const handleDragEnd = (event: DragEndEvent) => {
+ const handleFieldDrop = (event: DragEndEvent) => {
     const { active, over } = event;
 
     if (!over || !active.data.current?.isDraggableField) return;
@@ -711,8 +712,8 @@ const EditorInner = () => {
 
     setNodes((currentNodes) =>
       currentNodes.map((node) => {
-        if (node.id === nodeId && node.data.currentPageIndex === pageIndex) {
-          const newFormPages = cloneDeep(node.data.formPages);
+        if (node.id === nodeId && node.currentPageIndex === pageIndex) {
+          const newFormPages = cloneDeep(node.formPages);
           const currentPage = newFormPages[pageIndex];
 
           const fieldData = active.data.current.field;
@@ -723,11 +724,8 @@ const EditorInner = () => {
 
           return {
             ...node,
-            data: {
-              ...node.data,
-              formPages: newFormPages,
-              selectedFieldId: newField.id,
-            },
+            formPages: newFormPages,
+            selectedFieldId: newField.id,
           };
         }
         return node;
@@ -735,20 +733,21 @@ const EditorInner = () => {
     );
   };
 
+
   const addFormNode = () => {
     const newNodeId = `node-${nodes.length + 1}`;
-    const lastNode = nodes[nodes.length - 1];
-    const newPosition = lastNode 
-        ? { x: lastNode.position.x, y: lastNode.position.y + (lastNode.height || 0) + 50 }
-        : { x: 100, y: 100 };
-
-    const newNode: Node = {
+    const newNode = {
       id: newNodeId,
-      type: 'form',
-      position: newPosition,
-      data: createNewNodeData(`Etapa ${nodes.length + 1}`),
+      ...createNewNodeData(`Etapa ${nodes.length + 1}`),
     };
     setNodes((nds) => nds.concat(newNode));
+  };
+  
+  const deleteNode = (nodeId: string) => {
+    setNodes(nds => nds.filter(n => n.id !== nodeId));
+    if(selectedNodeId === nodeId) {
+      setSelectedNodeId(nodes.length > 1 ? nodes.find(n => n.id !== nodeId).id : null);
+    }
   };
 
   const onSelectField = (nodeId, fieldId) => {
@@ -763,23 +762,34 @@ const EditorInner = () => {
   const onFieldChange = (nodeId, newFields) => {
       setNodes(currentNodes => currentNodes.map(currentNode => {
           if (currentNode.id === nodeId) {
-              const newFormPages = cloneDeep(currentNode.data.formPages);
-              if (!newFormPages[currentNode.data.currentPageIndex]) {
-                  newFormPages[currentNode.data.currentPageIndex] = { id: `page-${Date.now()}`, fields: [] };
+              const newFormPages = cloneDeep(currentNode.formPages);
+              if (!newFormPages[currentNode.currentPageIndex]) {
+                  newFormPages[currentNode.currentPageIndex] = { id: `page-${Date.now()}`, fields: [] };
               }
-              newFormPages[currentNode.data.currentPageIndex].fields = newFields;
-              return { ...currentNode, data: { ...currentNode.data, formPages: newFormPages } };
+              newFormPages[currentNode.currentPageIndex].fields = newFields;
+              return { ...currentNode, formPages: newFormPages };
           }
           return currentNode;
       }));
+  };
+  
+  const handleStepSortEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (active.id !== over?.id) {
+        setNodes((items) => {
+            const oldIndex = items.findIndex(item => item.id === active.id);
+            const newIndex = items.findIndex(item => item.id === over.id);
+            return arrayMove(items, oldIndex, newIndex);
+        });
+    }
   };
 
   const selectedNode = useMemo(() => nodes.find(n => n.id === selectedNodeId), [nodes, selectedNodeId]);
   
   const selectedField = useMemo(() => {
-    if (!selectedNode || selectedNode.data.selectedFieldId === null) return null;
-    const page = selectedNode.data.formPages[selectedNode.data.currentPageIndex];
-    return page?.fields.find(f => f.id === selectedNode.data.selectedFieldId);
+    if (!selectedNode || selectedNode.selectedFieldId === null) return null;
+    const page = selectedNode.formPages[selectedNode.currentPageIndex];
+    return page?.fields.find(f => f.id === selectedNode.selectedFieldId);
   }, [selectedNode]);
 
 
@@ -799,76 +809,22 @@ const EditorInner = () => {
 
   const handleNodeDataChange = (key: string, value: any) => {
     if (!selectedNode) return;
-    const newContent = { ...selectedNode.data.content, [key]: value };
+    const newContent = { ...selectedNode.content, [key]: value };
     updateNodeData(selectedNode.id, { content: newContent });
   };
 
   const handleStyleChange = (key: string, value: any) => {
     if (!selectedNode) return;
-    const newStyles = { ...selectedNode.data.styles, [key]: value };
+    const newStyles = { ...selectedNode.styles, [key]: value };
     updateNodeData(selectedNode.id, { styles: newStyles });
   };
   
-  const currentStyles = selectedNode ? selectedNode.data.styles : defaultStyles;
-  const content = selectedNode ? selectedNode.data.content : defaultContent;
-
-  const sortedNodesForPreview = useMemo(() => {
-    if (!nodes.length) return [];
-
-    const nodesById = new Map(nodes.map(node => [node.id, node]));
-    const edgesBySource = new Map<string, Edge[]>();
-    edges.forEach(edge => {
-      if (!edgesBySource.has(edge.source)) edgesBySource.set(edge.source, []);
-      edgesBySource.get(edge.source)!.push(edge);
-    });
-
-    const inDegree = new Map<string, number>(nodes.map(node => [node.id, 0]));
-    edges.forEach(edge => {
-      inDegree.set(edge.target, (inDegree.get(edge.target) || 0) + 1);
-    });
-
-    const queue = nodes.filter(node => inDegree.get(node.id) === 0);
-    const sortedNodes: Node[] = [];
-
-    while (queue.length > 0) {
-      const currentNode = queue.shift()!;
-      sortedNodes.push(currentNode);
-
-      const outgoingEdges = edgesBySource.get(currentNode.id) || [];
-      for (const edge of outgoingEdges) {
-        const targetNodeId = edge.target;
-        inDegree.set(targetNodeId, inDegree.get(targetNodeId)! - 1);
-        if (inDegree.get(targetNodeId) === 0) {
-          const nextNode = nodesById.get(targetNodeId);
-          if (nextNode) {
-            queue.push(nextNode);
-          }
-        }
-      }
-    }
-    
-    // Fallback if there's a cycle, just return original nodes
-    return sortedNodes.length === nodes.length ? sortedNodes : nodes;
-  }, [nodes, edges]);
-
-  const nodeToPreview = selectedNode || sortedNodesForPreview[0] || nodes[0];
+  const currentStyles = selectedNode ? selectedNode.styles : defaultStyles;
+  const content = selectedNode ? selectedNode.content : defaultContent;
   
-  const nodesWithData = useMemo(() => {
-    const nodeIndexMap = new Map(sortedNodesForPreview.map((node, index) => [node.id, index]));
-    
-    return nodes.map(node => ({
-      ...node,
-      data: {
-        ...node.data,
-        edges: edges,
-        onSelectField: (fieldId) => onSelectField(node.id, fieldId),
-        onPageIndexChange: (index) => onPageIndexChange(node.id, index),
-        onFieldChange: (newFields) => onFieldChange(node.id, newFields),
-        stepNumber: edges.length > 0 && nodeIndexMap.has(node.id) ? nodeIndexMap.get(node.id)! + 1 : 0,
-      }
-    }));
-  }, [nodes, edges, onSelectField, onPageIndexChange, onFieldChange, sortedNodesForPreview]);
-
+  const nodeToPreview = selectedNode || nodes[0];
+  
+  const dndContextId = useMemo(() => `dnd-context-${Date.now()}`, []);
 
   if (!isMounted) {
     return null;
@@ -876,7 +832,8 @@ const EditorInner = () => {
 
   return (
     <DndContext 
-        onDragEnd={handleDragEnd}
+        id={dndContextId}
+        onDragEnd={handleFieldDrop}
         sensors={sensors}
     >
       <div className="h-screen flex flex-col">
@@ -932,7 +889,7 @@ const EditorInner = () => {
                           field={selectedField}
                           onUpdate={(key, value) => updateNodeFieldData(selectedNode.id, selectedField.id, key, value)}
                       />
-                    ) : selectedNodeId && selectedNode.data && (
+                    ) : selectedNodeId && selectedNode && (
                         <div className="p-4 space-y-6">
                             <div className="flex items-center justify-center p-1 bg-muted rounded-lg">
                               <Button variant={editingDevice === 'pc' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => setEditingDevice('pc')}>
@@ -1055,7 +1012,7 @@ const EditorInner = () => {
               </Tabs>
           </aside>
 
-          <main className="flex-1 flex flex-col min-h-0" onClick={() => selectedNodeId && setSelectedNodeId(null)}>
+          <main className="flex-1 flex flex-col min-h-0 bg-muted/30" onClick={() => selectedNodeId && setSelectedNodeId(null)}>
             <header className="flex items-center justify-between p-4 border-b border-border/20 bg-background/50 backdrop-blur-sm sticky top-0 z-20">
               <div className="flex items-center gap-4">
                 <Button variant="outline" size="icon" asChild>
@@ -1083,24 +1040,53 @@ const EditorInner = () => {
               </div>
             </header>
 
-            <div className="flex-1 min-h-0" onClick={(e) => e.stopPropagation()}>
-                <ReactFlowProvider>
-                    <ReactFlow
-                        nodes={nodesWithData}
-                        edges={edges}
-                        onNodesChange={onNodesChange}
-                        onEdgesChange={onEdgesChange}
-                        onConnect={onConnect}
-                        onNodeClick={(e, node) => setSelectedNodeId(node.id)}
-                        onPaneClick={() => setSelectedNodeId(null)}
-                        nodeTypes={nodeTypes}
-                        fitView
-                        className="bg-muted/20"
-                    >
-                    <Background />
-                    <Controls />
-                    </ReactFlow>
-                </ReactFlowProvider>
+            <div className="flex-1 overflow-y-auto p-4 md:p-8">
+                <div className={cn('mx-auto space-y-8', editingDevice === 'pc' ? 'max-w-xl' : 'max-w-sm')}>
+                 <DndContext sensors={sensors} onDragEnd={handleStepSortEnd} collisionDetection={closestCenter}>
+                    <SortableContext items={nodes.map(n => n.id)} strategy={verticalListSortingStrategy}>
+                        {nodes.map((node, index) => {
+                            const SortableStep = ({...props}) => {
+                                 const { attributes, listeners, setNodeRef: setSortableNodeRef, transform, transition } = useSortable({ id: node.id });
+                                 const style = { transform: CSS.Transform.toString(transform), transition };
+                                 return (
+                                    <div ref={setSortableNodeRef} style={style} className="relative group">
+                                         <div {...attributes} {...listeners} className="absolute inset-y-0 left-[-30px] w-8 flex items-center justify-center cursor-grab opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <GripVertical className="h-5 w-5 text-muted-foreground" />
+                                        </div>
+                                         <Button
+                                            variant="destructive"
+                                            size="icon"
+                                            className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 rounded-full z-10"
+                                            onClick={(e) => { e.stopPropagation(); deleteNode(node.id); }}
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                        <FormCard 
+                                            {...props}
+                                        />
+                                    </div>
+                                 )
+                            }
+                            return (
+                                <SortableStep
+                                    key={node.id}
+                                    nodeId={node.id}
+                                    formPages={node.formPages}
+                                    currentPageIndex={node.currentPageIndex}
+                                    styles={node.styles}
+                                    content={node.content}
+                                    selectedFieldId={node.selectedFieldId}
+                                    onSelectField={(fieldId) => onSelectField(node.id, fieldId)}
+                                    onPageIndexChange={(i) => onPageIndexChange(node.id, i)}
+                                    onFieldChange={(fields) => onFieldChange(node.id, fields)}
+                                    stepNumber={index + 1}
+                                    isLast={index === nodes.length - 1}
+                                />
+                            )
+                        })}
+                    </SortableContext>
+                 </DndContext>
+                </div>
             </div>
           </main>
         </div>
@@ -1132,16 +1118,16 @@ const EditorInner = () => {
                 previewDevice === 'pc' ? 'max-w-xl' : 'max-w-sm',
               )}
             >
-              {sortedNodesForPreview.length > 0 ? (
-                sortedNodesForPreview.map((node, index) => (
+              {nodes.length > 0 ? (
+                nodes.map((node, index) => (
                   <div key={node.id} className="p-4 sm:p-8 first:pt-0 last:pb-0">
                     <FormCard 
-                      {...node.data}
+                      {...node}
                       stepNumber={index + 1}
                       nodeId={node.id} 
-                      edges={edges}
+                      isLast={index === nodes.length - 1}
                     />
-                    {index < sortedNodesForPreview.length - 1 && (
+                    {index < nodes.length - 1 && (
                       <div className="flex justify-center">
                           <ArrowDown className="h-8 w-8 text-muted-foreground my-4" />
                       </div>
@@ -1152,9 +1138,9 @@ const EditorInner = () => {
                 nodeToPreview && (
                    <div className="p-4 sm:p-8">
                       <FormCard 
-                        {...nodeToPreview.data} 
+                        {...nodeToPreview}
                         nodeId={nodeToPreview.id} 
-                        edges={edges}
+                        isLast={true}
                         stepNumber={1}
                       />
                    </div>
@@ -1176,13 +1162,13 @@ const EditorInner = () => {
 export default function EditorPageWrapper() {
   return (
     <div className='h-screen flex flex-col overflow-hidden'>
-        <ReactFlowProvider>
-          <EditorInner />
-        </ReactFlowProvider>
+        <EditorPage />
     </div>
   )
 }
  
+    
+
     
 
     
