@@ -664,7 +664,7 @@ const EditorPage = () => {
     const [edges, setEdges] = useState<Edge[]>([]);
     const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
     const reactFlowWrapper = React.useRef(null);
-    const reactFlowInstance = useReactFlow();
+    const { setViewport, screenToFlowPosition } = useReactFlow();
     const [fieldSearch, setFieldSearch] = useState('');
 
     const onNodesChange = useCallback((changes: NodeChange[]) => setNodes((nds) => applyNodeChanges(changes, nds)), []);
@@ -740,43 +740,28 @@ const EditorPage = () => {
 
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
-        if (!active || !over || !reactFlowInstance) return;
-
-        if (active.data.current?.isDraggableField) {
+        if (!active || !over) return;
+    
+        const isDraggableField = active.data.current?.isDraggableField;
+        const isDroppableNode = over.data.current?.nodeId;
+    
+        if (isDraggableField && isDroppableNode) {
             const fieldData = active.data.current.field;
-            
-            const pane = reactFlowWrapper.current.querySelector('.react-flow__pane');
-            if (!pane) return;
-
-            const rect = pane.getBoundingClientRect();
-            
-            const position = reactFlowInstance.screenToFlowPosition({
-                x: event.activatorEvent.clientX,
-                y: event.activatorEvent.clientY,
-            });
-
-            const targetNode = reactFlowInstance.getNodes().find(node =>
-                position.x >= node.position.x &&
-                position.x <= node.position.x + (node.width || 0) &&
-                position.y >= node.position.y &&
-                position.y <= node.position.y + (node.height || 0)
-            );
-
-            if (targetNode) {
-                const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
-                
-                setNodes(nds => nds.map(node => {
-                    if (node.id === targetNode.id) {
-                        const newFormPages = cloneDeep(node.data.formPages);
-                        const currentPage = newFormPages[node.data.currentPageIndex];
-                        if (!currentPage.fields) currentPage.fields = [];
-                        currentPage.fields.push(newField);
-                        return { ...node, data: { ...node.data, formPages: newFormPages, selectedFieldId: newField.id } };
-                    }
-                    return node;
-                }));
-                setSelectedNodeId(targetNode.id);
-            }
+            const targetNodeId = over.data.current.nodeId;
+    
+            const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
+    
+            setNodes(nds => nds.map(node => {
+                if (node.id === targetNodeId) {
+                    const newFormPages = cloneDeep(node.data.formPages);
+                    const currentPage = newFormPages[node.data.currentPageIndex];
+                    if (!currentPage.fields) currentPage.fields = [];
+                    currentPage.fields.push(newField);
+                    return { ...node, data: { ...node.data, formPages: newFormPages, selectedFieldId: newField.id } };
+                }
+                return node;
+            }));
+            setSelectedNodeId(targetNodeId);
         }
     };
 
