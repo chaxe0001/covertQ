@@ -97,6 +97,22 @@ import { Switch } from '@/components/ui/switch';
 import { cloneDeep } from 'lodash';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Badge } from '@/components/ui/badge';
+import ReactFlow, {
+    Controls,
+    Background,
+    applyNodeChanges,
+    applyEdgeChanges,
+    addEdge,
+    Handle,
+    Position,
+    Node,
+    Edge,
+    NodeChange,
+    EdgeChange,
+    Connection,
+} from 'reactflow';
+import 'reactflow/dist/style.css';
+
 
 const initialFieldGroups = [
   {
@@ -169,38 +185,31 @@ const initialFieldGroups = [
 ];
 
 const DraggableField = ({ field }) => {
-    const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
-        id: `field-${field.id}`,
-        data: { field, isDraggableField: true },
-    });
+  const { attributes, listeners, setNodeRef } = useDraggable({
+    id: `field-${field.id}`,
+    data: { field, isDraggableField: true },
+  });
 
-    const style = {
-        transform: CSS.Translate.toString(transform),
-        zIndex: isDragging ? 999 : 'auto',
-        opacity: isDragging ? 0.5 : 1,
-    };
-
-    return (
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div
-                ref={setNodeRef}
-                style={style}
-                {...listeners}
-                {...attributes}
-                className="flex items-center gap-3 p-3 rounded-md bg-muted/50 cursor-grab active:cursor-grabbing border border-transparent hover:border-primary/50 transition-colors"
-            >
-                <field.icon className="h-5 w-5 text-muted-foreground" />
-                <span className="text-sm font-medium">{field.name}</span>
-            </div>
-          </TooltipTrigger>
-          <TooltipContent side="right">
-            <p>{field.description}</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-    );
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <div
+            ref={setNodeRef}
+            {...listeners}
+            {...attributes}
+            className="flex items-center gap-3 p-3 rounded-md bg-muted/50 cursor-grab active:cursor-grabbing border border-transparent hover:border-primary/50 transition-colors"
+          >
+            <field.icon className="h-5 w-5 text-muted-foreground" />
+            <span className="text-sm font-medium">{field.name}</span>
+          </div>
+        </TooltipTrigger>
+        <TooltipContent side="right">
+          <p>{field.description}</p>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
 };
 
 const FormFieldComponent = ({ field, styles }) => {
@@ -325,70 +334,78 @@ const FormFieldComponent = ({ field, styles }) => {
 };
 
 const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) => {
-    const {
-        attributes,
-        listeners,
-        setNodeRef,
-        transform,
-        transition,
-    } = useSortable({ id: field.id });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+  } = useSortable({ id: field.id });
 
-    const style = {
-        transform: CSS.Transform.toString(transform),
-        transition,
-    };
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
 
-    return (
-        <div 
-            ref={setNodeRef} 
-            style={style} 
-            className="relative group mb-4"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelect(field.id);
-            }}
-        >
-          <div
-              className={cn(
-                "p-2 bg-transparent rounded-lg cursor-pointer transition-all",
-                isSelected ? 'ring-2 ring-primary' : 'hover:bg-background/10'
-              )}
-            >
-              <div {...attributes} {...listeners} className="w-full space-y-2 cursor-grab">
-                  <FormFieldComponent field={field} styles={styles} />
-              </div>
-            </div>
-            <Button
-                variant="ghost"
-                size="icon"
-                className="absolute -top-2 -right-2 h-7 w-7 opacity-0 group-hover:opacity-100 bg-destructive/80 hover:bg-destructive text-destructive-foreground rounded-full z-10"
-                onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    onRemove(field.id)
-                }}
-            >
-                <Trash2 className="h-4 w-4" />
-            </Button>
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className="relative group mb-4"
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect(field.id);
+      }}
+    >
+      <div
+        className={cn(
+          "p-2 bg-transparent rounded-lg cursor-pointer transition-all",
+          isSelected ? 'ring-2 ring-primary' : 'hover:bg-background/10'
+        )}
+      >
+        <div {...attributes} {...listeners} className="w-full space-y-2 cursor-grab">
+          <FormFieldComponent field={field} styles={styles} />
         </div>
-    );
+      </div>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="absolute -top-2 -right-2 h-7 w-7 opacity-0 group-hover:opacity-100 bg-destructive/80 hover:bg-destructive text-destructive-foreground rounded-full z-10"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          onRemove(field.id);
+        }}
+      >
+        <Trash2 className="h-4 w-4" />
+      </Button>
+    </div>
+  );
 };
 
+
 const FormCard = ({
-    stepId,
-    formPages,
-    currentPageIndex,
-    styles,
-    content,
-    selectedFieldId,
-    onPageIndexChange,
-    onFieldChange,
-    onSelectField,
-    isLast,
-    stepNumber,
+    nodeId,
+    data,
+    isConnectable,
+    ...props
 }) => {
+    const {
+        formPages,
+        currentPageIndex,
+        styles,
+        content,
+        selectedFieldId,
+        onSelectField,
+        onFieldChange,
+        stepNumber,
+        isLast,
+        onDeleteNode
+    } = data;
+    
     const { setNodeRef, isOver } = useDroppable({
-        id: `droppable-step-${stepId}`,
+        id: `droppable-node-${nodeId}`,
+        data: { nodeId }
     });
     
     const sensors = useSensors(useSensor(PointerSensor));
@@ -402,12 +419,12 @@ const FormCard = ({
 
     const formFields = pageData.fields || [];
 
-    const handleRemoveField = (fieldId: string) => {
+    const handleRemoveField = (fieldId) => {
         const newFields = formFields.filter(f => f.id !== fieldId);
         onFieldChange(newFields);
     };
 
-    const handleSortEnd = (event: DragEndEvent) => {
+    const handleSortEnd = (event) => {
         const { active, over } = event;
         if (active.id !== over?.id) {
             const oldIndex = formFields.findIndex(f => f.id === active.id);
@@ -421,7 +438,7 @@ const FormCard = ({
         fontFamily: styles.bodyFont,
         padding: `${styles.padding}px`,
         borderRadius: `${styles.borderRadius}px`,
-        maxWidth: '100%' 
+        width: '400px'
     };
 
     const headerAlignment = {
@@ -432,7 +449,22 @@ const FormCard = ({
 
 
     return (
-        <div style={formStyle} className={cn("w-full mx-auto transition-all relative")} onClick={() => onSelectField(null)}>
+        <div 
+            style={formStyle} 
+            className={cn("w-full mx-auto transition-all relative group")} 
+            onClick={() => onSelectField(null)}
+        >
+            <Handle type="target" position={Position.Left} className="!bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+            <Handle type="source" position={Position.Right} className="!bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+            <Button
+                variant="destructive"
+                size="icon"
+                className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 rounded-full z-10"
+                onClick={(e) => { e.stopPropagation(); onDeleteNode(nodeId); }}
+            >
+                <Trash2 className="h-4 w-4" />
+            </Button>
+
             {stepNumber > 0 && (
                 <Badge variant="secondary" className="absolute -top-3 left-1/2 -translate-x-1/2 text-sm">
                     Passo {stepNumber}
@@ -480,35 +512,6 @@ const FormCard = ({
 };
 
 
-const WebsitePreview = ({ children }) => (
-  <div className="w-full h-full overflow-y-auto rounded-lg" style={{ backgroundColor: '#121212' }}>
-      <header className="flex justify-between items-center py-3 px-6 sticky top-0 bg-transparent z-10">
-        <div className="flex items-center gap-2">
-            <span className="w-3 h-3 bg-red-500 rounded-full"></span>
-            <span className="w-3 h-3 bg-yellow-500 rounded-full"></span>
-            <span className="w-3 h-3 bg-green-500 rounded-full"></span>
-        </div>
-        <div className="text-sm text-white/80">meusiteincrivel.com</div>
-        <div className="flex items-center gap-4 text-sm font-medium text-white/80">
-          <span>Home</span>
-          <span>Sobre</span>
-        </div>
-      </header>
-      <main className="p-4">
-        <div>
-            {children}
-        </div>
-      </main>
-  </div>
-);
-
-const StyleControl = ({ label, children, icon: Icon }) => (
-    <div className="space-y-2">
-        <Label className="flex items-center gap-2 text-sm text-muted-foreground"><Icon className="h-4 w-4" /> {label}</Label>
-        {children}
-    </div>
-);
-
 const defaultStyles = {
     formBgColor: '#121212',
     titleColor: '#FFFFFF',
@@ -536,14 +539,22 @@ const defaultContent = {
     buttonText: 'Enviar Mensagem',
 };
 
-const createNewStepData = (title: string = 'Nova Etapa') => ({
-    id: `step-${Date.now()}`,
-    formPages: [{ id: `page-${Date.now()}`, fields: [] }],
-    currentPageIndex: 0,
-    styles: { ...defaultStyles },
-    content: { ...defaultContent, title },
-    selectedFieldId: null,
-});
+const createNewNodeData = (title: string = 'Nova Etapa', position = { x: 0, y: 0 }) => {
+    const nodeId = `node-${Date.now()}`;
+    return {
+        id: nodeId,
+        type: 'formNode',
+        position,
+        data: {
+            nodeId,
+            formPages: [{ id: `page-${Date.now()}`, fields: [] }],
+            currentPageIndex: 0,
+            styles: { ...defaultStyles },
+            content: { ...defaultContent, title },
+            selectedFieldId: null,
+        }
+    };
+};
 
 
 const FieldPropertiesPanel = ({ field, onUpdate }) => {
@@ -637,514 +648,354 @@ const FieldPropertiesPanel = ({ field, onUpdate }) => {
     );
 };
 
+const StyleControl = ({ label, children, icon: Icon }) => (
+    <div className="space-y-2">
+        <Label className="flex items-center gap-2 text-sm text-muted-foreground"><Icon className="h-4 w-4" /> {label}</Label>
+        {children}
+    </div>
+);
+
 
 const EditorPage = () => {
-  const [isMounted, setIsMounted] = useState(false);
-  const [isPreview, setIsPreview] = useState(false);
-  const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
-  const [editingDevice, setEditingDevice] = useState<'pc' | 'mobile'>('pc');
+    const [isMounted, setIsMounted] = useState(false);
+    const [isPreview, setIsPreview] = useState(false);
+    const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
+    const [editingDevice, setEditingDevice] = useState<'pc' | 'mobile'>('pc');
+    const [fieldSearch, setFieldSearch] = useState('');
+    
+    const [nodes, setNodes] = useState<Node[]>([]);
+    const [edges, setEdges] = useState<Edge[]>([]);
+    const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+    const reactFlowWrapper = React.useRef(null);
+    const [reactFlowInstance, setReactFlowInstance] = useState(null);
 
-  const [steps, setSteps] = useState([]);
-  const [selectedStepId, setSelectedStepId] = useState<string | null>(null);
+    const onNodesChange = useCallback((changes: NodeChange[]) => setNodes((nds) => applyNodeChanges(changes, nds)), []);
+    const onEdgesChange = useCallback((changes: EdgeChange[]) => setEdges((eds) => applyEdgeChanges(changes, eds)), []);
+    const onConnect = useCallback((params: Connection | Edge) => setEdges((eds) => addEdge(params, eds)), []);
 
-  const [fieldSearch, setFieldSearch] = useState('');
-  
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 8,
-      },
-    })
-  );
+    useEffect(() => {
+        setIsMounted(true);
+        if (nodes.length === 0) {
+            const initialNode = createNewNodeData('Etapa Inicial', { x: 250, y: 100 });
+            setNodes([initialNode]);
+            setSelectedNodeId(initialNode.id);
+        }
+    }, []);
 
-  useEffect(() => {
-    if (steps.length === 0) {
-        const initialStep = createNewStepData('Etapa Inicial');
-        setSteps([initialStep]);
-        setSelectedStepId(initialStep.id);
-    }
-  }, [steps.length]);
-  
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
+    const updateNodeData = useCallback((nodeId: string, partialData: any) => {
+        setNodes((nds) =>
+            nds.map((node) =>
+                node.id === nodeId
+                    ? { ...node, data: { ...node.data, ...partialData } }
+                    : node
+            )
+        );
+    }, []);
 
-  const updateStepData = useCallback((stepId: string, newData: any) => {
-    setSteps(currentSteps => currentSteps.map(s => s.id === stepId ? { ...s, ...newData } : s));
-  }, []);
-  
-  const updateStepFieldData = useCallback((stepId, fieldId, key, value) => {
-    setSteps(currentSteps =>
-        currentSteps.map(step => {
-            if (step.id === stepId) {
-                const newFormPages = cloneDeep(step.formPages);
-                const page = newFormPages[step.currentPageIndex];
-                if (page) {
-                    const fieldIndex = page.fields.findIndex(f => f.id === fieldId);
-                    if (fieldIndex !== -1) {
-                        page.fields[fieldIndex][key] = value;
-                        return { ...step, formPages: newFormPages };
+    const updateFieldData = useCallback((nodeId, fieldId, key, value) => {
+        setNodes((nds) =>
+            nds.map((node) => {
+                if (node.id === nodeId) {
+                    const newFormPages = cloneDeep(node.data.formPages);
+                    const page = newFormPages[node.data.currentPageIndex];
+                    if (page) {
+                        const fieldIndex = page.fields.findIndex(f => f.id === fieldId);
+                        if (fieldIndex !== -1) {
+                            page.fields[fieldIndex][key] = value;
+                            return { ...node, data: { ...node.data, formPages: newFormPages } };
+                        }
                     }
                 }
-            }
-            return step;
-        })
-    );
-  }, []);
-
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-
-    if (!over) return;
+                return node;
+            })
+        );
+    }, []);
     
-    // Handle dropping a new field into a step
-    if (active.data.current?.isDraggableField && over.id.toString().startsWith('droppable-step-')) {
-      const stepId = over.id.toString().replace('droppable-step-', '');
-      
-      setSteps((currentSteps) =>
-        currentSteps.map((step) => {
-          if (step.id === stepId) {
-            const newFormPages = cloneDeep(step.formPages);
-            const currentPage = newFormPages[step.currentPageIndex];
+    const addNode = () => {
+        const newNode = createNewNodeData(`Etapa ${nodes.length + 1}`, { x: 250, y: 100 + (nodes.length * 500) });
+        setNodes(nds => nds.concat(newNode));
+    };
+    
+    const deleteNode = (nodeId: string) => {
+        setNodes(nds => nds.filter(n => n.id !== nodeId));
+        setEdges(eds => eds.filter(e => e.source !== nodeId && e.target !== nodeId));
+        if (selectedNodeId === nodeId) {
+            setSelectedNodeId(nodes.length > 1 ? nodes.find(n => n.id !== nodeId)?.id : null);
+        }
+    };
+    
+    const onSelectField = (nodeId, fieldId) => {
+        updateNodeData(nodeId, { selectedFieldId: fieldId });
+        setSelectedNodeId(nodeId);
+    };
+    
+    const onFieldChange = (nodeId, newFields) => {
+        setNodes(currentNodes => currentNodes.map(node => {
+            if (node.id === nodeId) {
+                const newFormPages = cloneDeep(node.data.formPages);
+                newFormPages[node.data.currentPageIndex].fields = newFields;
+                return { ...node, data: { ...node.data, formPages: newFormPages } };
+            }
+            return node;
+        }));
+    };
 
+    const handleDragEnd = (event: DragEndEvent) => {
+        const { active, over } = event;
+        if (!active || !over || !reactFlowInstance) return;
+
+        if (active.data.current?.isDraggableField && over.id.toString().startsWith('droppable-node-')) {
+            const nodeId = over.data.current.nodeId;
             const fieldData = active.data.current.field;
             const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
+            
+            setNodes(nds => nds.map(node => {
+                if (node.id === nodeId) {
+                    const newFormPages = cloneDeep(node.data.formPages);
+                    const currentPage = newFormPages[node.data.currentPageIndex];
+                    if (!currentPage.fields) currentPage.fields = [];
+                    currentPage.fields.push(newField);
+                    return { ...node, data: { ...node.data, formPages: newFormPages, selectedFieldId: newField.id } };
+                }
+                return node;
+            }));
+            setSelectedNodeId(nodeId);
+        }
+    };
 
-            if (!currentPage.fields) currentPage.fields = [];
-            currentPage.fields.push(newField);
+    const onNodeClick = (event, node) => {
+        setSelectedNodeId(node.id);
+    };
 
-            return {
-              ...step,
-              formPages: newFormPages,
-              selectedFieldId: newField.id,
-            };
-          }
-          return step;
-        })
-      );
-      return;
-    }
+    const selectedNode = useMemo(() => nodes.find(n => n.id === selectedNodeId), [nodes, selectedNodeId]);
     
-    // Handle reordering steps
-    if (active.data.current?.isStep && over.data.current?.isStep && active.id !== over.id) {
-      setSteps((items) => {
-        const oldIndex = items.findIndex(item => item.id === active.id);
-        const newIndex = items.findIndex(item => item.id === over.id);
-        return arrayMove(items, oldIndex, newIndex);
+    const selectedField = useMemo(() => {
+        if (!selectedNode || selectedNode.data.selectedFieldId === null) return null;
+        const page = selectedNode.data.formPages[selectedNode.data.currentPageIndex];
+        return page?.fields.find(f => f.id === selectedNode.data.selectedFieldId);
+    }, [selectedNode]);
+
+    const filteredFieldGroups = React.useMemo(() => {
+        if (!fieldSearch) return initialFieldGroups;
+        return initialFieldGroups
+            .map(group => ({ ...group, fields: group.fields.filter(field => field.name.toLowerCase().includes(fieldSearch.toLowerCase())) }))
+            .filter(group => group.fields.length > 0);
+    }, [fieldSearch]);
+
+    const handleStyleChange = (key, value) => {
+        if (!selectedNode) return;
+        updateNodeData(selectedNodeId, { styles: { ...selectedNode.data.styles, [key]: value } });
+    };
+
+    const handleContentChange = (key, value) => {
+        if (!selectedNode) return;
+        updateNodeData(selectedNodeId, { content: { ...selectedNode.data.content, [key]: value } });
+    };
+    
+    const currentStyles = selectedNode ? selectedNode.data.styles : defaultStyles;
+    const content = selectedNode ? selectedNode.data.content : defaultContent;
+    
+    const sortedNodesForPreview = useMemo(() => {
+      const nodeMap = new Map(nodes.map(n => [n.id, n]));
+      const edgeMap = new Map(edges.map(e => [e.source, e.target]));
+      const inDegree = new Map(nodes.map(n => [n.id, 0]));
+
+      edges.forEach(e => {
+          inDegree.set(e.target, (inDegree.get(e.target) || 0) + 1);
       });
-    }
-  };
 
-
-  const addFormStep = () => {
-    const newStep = createNewStepData(`Etapa ${steps.length + 1}`);
-    setSteps((s) => s.concat(newStep));
-  };
-  
-  const deleteStep = (stepId: string) => {
-    setSteps(s => s.filter(n => n.id !== stepId));
-    if(selectedStepId === stepId) {
-      setSelectedStepId(steps.length > 1 ? steps.find(s => s.id !== stepId)?.id : null);
-    }
-  };
-
-  const onSelectField = (stepId, fieldId) => {
-      updateStepData(stepId, { selectedFieldId: fieldId });
-      setSelectedStepId(stepId);
-  };
-
-  const onPageIndexChange = (stepId, index) => {
-      updateStepData(stepId, { currentPageIndex: index });
-  };
-
-  const onFieldChange = (stepId, newFields) => {
-      setSteps(currentSteps => currentSteps.map(currentStep => {
-          if (currentStep.id === stepId) {
-              const newFormPages = cloneDeep(currentStep.formPages);
-              if (!newFormPages[currentStep.currentPageIndex]) {
-                  newFormPages[currentStep.currentPageIndex] = { id: `page-${Date.now()}`, fields: [] };
+      const queue = nodes.filter(n => (inDegree.get(n.id) || 0) === 0);
+      const sorted = [];
+      
+      while(queue.length > 0) {
+          const u = queue.shift()!;
+          sorted.push(u);
+          const targetId = edgeMap.get(u.id);
+          if (targetId) {
+              const currentInDegree = (inDegree.get(targetId) || 0) - 1;
+              inDegree.set(targetId, currentInDegree);
+              if (currentInDegree === 0) {
+                  const targetNode = nodeMap.get(targetId);
+                  if (targetNode) queue.push(targetNode);
               }
-              newFormPages[currentStep.currentPageIndex].fields = newFields;
-              return { ...currentStep, formPages: newFormPages };
           }
-          return currentStep;
-      }));
-  };
-  
-  const selectedStep = useMemo(() => steps.find(s => s.id === selectedStepId), [steps, selectedStepId]);
-  
-  const selectedField = useMemo(() => {
-    if (!selectedStep || selectedStep.selectedFieldId === null) return null;
-    const page = selectedStep.formPages[selectedStep.currentPageIndex];
-    return page?.fields.find(f => f.id === selectedStep.selectedFieldId);
-  }, [selectedStep]);
-
-
-  const filteredFieldGroups = React.useMemo(() => {
-    if (!fieldSearch) {
-      return initialFieldGroups;
-    }
-    return initialFieldGroups
-      .map(group => {
-        const filteredFields = group.fields.filter(field =>
-          field.name.toLowerCase().includes(fieldSearch.toLowerCase())
-        );
-        return { ...group, fields: filteredFields };
-      })
-      .filter(group => group.fields.length > 0);
-  }, [fieldSearch]);
-
-  const handleStepDataChange = (key: string, value: any) => {
-    if (!selectedStep) return;
-    const newContent = { ...selectedStep.content, [key]: value };
-    updateStepData(selectedStep.id, { content: newContent });
-  };
-
-  const handleStyleChange = (key: string, value: any) => {
-    if (!selectedStep) return;
-    const newStyles = { ...selectedStep.styles, [key]: value };
-    updateStepData(selectedStep.id, { styles: newStyles });
-  };
-  
-  const currentStyles = selectedStep ? selectedStep.styles : defaultStyles;
-  const content = selectedStep ? selectedStep.content : defaultContent;
-  
-  const stepToPreview = selectedStep || steps[0];
-  
-  if (!isMounted) {
-    return null;
-  }
-  
-  const SortableStep = ({step, index}) => {
-    const { attributes, listeners, setNodeRef: setSortableNodeRef, transform, transition } = useSortable({
-      id: step.id,
-      data: { isStep: true, step }
-    });
-    const style = { transform: CSS.Transform.toString(transform), transition };
+      }
+      return sorted;
+    }, [nodes, edges]);
     
+    const nodeTypes = useMemo(() => ({
+        formNode: (props) => (
+            <FormCard {...props} data={{...props.data, 
+                onSelectField: (fieldId) => onSelectField(props.id, fieldId),
+                onFieldChange: (fields) => onFieldChange(props.id, fields),
+                onDeleteNode: deleteNode,
+            }} />
+        )
+    }), [onSelectField, onFieldChange, deleteNode]);
+    
+    const processedNodes = useMemo(() => {
+        const nodeOrder = new Map(sortedNodesForPreview.map((n, i) => [n.id, i + 1]));
+        return nodes.map(node => ({
+            ...node,
+            data: {
+                ...node.data,
+                stepNumber: nodeOrder.get(node.id) || 0,
+                isLast: !edges.some(e => e.source === node.id)
+            }
+        }));
+    }, [nodes, edges, sortedNodesForPreview]);
+
+    if (!isMounted) {
+      return null;
+    }
+  
     return (
-      <div ref={setSortableNodeRef} style={style} className="relative group">
-        <div {...attributes} {...listeners} className="absolute inset-y-0 left-[-30px] w-8 flex items-center justify-center cursor-grab opacity-0 group-hover:opacity-100 transition-opacity">
-          <GripVertical className="h-5 w-5 text-muted-foreground" />
-        </div>
-        <Button
-          variant="destructive"
-          size="icon"
-          className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 rounded-full z-10"
-          onClick={(e) => { e.stopPropagation(); deleteStep(step.id); }}
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
-        <FormCard
-          key={step.id}
-          stepId={step.id}
-          formPages={step.formPages}
-          currentPageIndex={step.currentPageIndex}
-          styles={step.styles}
-          content={step.content}
-          selectedFieldId={step.selectedFieldId}
-          onSelectField={(fieldId) => onSelectField(step.id, fieldId)}
-          onPageIndexChange={(i) => onPageIndexChange(step.id, i)}
-          onFieldChange={(fields) => onFieldChange(step.id, fields)}
-          stepNumber={index + 1}
-          isLast={index === steps.length - 1}
-        />
-      </div>
-    );
-  }
-
-  return (
-    <DndContext 
-        sensors={sensors}
-        onDragEnd={handleDragEnd}
-        collisionDetection={closestCenter}
-    >
-      <div className="h-screen flex flex-col">
-        <div className="flex flex-1 min-h-0">
-          <aside className="w-80 border-r border-border/20 flex flex-col bg-card">
-              <Tabs defaultValue="fields" className="w-full flex flex-col flex-1 min-h-0">
-                <TabsList className="grid w-full grid-cols-2 m-2">
-                  <TabsTrigger value="fields"><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
-                  <TabsTrigger value="style"><Palette className="w-4 h-4 mr-2"/> Estilo</TabsTrigger>
-                </TabsList>
-
-                <TabsContent value="fields" className="flex flex-col flex-1 min-h-0 data-[state=inactive]:hidden">
-                    <div className="p-4 border-b border-border/20 space-y-4 shrink-0">
-                        <h2 className="text-lg font-semibold">Campos Disponíveis</h2>
-                        <div className="relative">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input 
-                                placeholder="Buscar campo..." 
-                                className="pl-10"
-                                value={fieldSearch}
-                                onChange={(e) => setFieldSearch(e.target.value)}
-                            />
-                        </div>
-                    </div>
-                    <div className="flex-1 overflow-y-auto min-h-0 p-2">
-                        <Accordion type="multiple" defaultValue={initialFieldGroups.map(g => g.name)} className="w-full">
-                            {filteredFieldGroups.map(group => (
-                                <AccordionItem value={group.name} key={group.name} className="border-b-0 px-2">
-                                    <AccordionTrigger className="px-2 py-3 text-sm font-medium hover:no-underline">
-                                    <div className="flex items-center gap-2">{group.name}</div>
-                                    </AccordionTrigger>
-                                    <AccordionContent className="pb-3">
-                                    <div className="space-y-2">
-                                        {group.fields.map(field => (
-                                            <DraggableField key={field.id} field={field} />
+        <DndContext onDragEnd={handleDragEnd}>
+            <div className="h-screen flex flex-col">
+                <div className="flex flex-1 min-h-0">
+                    <aside className="w-80 border-r border-border/20 flex flex-col bg-card">
+                        <Tabs defaultValue="fields" className="w-full flex flex-col flex-1 min-h-0">
+                            <TabsList className="grid w-full grid-cols-2 m-2">
+                                <TabsTrigger value="fields"><Columns className="w-4 h-4 mr-2"/> Campos</TabsTrigger>
+                                <TabsTrigger value="style"><Palette className="w-4 h-4 mr-2"/> Estilo</TabsTrigger>
+                            </TabsList>
+                            <TabsContent value="fields" className="flex flex-col flex-1 min-h-0 data-[state=inactive]:hidden">
+                                <div className="p-4 border-b border-border/20 space-y-4 shrink-0">
+                                    <h2 className="text-lg font-semibold">Campos Disponíveis</h2>
+                                    <div className="relative">
+                                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                        <Input placeholder="Buscar campo..." className="pl-10" value={fieldSearch} onChange={(e) => setFieldSearch(e.target.value)} />
+                                    </div>
+                                </div>
+                                <div className="flex-1 overflow-y-auto min-h-0 p-2">
+                                    <Accordion type="multiple" defaultValue={initialFieldGroups.map(g => g.name)} className="w-full">
+                                        {filteredFieldGroups.map(group => (
+                                            <AccordionItem value={group.name} key={group.name} className="border-b-0 px-2">
+                                                <AccordionTrigger className="px-2 py-3 text-sm font-medium hover:no-underline">
+                                                    <div className="flex items-center gap-2">{group.name}</div>
+                                                </AccordionTrigger>
+                                                <AccordionContent className="pb-3">
+                                                    <div className="space-y-2">
+                                                        {group.fields.map(field => <DraggableField key={field.id} field={field} />)}
+                                                    </div>
+                                                </AccordionContent>
+                                            </AccordionItem>
                                         ))}
-                                    </div>
-                                    </AccordionContent>
-                                </AccordionItem>
-                            ))}
-                            {filteredFieldGroups.length === 0 && (
-                            <p className="text-center text-sm text-muted-foreground p-4">Nenhum campo encontrado.</p>
-                            )}
-                        </Accordion>
-                    </div>
-                </TabsContent>
-                
-                <TabsContent value="style" className="flex flex-col flex-1 min-h-0 data-[state=inactive]:hidden">
-                  <div className="flex-1 overflow-y-auto min-h-0">
-                    {!selectedStepId && <div className="p-4 text-center text-muted-foreground">Selecione uma etapa para editar.</div>}
-                    {selectedStepId && selectedField ? (
-                        <FieldPropertiesPanel 
-                          field={selectedField}
-                          onUpdate={(key, value) => updateStepFieldData(selectedStep.id, selectedField.id, key, value)}
-                      />
-                    ) : selectedStepId && selectedStep && (
-                        <div className="p-4 space-y-6">
-                            <div className="flex items-center justify-center p-1 bg-muted rounded-lg">
-                              <Button variant={editingDevice === 'pc' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => setEditingDevice('pc')}>
-                                  <Monitor className="h-5 w-5"/>
-                              </Button>
-                              <Button variant={editingDevice === 'mobile' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => setEditingDevice('mobile')}>
-                                  <Smartphone className="h-5 w-5"/>
-                              </Button>
+                                    </Accordion>
+                                </div>
+                            </TabsContent>
+                            <TabsContent value="style" className="flex flex-col flex-1 min-h-0 data-[state=inactive]:hidden">
+                                <div className="flex-1 overflow-y-auto min-h-0">
+                                    {!selectedNode && <div className="p-4 text-center text-muted-foreground">Selecione uma etapa para editar.</div>}
+                                    {selectedNode && selectedField ? (
+                                        <FieldPropertiesPanel 
+                                            field={selectedField}
+                                            onUpdate={(key, value) => updateFieldData(selectedNode.id, selectedField.id, key, value)}
+                                        />
+                                    ) : selectedNode && (
+                                      <div className="p-4 space-y-6">
+                                            <StyleControl label="Conteúdo" icon={PenSquare}>
+                                                <div className="space-y-2">
+                                                    <div><Label className="text-xs">Título</Label><Input value={content.title} onChange={e => handleContentChange('title', e.target.value)} /></div>
+                                                    <div><Label className="text-xs">Descrição</Label><Textarea value={content.description} onChange={e => handleContentChange('description', e.target.value)} /></div>
+                                                    <div><Label className="text-xs">Botão</Label><Input value={content.buttonText} onChange={e => handleContentChange('buttonText', e.target.value)} /></div>
+                                                </div>
+                                            </StyleControl>
+                                             <StyleControl label="Alinhamento" icon={AlignCenter}>
+                                                <div className="flex items-center justify-center p-1 bg-muted rounded-lg">
+                                                    <Button variant={currentStyles.textAlign === 'left' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'left')}><AlignLeft className="h-5 w-5"/></Button>
+                                                    <Button variant={currentStyles.textAlign === 'center' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'center')}><AlignCenter className="h-5 w-5"/></Button>
+                                                    <Button variant={currentStyles.textAlign === 'right' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'right')}><AlignRight className="h-5 w-5"/></Button>
+                                                </div>
+                                            </StyleControl>
+                                            <StyleControl label="Tamanhos" icon={Type}>
+                                                 <div className="flex justify-between items-center text-xs"><Label>Título</Label><span>{currentStyles.titleSize}px</span></div>
+                                                 <Slider value={[currentStyles.titleSize]} onValueChange={([v]) => handleStyleChange('titleSize', v)} max={64} min={12} step={1} />
+                                                 <div className="flex justify-between items-center text-xs"><Label>Descrição</Label><span>{currentStyles.descriptionSize}px</span></div>
+                                                 <Slider value={[currentStyles.descriptionSize]} onValueChange={([v]) => handleStyleChange('descriptionSize', v)} max={24} min={10} step={1} />
+                                            </StyleControl>
+                                            <StyleControl label="Cores" icon={Palette}>
+                                                <div className="grid grid-cols-2 gap-4">
+                                                    <div><Label className="text-xs">Fundo Form.</Label><Input type="color" value={currentStyles.formBgColor} onChange={e => handleStyleChange('formBgColor', e.target.value)} /></div>
+                                                    <div><Label className="text-xs">Título</Label><Input type="color" value={currentStyles.titleColor} onChange={e => handleStyleChange('titleColor', e.target.value)} /></div>
+                                                    <div><Label className="text-xs">Descrição</Label><Input type="color" value={currentStyles.descriptionColor} onChange={e => handleStyleChange('descriptionColor', e.target.value)} /></div>
+                                                    <div><Label className="text-xs">Texto Corpo</Label><Input type="color" value={currentStyles.bodyColor} onChange={e => handleStyleChange('bodyColor', e.target.value)} /></div>
+                                                    <div><Label className="text-xs">Fundo Botão</Label><Input type="color" value={currentStyles.buttonBgColor} onChange={e => handleStyleChange('buttonBgColor', e.target.value)} /></div>
+                                                    <div><Label className="text-xs">Texto Botão</Label><Input type="color" value={currentStyles.buttonTextColor} onChange={e => handleStyleChange('buttonTextColor', e.target.value)} /></div>
+                                                    <div><Label className="text-xs">Fundo Campo</Label><Input type="color" value={currentStyles.inputBgColor} onChange={e => handleStyleChange('inputBgColor', e.target.value)} /></div>
+                                                    <div><Label className="text-xs">Borda Campo</Label><Input type="color" value={currentStyles.inputBorderColor} onChange={e => handleStyleChange('inputBorderColor', e.target.value)} /></div>
+                                                </div>
+                                            </StyleControl>
+                                            <StyleControl label="Fontes" icon={Type}>
+                                                <Select value={currentStyles.titleFont} onValueChange={v => handleStyleChange('titleFont', v)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Inter">Inter</SelectItem><SelectItem value="Space Grotesk">Space Grotesk</SelectItem><SelectItem value="Poppins">Poppins</SelectItem></SelectContent></Select>
+                                                <Select value={currentStyles.bodyFont} onValueChange={v => handleStyleChange('bodyFont', v)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Inter">Inter</SelectItem><SelectItem value="Space Grotesk">Space Grotesk</SelectItem><SelectItem value="Poppins">Poppins</SelectItem></SelectContent></Select>
+                                            </StyleControl>
+                                      </div>
+                                    )}
+                                </div>
+                            </TabsContent>
+                        </Tabs>
+                    </aside>
+                    <main className="flex-1 flex flex-col min-h-0 bg-muted/30" onClick={() => selectedNodeId && onSelectField(selectedNodeId, null)}>
+                        <header className="flex items-center justify-between p-4 border-b border-border/20 bg-background/50 backdrop-blur-sm sticky top-0 z-20">
+                            <div className="flex items-center gap-4">
+                                <Button variant="outline" size="icon" asChild><Link href="/dashboard"><ArrowLeft className="h-4 w-4" /></Link></Button>
+                                <div className="flex-1">
+                                    <h1 className="text-lg sm:text-xl font-bold font-headline">Editor: Formulário Principal</h1>
+                                    <p className="text-sm text-muted-foreground hidden sm:block">Conecte os formulários para criar um fluxo</p>
+                                </div>
                             </div>
-
-                            <StyleControl label="Conteúdo" icon={PenSquare}>
-                                <div className="space-y-2">
-                                  <div>
-                                        <Label className="text-xs">Título do Formulário</Label>
-                                        <Input type="text" value={content.title} onChange={e => handleStepDataChange('title', e.target.value)} />
-                                  </div>
-                                  <div>
-                                        <Label className="text-xs">Descrição</Label>
-                                        <Textarea value={content.description} onChange={e => handleStepDataChange('description', e.target.value)} />
-                                  </div>
-                                  <div>
-                                        <Label className="text-xs">Texto do Botão</Label>
-                                        <Input type="text" value={content.buttonText} onChange={e => handleStepDataChange('buttonText', e.target.value)} />
-                                  </div>
-                                </div>
-                            </StyleControl>
-                            <StyleControl label="Alinhamento" icon={AlignCenter}>
-                                <div className="flex items-center justify-center p-1 bg-muted rounded-lg">
-                                    <Button variant={currentStyles.textAlign === 'left' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'left')}>
-                                        <AlignLeft className="h-5 w-5"/>
-                                    </Button>
-                                    <Button variant={currentStyles.textAlign === 'center' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'center')}>
-                                        <AlignCenter className="h-5 w-5"/>
-                                    </Button>
-                                    <Button variant={currentStyles.textAlign === 'right' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => handleStyleChange('textAlign', 'right')}>
-                                        <AlignRight className="h-5 w-5"/>
-                                    </Button>
-                                </div>
-                            </StyleControl>
-                             <StyleControl label="Tamanhos de Texto" icon={CaseSensitive}>
-                                  <div className="space-y-2">
-                                    <div className="flex justify-between items-center text-xs">
-                                        <Label>Tamanho do Título</Label>
-                                        <span>{currentStyles.titleSize}px</span>
-                                    </div>
-                                    <Slider value={[currentStyles.titleSize]} onValueChange={([val]) => handleStyleChange('titleSize', val)} max={64} min={12} step={1} />
-                                  </div>
-                                  <div className="space-y-2">
-                                      <div className="flex justify-between items-center text-xs">
-                                        <Label>Tamanho da Descrição</Label>
-                                        <span>{currentStyles.descriptionSize}px</span>
-                                      </div>
-                                      <Slider value={[currentStyles.descriptionSize]} onValueChange={([val]) => handleStyleChange('descriptionSize', val)} max={24} min={10} step={1} />
-                                  </div>
-                                  <div className="space-y-2">
-                                    <div className="flex justify-between items-center text-xs">
-                                        <Label>Tamanho do Rótulo</Label>
-                                        <span>{currentStyles.labelSize}px</span>
-                                    </div>
-                                    <Slider value={[currentStyles.labelSize]} onValueChange={([val]) => handleStyleChange('labelSize', val)} max={20} min={10} step={1} />
-                                  </div>
-                            </StyleControl>
-                            <StyleControl label="Cores" icon={Palette}>
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div><Label className="text-xs">Fundo Form.</Label><Input type="color" value={currentStyles.formBgColor} onChange={e => handleStyleChange('formBgColor', e.target.value)} /></div>
-                                    <div><Label className="text-xs">Título</Label><Input type="color" value={currentStyles.titleColor} onChange={e => handleStyleChange('titleColor', e.target.value)} /></div>
-                                    <div><Label className="text-xs">Descrição</Label><Input type="color" value={currentStyles.descriptionColor} onChange={e => handleStyleChange('descriptionColor', e.target.value)} /></div>
-                                    <div><Label className="text-xs">Texto Corpo</Label><Input type="color" value={currentStyles.bodyColor} onChange={e => handleStyleChange('bodyColor', e.target.value)} /></div>
-                                    <div><Label className="text-xs">Fundo Botão</Label><Input type="color" value={currentStyles.buttonBgColor} onChange={e => handleStyleChange('buttonBgColor', e.target.value)} /></div>
-                                    <div><Label className="text-xs">Texto Botão</Label><Input type="color" value={currentStyles.buttonTextColor} onChange={e => handleStyleChange('buttonTextColor', e.target.value)} /></div>
-                                    <div><Label className="text-xs">Fundo Campo</Label><Input type="color" value={currentStyles.inputBgColor} onChange={e => handleStyleChange('inputBgColor', e.target.value)} /></div>
-                                    <div><Label className="text-xs">Borda Campo</Label><Input type="color" value={currentStyles.inputBorderColor} onChange={e => handleStyleChange('inputBorderColor', e.target.value)} /></div>
-                                </div>
-                            </StyleControl>
-                            <StyleControl label="Fontes" icon={Type}>
-                                <Select value={currentStyles.titleFont} onValueChange={value => handleStyleChange('titleFont', value)}>
-                                    <SelectTrigger><SelectValue /></SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="Inter">Inter</SelectItem>
-                                        <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
-                                        <SelectItem value="Poppins">Poppins</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                                <Select value={currentStyles.bodyFont} onValueChange={value => handleStyleChange('bodyFont', value)}>
-                                    <SelectTrigger><SelectValue /></SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="Inter">Inter</SelectItem>
-                                        <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
-                                        <SelectItem value="Poppins">Poppins</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </StyleControl>
-                            <StyleControl label="Espaçamento e Bordas" icon={LayoutPanelLeft}>
-                                  <div className="space-y-2">
-                                    <div className="flex justify-between items-center text-xs">
-                                        <Label>Padding</Label>
-                                        <span>{currentStyles.padding}px</span>
-                                    </div>
-                                    <Slider value={[currentStyles.padding]} onValueChange={([val]) => handleStyleChange('padding', val)} max={64} min={0} step={1} />
-                                  </div>
-                                  <div className="space-y-2">
-                                      <div className="flex justify-between items-center text-xs">
-                                        <Label>Raio da Borda</Label>
-                                        <span>{currentStyles.borderRadius}px</span>
-                                      </div>
-                                      <Slider value={[currentStyles.borderRadius]} onValueChange={([val]) => handleStyleChange('borderRadius', val)} max={32} min={0} step={1} />
-                                  </div>
-                                  <div className="space-y-2">
-                                    <div className="flex justify-between items-center text-xs">
-                                        <Label>Largura da Borda do Campo</Label>
-                                        <span>{currentStyles.inputBorderWidth}px</span>
-                                    </div>
-                                    <Slider value={[currentStyles.inputBorderWidth]} onValueChange={([val]) => handleStyleChange('inputBorderWidth', val)} max={4} min={0} step={1} />
-                                  </div>
-                            </StyleControl>
+                            <div className="flex items-center gap-2">
+                                <Button variant="outline" size="sm" onClick={addNode}><PlusCircle className="mr-2 h-4 w-4" /> Nova Etapa</Button>
+                                <Button variant="outline" size="sm" onClick={() => setIsPreview(true)}><Eye className="mr-2 h-4 w-4" /> Visualizar</Button>
+                                <Button variant="default" size="sm" asChild><Link href="/dashboard/embed"><Save className="mr-2 h-4 w-4" /> Salvar</Link></Button>
+                            </div>
+                        </header>
+                        <div className="flex-1" ref={reactFlowWrapper}>
+                            <ReactFlow
+                                nodes={processedNodes}
+                                edges={edges}
+                                onNodesChange={onNodesChange}
+                                onEdgesChange={onEdgesChange}
+                                onConnect={onConnect}
+                                onNodeClick={onNodeClick}
+                                nodeTypes={nodeTypes}
+                                fitView
+                                onInit={setReactFlowInstance}
+                                className="bg-muted/30"
+                            >
+                                <Controls />
+                                <Background />
+                            </ReactFlow>
                         </div>
-                      )}
-                  </div>
-                </TabsContent>
-              </Tabs>
-          </aside>
-
-          <main className="flex-1 flex flex-col min-h-0 bg-muted/30" onClick={() => selectedStepId && onSelectField(selectedStepId, null)}>
-            <header className="flex items-center justify-between p-4 border-b border-border/20 bg-background/50 backdrop-blur-sm sticky top-0 z-20">
-              <div className="flex items-center gap-4">
-                <Button variant="outline" size="icon" asChild>
-                    <Link href="/dashboard">
-                        <ArrowLeft className="h-4 w-4" />
-                    </Link>
-                </Button>
-                <div className="flex-1">
-                  <h1 className="text-lg sm:text-xl font-bold font-headline">Editor: Formulário Principal</h1>
-                  <p className="text-sm text-muted-foreground hidden sm:block">Adicione e configure os campos abaixo</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" onClick={addFormStep}>
-                    <PlusCircle className="mr-2 h-4 w-4" /> Nova Etapa
-                </Button>
-                <Button variant="outline" size="sm" onClick={() => setIsPreview(true)}>
-                    <Eye className="mr-2 h-4 w-4" /> Visualizar
-                </Button>
-                <Button variant="default" size="sm" asChild>
-                  <Link href="/dashboard/embed">
-                    <Save className="mr-2 h-4 w-4" /> Salvar
-                  </Link>
-                </Button>
-              </div>
-            </header>
-
-            <div className="flex-1 overflow-y-auto p-4 md:p-8">
-                <div className={cn('mx-auto space-y-8', editingDevice === 'pc' ? 'max-w-xl' : 'max-w-sm')}>
-                  <SortableContext items={steps.map(s => s.id)} strategy={verticalListSortingStrategy}>
-                      {steps.map((step, index) => (
-                        <SortableStep
-                          key={step.id}
-                          step={step}
-                          index={index}
-                        />
-                      ))}
-                  </SortableContext>
+                    </main>
                 </div>
             </div>
-          </main>
-        </div>
-      </div>
-
-
-       <Dialog open={isPreview} onOpenChange={setIsPreview}>
-        <DialogContent className="max-w-4xl h-[90vh] flex flex-col">
-          <DialogHeader>
-            <DialogTitle>Visualização do Formulário</DialogTitle>
-            <DialogDescription>
-              Veja como seu formulário se comporta em diferentes tamanhos de tela.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="border-b -mx-6">
-            <div className="container mx-auto px-6">
-                <Tabs defaultValue="pc" onValueChange={value => setPreviewDevice(value as 'pc' | 'mobile')}>
-                <TabsList>
-                    <TabsTrigger value="pc"><Monitor className="mr-2 h-4 w-4" /> Desktop</TabsTrigger>
-                    <TabsTrigger value="mobile"><Smartphone className="mr-2 h-4 w-4" /> Mobile</TabsTrigger>
-                </TabsList>
-                </Tabs>
-            </div>
-          </div>
-          <div className="flex-1 overflow-y-auto -m-6 p-6 bg-muted/20">
-             <div
-              className={cn(
-                'mx-auto transition-all duration-300 space-y-4',
-                previewDevice === 'pc' ? 'max-w-xl' : 'max-w-sm',
-              )}
-            >
-              {steps.length > 0 ? (
-                steps.map((step, index) => (
-                  <div key={step.id} className="p-4 sm:p-8 first:pt-0 last:pb-0">
-                    <FormCard 
-                      {...step}
-                      stepNumber={index + 1}
-                      stepId={step.id} 
-                      isLast={index === steps.length - 1}
-                    />
-                    {index < steps.length - 1 && (
-                      <div className="flex justify-center">
-                          <ArrowDown className="h-8 w-8 text-muted-foreground my-4" />
-                      </div>
-                    )}
+             <Dialog open={isPreview} onOpenChange={setIsPreview}>
+                <DialogContent className="max-w-4xl h-[90vh] flex flex-col">
+                  <DialogHeader><DialogTitle>Visualização do Formulário</DialogTitle><DialogDescription>Veja como seu formulário se comporta.</DialogDescription></DialogHeader>
+                  <div className="flex-1 overflow-y-auto -m-6 p-6 bg-muted/20">
+                     <div className="mx-auto max-w-xl space-y-4">
+                        {sortedNodesForPreview.length > 0 ? (
+                           sortedNodesForPreview.map((node, index) => (
+                             <div key={node.id} className="p-4 sm:p-8 first:pt-0 last:pb-0">
+                                <FormCard 
+                                  nodeId={node.id} 
+                                  data={{...node.data, stepNumber: index + 1, isLast: index === sortedNodesForPreview.length - 1}}
+                                />
+                                {index < sortedNodesForPreview.length - 1 && (
+                                  <div className="flex justify-center"><ArrowDown className="h-8 w-8 text-muted-foreground my-4" /></div>
+                                )}
+                             </div>
+                           ))
+                        ) : <div className="p-4 text-center">Nenhuma etapa para visualizar.</div>}
+                     </div>
                   </div>
-                ))
-              ) : (
-                stepToPreview && (
-                   <div className="p-4 sm:p-8">
-                      <FormCard 
-                        {...stepToPreview}
-                        stepId={stepToPreview.id} 
-                        isLast={true}
-                        stepNumber={1}
-                      />
-                   </div>
-                )
-              )}
-            </div>
-          </div>
-          <div className="flex justify-end gap-2 pt-4">
-            <Button variant="outline" onClick={() => setIsPreview(false)}>
-              Fechar
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </DndContext>
-  );
+                  <div className="flex justify-end gap-2 pt-4"><Button variant="outline" onClick={() => setIsPreview(false)}>Fechar</Button></div>
+                </DialogContent>
+            </Dialog>
+        </DndContext>
+    );
 }
 
 export default function EditorPageWrapper() {
@@ -1172,11 +1023,5 @@ export default function EditorPageWrapper() {
     </div>
   )
 }
- 
-    
-
-    
-
-    
 
     
