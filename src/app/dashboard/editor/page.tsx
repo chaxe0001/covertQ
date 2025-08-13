@@ -103,11 +103,11 @@ import ReactFlow, {
     addEdge,
     Handle,
     Position,
-    Node,
-    Edge,
-    NodeChange,
-    EdgeChange,
-    Connection,
+    type Node,
+    type Edge,
+    type NodeChange,
+    type EdgeChange,
+    type Connection,
     useReactFlow,
     ReactFlowProvider,
     useNodesState,
@@ -749,7 +749,6 @@ const EditorPage = () => {
 
             const fieldData = JSON.parse(event.dataTransfer.getData('application/reactflow'));
 
-            // check if the dropped element is valid
             if (typeof fieldData === 'undefined' || !fieldData) {
                 return;
             }
@@ -759,13 +758,12 @@ const EditorPage = () => {
                 y: event.clientY,
             });
 
-            // find the node that the field was dropped on
             const targetNode = reactFlowInstance.getNodes().find(
                 (node) =>
                     position.x >= node.position.x &&
-                    position.x <= node.position.x + node.width &&
+                    position.x <= node.position.x + (node.width ?? 0) &&
                     position.y >= node.position.y &&
-                    position.y <= node.position.y + node.height
+                    position.y <= node.position.y + (node.height ?? 0)
             );
 
             if (targetNode) {
@@ -1052,6 +1050,8 @@ function EditorPageWrapper(props) {
 }
 
 export default EditorPageWrapper;
+
+    
 
     
 
