@@ -37,7 +37,7 @@ import {
   AlignCenter,
   AlignRight,
   Plus,
-  ArrowRight,
+  ArrowDown,
   Mic,
   SlidersHorizontal,
   Clock,
@@ -59,8 +59,6 @@ import {
   Settings2,
   Minus,
   Search,
-  ArrowDown,
-  Square,
   MapPin,
   GripVertical,
 } from 'lucide-react';
@@ -110,6 +108,7 @@ import ReactFlow, {
     NodeChange,
     EdgeChange,
     Connection,
+    useReactFlow,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 
@@ -659,15 +658,13 @@ const StyleControl = ({ label, children, icon: Icon }) => (
 const EditorPage = () => {
     const [isMounted, setIsMounted] = useState(false);
     const [isPreview, setIsPreview] = useState(false);
-    const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
-    const [editingDevice, setEditingDevice] = useState<'pc' | 'mobile'>('pc');
-    const [fieldSearch, setFieldSearch] = useState('');
     
     const [nodes, setNodes] = useState<Node[]>([]);
     const [edges, setEdges] = useState<Edge[]>([]);
     const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
     const reactFlowWrapper = React.useRef(null);
-    const [reactFlowInstance, setReactFlowInstance] = useState(null);
+    const reactFlowInstance = useReactFlow();
+    const [fieldSearch, setFieldSearch] = useState('');
 
     const onNodesChange = useCallback((changes: NodeChange[]) => setNodes((nds) => applyNodeChanges(changes, nds)), []);
     const onEdgesChange = useCallback((changes: EdgeChange[]) => setEdges((eds) => applyEdgeChanges(changes, eds)), []);
@@ -720,7 +717,7 @@ const EditorPage = () => {
         setNodes(nds => nds.filter(n => n.id !== nodeId));
         setEdges(eds => eds.filter(e => e.source !== nodeId && e.target !== nodeId));
         if (selectedNodeId === nodeId) {
-            setSelectedNodeId(nodes.length > 1 ? nodes.find(n => n.id !== nodeId)?.id : null);
+            setSelectedNodeId(nodes.length > 1 ? nodes.find(n => n.id !== nodeId)?.id ?? null : null);
         }
     };
     
@@ -741,25 +738,43 @@ const EditorPage = () => {
     };
 
     const handleDragEnd = (event: DragEndEvent) => {
-        const { active, over } = event;
-        if (!active || !over || !reactFlowInstance) return;
+        const { active, over, delta } = event;
+        if (!active || !reactFlowInstance) return;
 
-        if (active.data.current?.isDraggableField && over.id.toString().startsWith('droppable-node-')) {
-            const nodeId = over.data.current.nodeId;
+        if (active.data.current?.isDraggableField) {
             const fieldData = active.data.current.field;
-            const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
             
-            setNodes(nds => nds.map(node => {
-                if (node.id === nodeId) {
-                    const newFormPages = cloneDeep(node.data.formPages);
-                    const currentPage = newFormPages[node.data.currentPageIndex];
-                    if (!currentPage.fields) currentPage.fields = [];
-                    currentPage.fields.push(newField);
-                    return { ...node, data: { ...node.data, formPages: newFormPages, selectedFieldId: newField.id } };
-                }
-                return node;
-            }));
-            setSelectedNodeId(nodeId);
+            // Calculate drop position in flow coordinates
+            const pane = reactFlowWrapper.current.querySelector('.react-flow__pane');
+            const rect = pane.getBoundingClientRect();
+            const position = reactFlowInstance.screenToFlowPosition({
+                x: event.activatorEvent.clientX - rect.left,
+                y: event.activatorEvent.clientY - rect.top,
+            });
+
+            // Find node under the drop position
+            const targetNode = reactFlowInstance.getNodes().find(node =>
+                position.x >= node.position.x &&
+                position.x <= node.position.x + (node.width || 0) &&
+                position.y >= node.position.y &&
+                position.y <= node.position.y + (node.height || 0)
+            );
+
+            if (targetNode) {
+                const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
+                
+                setNodes(nds => nds.map(node => {
+                    if (node.id === targetNode.id) {
+                        const newFormPages = cloneDeep(node.data.formPages);
+                        const currentPage = newFormPages[node.data.currentPageIndex];
+                        if (!currentPage.fields) currentPage.fields = [];
+                        currentPage.fields.push(newField);
+                        return { ...node, data: { ...node.data, formPages: newFormPages, selectedFieldId: newField.id } };
+                    }
+                    return node;
+                }));
+                setSelectedNodeId(targetNode.id);
+            }
         }
     };
 
@@ -783,12 +798,12 @@ const EditorPage = () => {
     }, [fieldSearch]);
 
     const handleStyleChange = (key, value) => {
-        if (!selectedNode) return;
+        if (!selectedNodeId) return;
         updateNodeData(selectedNodeId, { styles: { ...selectedNode.data.styles, [key]: value } });
     };
 
     const handleContentChange = (key, value) => {
-        if (!selectedNode) return;
+        if (!selectedNodeId) return;
         updateNodeData(selectedNodeId, { content: { ...selectedNode.data.content, [key]: value } });
     };
     
@@ -961,7 +976,6 @@ const EditorPage = () => {
                                 onNodeClick={onNodeClick}
                                 nodeTypes={nodeTypes}
                                 fitView
-                                onInit={setReactFlowInstance}
                                 className="bg-muted/30"
                             >
                                 <Controls />
@@ -998,30 +1012,34 @@ const EditorPage = () => {
     );
 }
 
-export default function EditorPageWrapper() {
-  const { isMobile } = useSidebar();
+function EditorPageWrapper(props) {
+    const { isMobile } = useSidebar();
   
-  if (isMobile === undefined) {
-      return null;
-  }
-  
-  return (
-    <div className='h-screen flex flex-col overflow-hidden'>
-      {isMobile ? (
-        <div className="p-4 text-center">
-            <p className="mb-4">O editor de formulários não está disponível em dispositivos móveis.</p>
-             <Button asChild>
-                <Link href="/dashboard">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Voltar para o Dashboard
-                </Link>
-            </Button>
+    if (isMobile === undefined) {
+        return null;
+    }
+    
+    return (
+        <div className='h-screen flex flex-col overflow-hidden'>
+            {isMobile ? (
+                <div className="p-4 text-center">
+                    <p className="mb-4">O editor de formulários não está disponível em dispositivos móveis.</p>
+                    <Button asChild>
+                        <Link href="/dashboard">
+                            <ArrowLeft className="mr-2 h-4 w-4" />
+                            Voltar para o Dashboard
+                        </Link>
+                    </Button>
+                </div>
+            ) : (
+                <ReactFlowProvider>
+                    <EditorPage {...props} />
+                </ReactFlowProvider>
+            )}
         </div>
-      ) : (
-        <EditorPage />
-      )}
-    </div>
-  )
+    )
 }
+
+export default EditorPageWrapper;
 
     
