@@ -760,10 +760,10 @@ const EditorPage = () => {
 
             const targetNode = reactFlowInstance.getNodes().find(
                 (node) =>
-                    position.x >= node.position.x &&
-                    position.x <= node.position.x + (node.width ?? 0) &&
-                    position.y >= node.position.y &&
-                    position.y <= node.position.y + (node.height ?? 0)
+                    node.position.x < position.x &&
+                    node.position.x + (node.width ?? 0) > position.x &&
+                    node.position.y < position.y &&
+                    node.position.y + (node.height ?? 0) > position.y
             );
 
             if (targetNode) {
@@ -1050,9 +1050,3 @@ function EditorPageWrapper(props) {
 }
 
 export default EditorPageWrapper;
-
-    
-
-    
-
-    
