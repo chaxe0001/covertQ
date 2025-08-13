@@ -96,7 +96,6 @@ import { useSidebar } from '@/components/ui/sidebar';
 import { Switch } from '@/components/ui/switch';
 import { cloneDeep } from 'lodash';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import 'reactflow/dist/style.css';
 import { Badge } from '@/components/ui/badge';
 
 const initialFieldGroups = [
@@ -698,22 +697,9 @@ const EditorPage = () => {
 
     if (!over) return;
     
-    const activeId = active.id;
-    const overId = over.id;
-
-    // Handle reordering steps
-    if (active.data.current?.isStep && over.data.current?.isStep && activeId !== overId) {
-      setSteps((items) => {
-        const oldIndex = items.findIndex(item => item.id === activeId);
-        const newIndex = items.findIndex(item => item.id === overId);
-        return arrayMove(items, oldIndex, newIndex);
-      });
-      return;
-    }
-
-    // Handle dropping a field
-    if (active.data.current?.isDraggableField && overId.toString().startsWith('droppable-step-')) {
-      const stepId = overId.toString().replace('droppable-step-', '');
+    // Handle dropping a new field into a step
+    if (active.data.current?.isDraggableField && over.id.toString().startsWith('droppable-step-')) {
+      const stepId = over.id.toString().replace('droppable-step-', '');
       
       setSteps((currentSteps) =>
         currentSteps.map((step) => {
@@ -736,6 +722,16 @@ const EditorPage = () => {
           return step;
         })
       );
+      return;
+    }
+    
+    // Handle reordering steps
+    if (active.data.current?.isStep && over.data.current?.isStep && active.id !== over.id) {
+      setSteps((items) => {
+        const oldIndex = items.findIndex(item => item.id === active.id);
+        const newIndex = items.findIndex(item => item.id === over.id);
+        return arrayMove(items, oldIndex, newIndex);
+      });
     }
   };
 
@@ -822,7 +818,7 @@ const EditorPage = () => {
   const SortableStep = ({step, index}) => {
     const { attributes, listeners, setNodeRef: setSortableNodeRef, transform, transition } = useSortable({
       id: step.id,
-      data: { isStep: true }
+      data: { isStep: true, step }
     });
     const style = { transform: CSS.Transform.toString(transform), transition };
     
