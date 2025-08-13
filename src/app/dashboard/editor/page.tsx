@@ -83,7 +83,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog"
 import { cn } from '@/lib/utils';
-import { DndContext, useDraggable, useDroppable, closestCenter, DragEndEvent, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import { DndContext, useDraggable, useDroppable, closestCenter, DragEndEvent, PointerSensor, useSensor, useSensors, DragOverlay, Active } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Textarea } from '@/components/ui/textarea';
@@ -171,7 +171,7 @@ const initialFieldGroups = [
 
 const DraggableField = ({ field }) => {
     const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
-        id: field.id, 
+        id: `field-${field.id}`,
         data: { field, isDraggableField: true },
     });
 
@@ -376,7 +376,7 @@ const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) =>
 };
 
 const FormCard = ({
-    nodeId,
+    stepId,
     formPages,
     currentPageIndex,
     styles,
@@ -389,7 +389,7 @@ const FormCard = ({
     stepNumber,
 }) => {
     const { setNodeRef, isOver } = useDroppable({
-        id: `droppable-node-${nodeId}-page-${currentPageIndex}`,
+        id: `droppable-step-${stepId}`,
     });
     
     const sensors = useSensors(useSensor(PointerSensor));
@@ -537,7 +537,8 @@ const defaultContent = {
     buttonText: 'Enviar Mensagem',
 };
 
-const createNewNodeData = (title: string = 'Nova Etapa') => ({
+const createNewStepData = (title: string = 'Nova Etapa') => ({
+    id: `step-${Date.now()}`,
     formPages: [{ id: `page-${Date.now()}`, fields: [] }],
     currentPageIndex: 0,
     styles: { ...defaultStyles },
@@ -644,11 +645,11 @@ const EditorPage = () => {
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
   const [editingDevice, setEditingDevice] = useState<'pc' | 'mobile'>('pc');
 
-  const [nodes, setNodes] = useState([]);
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [steps, setSteps] = useState([]);
+  const [selectedStepId, setSelectedStepId] = useState<string | null>(null);
 
   const [fieldSearch, setFieldSearch] = useState('');
-
+  
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -656,143 +657,131 @@ const EditorPage = () => {
       },
     })
   );
-  
-  const dndContextId = useMemo(() => `dnd-context-${Date.now()}`, []);
 
   useEffect(() => {
-    if (nodes.length === 0) {
-        const initialNodeId = 'node-1';
-        setNodes([{
-            id: initialNodeId,
-            type: 'form',
-            position: { x: 100, y: 50 },
-            ...createNewNodeData('Etapa Inicial'),
-        }]);
-        setSelectedNodeId(initialNodeId);
+    if (steps.length === 0) {
+        const initialStep = createNewStepData('Etapa Inicial');
+        setSteps([initialStep]);
+        setSelectedStepId(initialStep.id);
     }
-  }, [nodes.length, setNodes]);
+  }, [steps.length]);
   
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
-  const updateNodeData = useCallback((nodeId: string, newData: any) => {
-    setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, ...newData } : n));
-  }, [setNodes]);
+  const updateStepData = useCallback((stepId: string, newData: any) => {
+    setSteps(currentSteps => currentSteps.map(s => s.id === stepId ? { ...s, ...newData } : s));
+  }, []);
   
-  const updateNodeFieldData = useCallback((nodeId, fieldId, key, value) => {
-    setNodes(nds =>
-        nds.map(node => {
-            if (node.id === nodeId) {
-                const newFormPages = cloneDeep(node.formPages);
-                const page = newFormPages[node.currentPageIndex];
+  const updateStepFieldData = useCallback((stepId, fieldId, key, value) => {
+    setSteps(currentSteps =>
+        currentSteps.map(step => {
+            if (step.id === stepId) {
+                const newFormPages = cloneDeep(step.formPages);
+                const page = newFormPages[step.currentPageIndex];
                 if (page) {
                     const fieldIndex = page.fields.findIndex(f => f.id === fieldId);
                     if (fieldIndex !== -1) {
                         page.fields[fieldIndex][key] = value;
-                        return { ...node, formPages: newFormPages };
+                        return { ...step, formPages: newFormPages };
                     }
                 }
             }
-            return node;
+            return step;
         })
     );
-  }, [setNodes]);
+  }, []);
 
- const handleFieldDrop = (event: DragEndEvent) => {
+  const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
 
-    if (!over || !active.data.current?.isDraggableField) return;
-
-    const droppableId = over.id.toString();
-    const match = droppableId.match(/droppable-node-(.*?)-page-(.*)/);
+    if (!over) return;
     
-    if (!match) return;
+    const activeId = active.id;
+    const overId = over.id;
 
-    const [, nodeId, pageIndexStr] = match;
-    const pageIndex = parseInt(pageIndexStr, 10);
+    // Handle reordering steps
+    if (active.data.current?.isStep && over.data.current?.isStep && activeId !== overId) {
+      setSteps((items) => {
+        const oldIndex = items.findIndex(item => item.id === activeId);
+        const newIndex = items.findIndex(item => item.id === overId);
+        return arrayMove(items, oldIndex, newIndex);
+      });
+      return;
+    }
 
-    setNodes((currentNodes) =>
-      currentNodes.map((node) => {
-        if (node.id === nodeId && node.currentPageIndex === pageIndex) {
-          const newFormPages = cloneDeep(node.formPages);
-          const currentPage = newFormPages[pageIndex];
+    // Handle dropping a field
+    if (active.data.current?.isDraggableField && overId.toString().startsWith('droppable-step-')) {
+      const stepId = overId.toString().replace('droppable-step-', '');
+      
+      setSteps((currentSteps) =>
+        currentSteps.map((step) => {
+          if (step.id === stepId) {
+            const newFormPages = cloneDeep(step.formPages);
+            const currentPage = newFormPages[step.currentPageIndex];
 
-          const fieldData = active.data.current.field;
-          const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
+            const fieldData = active.data.current.field;
+            const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
 
-          if (!currentPage.fields) currentPage.fields = [];
-          currentPage.fields.push(newField);
+            if (!currentPage.fields) currentPage.fields = [];
+            currentPage.fields.push(newField);
 
-          return {
-            ...node,
-            formPages: newFormPages,
-            selectedFieldId: newField.id,
-          };
-        }
-        return node;
-      })
-    );
-  };
-
-
-  const addFormNode = () => {
-    const newNodeId = `node-${nodes.length + 1}`;
-    const newNode = {
-      id: newNodeId,
-      ...createNewNodeData(`Etapa ${nodes.length + 1}`),
-    };
-    setNodes((nds) => nds.concat(newNode));
-  };
-  
-  const deleteNode = (nodeId: string) => {
-    setNodes(nds => nds.filter(n => n.id !== nodeId));
-    if(selectedNodeId === nodeId) {
-      setSelectedNodeId(nodes.length > 1 ? nodes.find(n => n.id !== nodeId).id : null);
+            return {
+              ...step,
+              formPages: newFormPages,
+              selectedFieldId: newField.id,
+            };
+          }
+          return step;
+        })
+      );
     }
   };
 
-  const onSelectField = (nodeId, fieldId) => {
-      updateNodeData(nodeId, { selectedFieldId: fieldId });
-      setSelectedNodeId(nodeId);
+
+  const addFormStep = () => {
+    const newStep = createNewStepData(`Etapa ${steps.length + 1}`);
+    setSteps((s) => s.concat(newStep));
+  };
+  
+  const deleteStep = (stepId: string) => {
+    setSteps(s => s.filter(n => n.id !== stepId));
+    if(selectedStepId === stepId) {
+      setSelectedStepId(steps.length > 1 ? steps.find(s => s.id !== stepId)?.id : null);
+    }
   };
 
-  const onPageIndexChange = (nodeId, index) => {
-      updateNodeData(nodeId, { currentPageIndex: index });
+  const onSelectField = (stepId, fieldId) => {
+      updateStepData(stepId, { selectedFieldId: fieldId });
+      setSelectedStepId(stepId);
   };
 
-  const onFieldChange = (nodeId, newFields) => {
-      setNodes(currentNodes => currentNodes.map(currentNode => {
-          if (currentNode.id === nodeId) {
-              const newFormPages = cloneDeep(currentNode.formPages);
-              if (!newFormPages[currentNode.currentPageIndex]) {
-                  newFormPages[currentNode.currentPageIndex] = { id: `page-${Date.now()}`, fields: [] };
+  const onPageIndexChange = (stepId, index) => {
+      updateStepData(stepId, { currentPageIndex: index });
+  };
+
+  const onFieldChange = (stepId, newFields) => {
+      setSteps(currentSteps => currentSteps.map(currentStep => {
+          if (currentStep.id === stepId) {
+              const newFormPages = cloneDeep(currentStep.formPages);
+              if (!newFormPages[currentStep.currentPageIndex]) {
+                  newFormPages[currentStep.currentPageIndex] = { id: `page-${Date.now()}`, fields: [] };
               }
-              newFormPages[currentNode.currentPageIndex].fields = newFields;
-              return { ...currentNode, formPages: newFormPages };
+              newFormPages[currentStep.currentPageIndex].fields = newFields;
+              return { ...currentStep, formPages: newFormPages };
           }
-          return currentNode;
+          return currentStep;
       }));
   };
   
-  const handleStepSortEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (active.id !== over?.id) {
-        setNodes((items) => {
-            const oldIndex = items.findIndex(item => item.id === active.id);
-            const newIndex = items.findIndex(item => item.id === over.id);
-            return arrayMove(items, oldIndex, newIndex);
-        });
-    }
-  };
-
-  const selectedNode = useMemo(() => nodes.find(n => n.id === selectedNodeId), [nodes, selectedNodeId]);
+  const selectedStep = useMemo(() => steps.find(s => s.id === selectedStepId), [steps, selectedStepId]);
   
   const selectedField = useMemo(() => {
-    if (!selectedNode || selectedNode.selectedFieldId === null) return null;
-    const page = selectedNode.formPages[selectedNode.currentPageIndex];
-    return page?.fields.find(f => f.id === selectedNode.selectedFieldId);
-  }, [selectedNode]);
+    if (!selectedStep || selectedStep.selectedFieldId === null) return null;
+    const page = selectedStep.formPages[selectedStep.currentPageIndex];
+    return page?.fields.find(f => f.id === selectedStep.selectedFieldId);
+  }, [selectedStep]);
 
 
   const filteredFieldGroups = React.useMemo(() => {
@@ -809,32 +798,70 @@ const EditorPage = () => {
       .filter(group => group.fields.length > 0);
   }, [fieldSearch]);
 
-  const handleNodeDataChange = (key: string, value: any) => {
-    if (!selectedNode) return;
-    const newContent = { ...selectedNode.content, [key]: value };
-    updateNodeData(selectedNode.id, { content: newContent });
+  const handleStepDataChange = (key: string, value: any) => {
+    if (!selectedStep) return;
+    const newContent = { ...selectedStep.content, [key]: value };
+    updateStepData(selectedStep.id, { content: newContent });
   };
 
   const handleStyleChange = (key: string, value: any) => {
-    if (!selectedNode) return;
-    const newStyles = { ...selectedNode.styles, [key]: value };
-    updateNodeData(selectedNode.id, { styles: newStyles });
+    if (!selectedStep) return;
+    const newStyles = { ...selectedStep.styles, [key]: value };
+    updateStepData(selectedStep.id, { styles: newStyles });
   };
   
-  const currentStyles = selectedNode ? selectedNode.styles : defaultStyles;
-  const content = selectedNode ? selectedNode.content : defaultContent;
+  const currentStyles = selectedStep ? selectedStep.styles : defaultStyles;
+  const content = selectedStep ? selectedStep.content : defaultContent;
   
-  const nodeToPreview = selectedNode || nodes[0];
+  const stepToPreview = selectedStep || steps[0];
   
   if (!isMounted) {
     return null;
   }
+  
+  const SortableStep = ({step, index}) => {
+    const { attributes, listeners, setNodeRef: setSortableNodeRef, transform, transition } = useSortable({
+      id: step.id,
+      data: { isStep: true }
+    });
+    const style = { transform: CSS.Transform.toString(transform), transition };
+    
+    return (
+      <div ref={setSortableNodeRef} style={style} className="relative group">
+        <div {...attributes} {...listeners} className="absolute inset-y-0 left-[-30px] w-8 flex items-center justify-center cursor-grab opacity-0 group-hover:opacity-100 transition-opacity">
+          <GripVertical className="h-5 w-5 text-muted-foreground" />
+        </div>
+        <Button
+          variant="destructive"
+          size="icon"
+          className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 rounded-full z-10"
+          onClick={(e) => { e.stopPropagation(); deleteStep(step.id); }}
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+        <FormCard
+          key={step.id}
+          stepId={step.id}
+          formPages={step.formPages}
+          currentPageIndex={step.currentPageIndex}
+          styles={step.styles}
+          content={step.content}
+          selectedFieldId={step.selectedFieldId}
+          onSelectField={(fieldId) => onSelectField(step.id, fieldId)}
+          onPageIndexChange={(i) => onPageIndexChange(step.id, i)}
+          onFieldChange={(fields) => onFieldChange(step.id, fields)}
+          stepNumber={index + 1}
+          isLast={index === steps.length - 1}
+        />
+      </div>
+    );
+  }
 
   return (
     <DndContext 
-        id={dndContextId}
-        onDragEnd={handleFieldDrop}
         sensors={sensors}
+        onDragEnd={handleDragEnd}
+        collisionDetection={closestCenter}
     >
       <div className="h-screen flex flex-col">
         <div className="flex flex-1 min-h-0">
@@ -883,13 +910,13 @@ const EditorPage = () => {
                 
                 <TabsContent value="style" className="flex flex-col flex-1 min-h-0 data-[state=inactive]:hidden">
                   <div className="flex-1 overflow-y-auto min-h-0">
-                    {!selectedNodeId && <div className="p-4 text-center text-muted-foreground">Selecione uma etapa para editar.</div>}
-                    {selectedNodeId && selectedField ? (
+                    {!selectedStepId && <div className="p-4 text-center text-muted-foreground">Selecione uma etapa para editar.</div>}
+                    {selectedStepId && selectedField ? (
                         <FieldPropertiesPanel 
                           field={selectedField}
-                          onUpdate={(key, value) => updateNodeFieldData(selectedNode.id, selectedField.id, key, value)}
+                          onUpdate={(key, value) => updateStepFieldData(selectedStep.id, selectedField.id, key, value)}
                       />
-                    ) : selectedNodeId && selectedNode && (
+                    ) : selectedStepId && selectedStep && (
                         <div className="p-4 space-y-6">
                             <div className="flex items-center justify-center p-1 bg-muted rounded-lg">
                               <Button variant={editingDevice === 'pc' ? 'secondary' : 'ghost'} size="icon" className="flex-1 h-8" onClick={() => setEditingDevice('pc')}>
@@ -904,15 +931,15 @@ const EditorPage = () => {
                                 <div className="space-y-2">
                                   <div>
                                         <Label className="text-xs">Título do Formulário</Label>
-                                        <Input type="text" value={content.title} onChange={e => handleNodeDataChange('title', e.target.value)} />
+                                        <Input type="text" value={content.title} onChange={e => handleStepDataChange('title', e.target.value)} />
                                   </div>
                                   <div>
                                         <Label className="text-xs">Descrição</Label>
-                                        <Textarea value={content.description} onChange={e => handleNodeDataChange('description', e.target.value)} />
+                                        <Textarea value={content.description} onChange={e => handleStepDataChange('description', e.target.value)} />
                                   </div>
                                   <div>
                                         <Label className="text-xs">Texto do Botão</Label>
-                                        <Input type="text" value={content.buttonText} onChange={e => handleNodeDataChange('buttonText', e.target.value)} />
+                                        <Input type="text" value={content.buttonText} onChange={e => handleStepDataChange('buttonText', e.target.value)} />
                                   </div>
                                 </div>
                             </StyleControl>
@@ -1012,7 +1039,7 @@ const EditorPage = () => {
               </Tabs>
           </aside>
 
-          <main className="flex-1 flex flex-col min-h-0 bg-muted/30" onClick={() => selectedNodeId && onSelectField(selectedNodeId, null)}>
+          <main className="flex-1 flex flex-col min-h-0 bg-muted/30" onClick={() => selectedStepId && onSelectField(selectedStepId, null)}>
             <header className="flex items-center justify-between p-4 border-b border-border/20 bg-background/50 backdrop-blur-sm sticky top-0 z-20">
               <div className="flex items-center gap-4">
                 <Button variant="outline" size="icon" asChild>
@@ -1026,7 +1053,7 @@ const EditorPage = () => {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" onClick={addFormNode}>
+                <Button variant="outline" size="sm" onClick={addFormStep}>
                     <PlusCircle className="mr-2 h-4 w-4" /> Nova Etapa
                 </Button>
                 <Button variant="outline" size="sm" onClick={() => setIsPreview(true)}>
@@ -1042,50 +1069,15 @@ const EditorPage = () => {
 
             <div className="flex-1 overflow-y-auto p-4 md:p-8">
                 <div className={cn('mx-auto space-y-8', editingDevice === 'pc' ? 'max-w-xl' : 'max-w-sm')}>
-                 <DndContext sensors={sensors} onDragEnd={handleStepSortEnd} collisionDetection={closestCenter}>
-                    <SortableContext items={nodes.map(n => n.id)} strategy={verticalListSortingStrategy}>
-                        {nodes.map((node, index) => {
-                            const SortableStep = ({...props}) => {
-                                 const { attributes, listeners, setNodeRef: setSortableNodeRef, transform, transition } = useSortable({ id: node.id });
-                                 const style = { transform: CSS.Transform.toString(transform), transition };
-                                 return (
-                                    <div ref={setSortableNodeRef} style={style} className="relative group">
-                                         <div {...attributes} {...listeners} className="absolute inset-y-0 left-[-30px] w-8 flex items-center justify-center cursor-grab opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <GripVertical className="h-5 w-5 text-muted-foreground" />
-                                        </div>
-                                         <Button
-                                            variant="destructive"
-                                            size="icon"
-                                            className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 rounded-full z-10"
-                                            onClick={(e) => { e.stopPropagation(); deleteNode(node.id); }}
-                                        >
-                                            <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                        <FormCard 
-                                            {...props}
-                                        />
-                                    </div>
-                                 )
-                            }
-                            return (
-                                <SortableStep
-                                    key={node.id}
-                                    nodeId={node.id}
-                                    formPages={node.formPages}
-                                    currentPageIndex={node.currentPageIndex}
-                                    styles={node.styles}
-                                    content={node.content}
-                                    selectedFieldId={node.selectedFieldId}
-                                    onSelectField={(fieldId) => onSelectField(node.id, fieldId)}
-                                    onPageIndexChange={(i) => onPageIndexChange(node.id, i)}
-                                    onFieldChange={(fields) => onFieldChange(node.id, fields)}
-                                    stepNumber={index + 1}
-                                    isLast={index === nodes.length - 1}
-                                />
-                            )
-                        })}
-                    </SortableContext>
-                 </DndContext>
+                  <SortableContext items={steps.map(s => s.id)} strategy={verticalListSortingStrategy}>
+                      {steps.map((step, index) => (
+                        <SortableStep
+                          key={step.id}
+                          step={step}
+                          index={index}
+                        />
+                      ))}
+                  </SortableContext>
                 </div>
             </div>
           </main>
@@ -1118,16 +1110,16 @@ const EditorPage = () => {
                 previewDevice === 'pc' ? 'max-w-xl' : 'max-w-sm',
               )}
             >
-              {nodes.length > 0 ? (
-                nodes.map((node, index) => (
-                  <div key={node.id} className="p-4 sm:p-8 first:pt-0 last:pb-0">
+              {steps.length > 0 ? (
+                steps.map((step, index) => (
+                  <div key={step.id} className="p-4 sm:p-8 first:pt-0 last:pb-0">
                     <FormCard 
-                      {...node}
+                      {...step}
                       stepNumber={index + 1}
-                      nodeId={node.id} 
-                      isLast={index === nodes.length - 1}
+                      stepId={step.id} 
+                      isLast={index === steps.length - 1}
                     />
-                    {index < nodes.length - 1 && (
+                    {index < steps.length - 1 && (
                       <div className="flex justify-center">
                           <ArrowDown className="h-8 w-8 text-muted-foreground my-4" />
                       </div>
@@ -1135,11 +1127,11 @@ const EditorPage = () => {
                   </div>
                 ))
               ) : (
-                nodeToPreview && (
+                stepToPreview && (
                    <div className="p-4 sm:p-8">
                       <FormCard 
-                        {...nodeToPreview}
-                        nodeId={nodeToPreview.id} 
+                        {...stepToPreview}
+                        stepId={stepToPreview.id} 
                         isLast={true}
                         stepNumber={1}
                       />
