@@ -103,11 +103,11 @@ import ReactFlow, {
     addEdge,
     Handle,
     Position,
-    type Node,
-    type Edge,
-    type NodeChange,
-    type EdgeChange,
-    type Connection,
+    Node,
+    Edge,
+    NodeChange,
+    EdgeChange,
+    Connection,
     useReactFlow,
     ReactFlowProvider,
     useNodesState,
@@ -760,10 +760,10 @@ const EditorPage = () => {
 
             const targetNode = reactFlowInstance.getNodes().find(
                 (node) =>
-                    node.position.x < position.x &&
-                    node.position.x + (node.width ?? 0) > position.x &&
-                    node.position.y < position.y &&
-                    node.position.y + (node.height ?? 0) > position.y
+                    position.x >= node.position.x &&
+                    position.x <= node.position.x + (node.width ?? 0) &&
+                    position.y >= node.position.y &&
+                    position.y <= node.position.y + (node.height ?? 0)
             );
 
             if (targetNode) {
