@@ -62,6 +62,7 @@ import {
   ArrowDown,
   Square,
   MapPin,
+  GripVertical,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -638,7 +639,6 @@ const FieldPropertiesPanel = ({ field, onUpdate }) => {
 
 
 const EditorPage = () => {
-  const { isMobile, setOpenMobile } = useSidebar();
   const [isMounted, setIsMounted] = useState(false);
   const [isPreview, setIsPreview] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<'pc' | 'mobile'>('pc');
@@ -656,6 +656,8 @@ const EditorPage = () => {
       },
     })
   );
+  
+  const dndContextId = useMemo(() => `dnd-context-${Date.now()}`, []);
 
   useEffect(() => {
     if (nodes.length === 0) {
@@ -824,8 +826,6 @@ const EditorPage = () => {
   
   const nodeToPreview = selectedNode || nodes[0];
   
-  const dndContextId = useMemo(() => `dnd-context-${Date.now()}`, []);
-
   if (!isMounted) {
     return null;
   }
@@ -1012,7 +1012,7 @@ const EditorPage = () => {
               </Tabs>
           </aside>
 
-          <main className="flex-1 flex flex-col min-h-0 bg-muted/30" onClick={() => selectedNodeId && setSelectedNodeId(null)}>
+          <main className="flex-1 flex flex-col min-h-0 bg-muted/30" onClick={() => selectedNodeId && onSelectField(selectedNodeId, null)}>
             <header className="flex items-center justify-between p-4 border-b border-border/20 bg-background/50 backdrop-blur-sm sticky top-0 z-20">
               <div className="flex items-center gap-4">
                 <Button variant="outline" size="icon" asChild>
@@ -1160,13 +1160,33 @@ const EditorPage = () => {
 }
 
 export default function EditorPageWrapper() {
+  const { isMobile } = useSidebar();
+  
+  if (isMobile === undefined) {
+      return null;
+  }
+  
   return (
     <div className='h-screen flex flex-col overflow-hidden'>
+      {isMobile ? (
+        <div className="p-4 text-center">
+            <p className="mb-4">O editor de formulários não está disponível em dispositivos móveis.</p>
+             <Button asChild>
+                <Link href="/dashboard">
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    Voltar para o Dashboard
+                </Link>
+            </Button>
+        </div>
+      ) : (
         <EditorPage />
+      )}
     </div>
   )
 }
  
+    
+
     
 
     
