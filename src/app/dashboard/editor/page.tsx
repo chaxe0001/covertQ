@@ -189,7 +189,15 @@ const initialFieldGroups = [
 
 const DraggableField = ({ field }) => {
     const onDragStart = (event, fieldData) => {
-        event.dataTransfer.setData('application/reactflow', JSON.stringify(fieldData));
+        const fieldInfo = {
+            id: fieldData.id,
+            name: fieldData.name,
+            description: fieldData.description,
+            type: fieldData.type,
+            iconName: fieldData.icon.name, // Pass icon name instead of component
+            ...fieldData
+        };
+        event.dataTransfer.setData('application/reactflow', JSON.stringify(fieldInfo));
         event.dataTransfer.effectAllowed = 'move';
     };
 
@@ -217,7 +225,12 @@ const DraggableField = ({ field }) => {
 
 const FormFieldComponent = ({ field, styles }) => {
     const [sliderValue, setSliderValue] = useState(field.defaultValue || field.min || 0);
-    const FieldIcon = field.icon;
+    
+    // Find the icon component from initialFieldGroups
+    const allFields = initialFieldGroups.flatMap(g => g.fields);
+    const fieldDefinition = allFields.find(f => f.id === field.id.split('-')[0]);
+    const FieldIcon = fieldDefinition ? fieldDefinition.icon : field.icon;
+
 
     const commonInputClass = "w-full pl-10 pr-4 py-2 bg-transparent border-none focus:ring-0 focus:outline-none";
 
@@ -234,7 +247,7 @@ const FormFieldComponent = ({ field, styles }) => {
     if (simpleInputTypes.includes(field.type)) {
         return (
             <div className="relative flex items-center w-full" style={containerStyle}>
-                <FieldIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                {FieldIcon && <FieldIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />}
                 <Input 
                     type={field.type} 
                     placeholder={field.description}
@@ -249,7 +262,7 @@ const FormFieldComponent = ({ field, styles }) => {
         case 'textarea':
              return (
                 <div className="relative flex items-start w-full" style={containerStyle}>
-                    <FieldIcon className="absolute left-3 top-4 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    {FieldIcon && <FieldIcon className="absolute left-3 top-4 -translate-y-1/2 h-5 w-5 text-muted-foreground" />}
                     <Textarea 
                         placeholder={field.description} 
                         className={cn(commonInputClass, "pt-3")} 
@@ -260,7 +273,7 @@ const FormFieldComponent = ({ field, styles }) => {
         case 'select':
             return (
                  <div className="relative flex items-center w-full" style={containerStyle}>
-                    <FieldIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    {FieldIcon && <FieldIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />}
                     <Select>
                         <SelectTrigger className={cn(commonInputClass, 'h-auto')}>
                             <SelectValue placeholder={field.description} />
@@ -323,7 +336,7 @@ const FormFieldComponent = ({ field, styles }) => {
         default:
             return (
                 <div className="relative flex items-center w-full" style={containerStyle}>
-                    <FieldIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    {FieldIcon && <FieldIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />}
                     <Input 
                         type={field.type} 
                         placeholder={field.description}
@@ -573,7 +586,9 @@ const FieldPropertiesPanel = ({ field, onUpdate }) => {
         onUpdate('options', newOptions);
     };
     
-    const FieldIcon = field.icon;
+    const allFields = initialFieldGroups.flatMap(g => g.fields);
+    const fieldDefinition = allFields.find(f => f.id === field.id.split('-')[0]);
+    const FieldIcon = fieldDefinition ? fieldDefinition.icon : PenSquare;
 
     const hasOptions = ['radio', 'checkbox', 'select'].includes(field.type);
 
@@ -1081,10 +1096,8 @@ const EditorPage = () => {
                         {isOrderingOpen && (
                             <Card className="absolute top-20 right-4 z-20 w-80 shadow-2xl bg-card/80 backdrop-blur-lg">
                                 <CardHeader>
-                                        <div>
-                                            <CardTitle>Ordenar Etapas</CardTitle>
-                                            <CardDescription>Arraste para reordenar.</CardDescription>
-                                        </div>
+                                        <CardTitle>Ordenar Etapas</CardTitle>
+                                        <CardDescription>Arraste para reordenar.</CardDescription>
                                 </CardHeader>
                                 <CardContent>
                                     {sortedNodesForPreview.length > 0 ? (
