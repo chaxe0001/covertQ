@@ -787,49 +787,48 @@ const EditorPage = () => {
             if (!reactFlowInstance) {
                 return;
             }
+            
+            const target = event.target as HTMLElement;
+            const targetIsPane = target.classList.contains('react-flow__pane');
+
+            if (targetIsPane) {
+                return;
+            }
 
             const fieldData = JSON.parse(event.dataTransfer.getData('application/reactflow'));
 
             if (typeof fieldData === 'undefined' || !fieldData) {
                 return;
             }
+            
+            const targetNodeElement = target.closest('.react-flow__node');
+            if (!targetNodeElement) return;
 
-            const position = reactFlowInstance.screenToFlowPosition({
-                x: event.clientX,
-                y: event.clientY,
-            });
+            const targetNodeId = targetNodeElement.getAttribute('data-id');
+            if (!targetNodeId) return;
 
-            const targetNode = reactFlowInstance.getNodes().find(
-                (node) =>
-                position.x >= node.position.x &&
-                position.x <= node.position.x + (node.width || 0) &&
-                position.y >= node.position.y &&
-                position.y <= node.position.y + (node.height || 0)
+
+            const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
+            setNodes((nds) =>
+                nds.map((node) => {
+                    if (node.id === targetNodeId) {
+                        const newFormPages = cloneDeep(node.data.formPages);
+                        const currentPage = newFormPages[node.data.currentPageIndex];
+                        if (!currentPage.fields) currentPage.fields = [];
+                        currentPage.fields.push(newField);
+                        return {
+                            ...node,
+                            data: {
+                                ...node.data,
+                                formPages: newFormPages,
+                                selectedFieldId: newField.id,
+                            },
+                        };
+                    }
+                    return node;
+                })
             );
-
-            if (targetNode) {
-                const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
-                setNodes((nds) =>
-                    nds.map((node) => {
-                        if (node.id === targetNode.id) {
-                            const newFormPages = cloneDeep(node.data.formPages);
-                            const currentPage = newFormPages[node.data.currentPageIndex];
-                            if (!currentPage.fields) currentPage.fields = [];
-                            currentPage.fields.push(newField);
-                            return {
-                                ...node,
-                                data: {
-                                    ...node.data,
-                                    formPages: newFormPages,
-                                    selectedFieldId: newField.id,
-                                },
-                            };
-                        }
-                        return node;
-                    })
-                );
-                setSelectedNodeId(targetNode.id);
-            }
+            setSelectedNodeId(targetNodeId);
         },
         [reactFlowInstance, setNodes]
     );
@@ -1224,4 +1223,3 @@ function EditorPageWrapper(props) {
 }
 
 export default EditorPageWrapper;
-
