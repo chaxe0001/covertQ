@@ -801,7 +801,7 @@ const EditorPage = () => {
         (event) => {
             event.preventDefault();
 
-            if (!reactFlowInstance || !reactFlowWrapper.current) {
+            if (!reactFlowInstance) {
                 return;
             }
 
@@ -820,19 +820,17 @@ const EditorPage = () => {
                 return;
             }
             
-            const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
             const position = reactFlowInstance.screenToFlowPosition({
-                x: event.clientX - reactFlowBounds.left,
-                y: event.clientY - reactFlowBounds.top,
+                x: event.clientX,
+                y: event.clientY,
             });
             
             const targetNode = reactFlowInstance.getNodes().find(node => 
                 position.x >= node.position.x &&
-                position.x <= node.position.x + (node.width ?? 400) &&
+                position.x <= node.position.x + (node.width ?? 0) &&
                 position.y >= node.position.y &&
-                position.y <= node.position.y + (node.height ?? 500)
+                position.y <= node.position.y + (node.height ?? 0)
             );
-
 
             if (!targetNode) {
                 return;
