@@ -194,7 +194,6 @@ const DraggableField = ({ field }) => {
             name: fieldData.name,
             description: fieldData.description,
             type: fieldData.type,
-            ...fieldData
         };
         event.dataTransfer.setData('application/reactflow', JSON.stringify(fieldInfo));
         event.dataTransfer.effectAllowed = 'move';
@@ -793,43 +792,39 @@ const EditorPage = () => {
     const onDrop = useCallback(
         (event) => {
             event.preventDefault();
-
+    
             if (!reactFlowInstance) {
                 return;
             }
-
-            const fieldData = JSON.parse(event.dataTransfer.getData('application/reactflow'));
-            if (typeof fieldData === 'undefined' || !fieldData) {
+    
+            const fieldDataString = event.dataTransfer.getData('application/reactflow');
+            if (!fieldDataString) {
                 return;
             }
+    
+            const fieldData = JSON.parse(fieldDataString);
             
             const allFields = initialFieldGroups.flatMap(group => group.fields);
             const originalField = allFields.find(f => f.id === fieldData.id);
-
+    
             if (!originalField) {
                 return;
             }
 
-
-            const position = reactFlowInstance.screenToFlowPosition({
-                x: event.clientX,
-                y: event.clientY,
-            });
-
-            const targetNode = reactFlowInstance.getNodes().find(node => 
-                position.x >= node.position.x &&
-                position.x <= node.position.x + (node.width || 0) &&
-                position.y >= node.position.y &&
-                position.y <= node.position.y + (node.height || 0)
-            );
+            const target = event.target as HTMLElement;
+            const targetNodeElement = target.closest('.react-flow__node');
             
-            if (!targetNode) {
+            if (!targetNodeElement) {
                 return;
             }
 
-            const targetNodeId = targetNode.id;
-            const newField = { ...originalField, id: `${fieldData.id}-${Date.now()}` };
+            const targetNodeId = targetNodeElement.getAttribute('data-id');
+            if (!targetNodeId) {
+                return;
+            }
             
+            const newField = { ...originalField, id: `${fieldData.id}-${Date.now()}` };
+    
             setNodes((currentNodes) =>
                 currentNodes.map((node) => {
                     if (node.id === targetNodeId) {
