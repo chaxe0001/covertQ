@@ -224,8 +224,15 @@ const DraggableField = ({ field }) => {
 const FormFieldComponent = ({ field, styles }) => {
     const [sliderValue, setSliderValue] = useState(field.defaultValue || field.min || 0);
     
-    const FieldIcon = field.icon;
+    const allFields = initialFieldGroups.flatMap(g => g.fields);
+    const fieldDefinition = allFields.find(f => field.type === 'rating' ? f.type === field.type : f.id === field.id.split('-')[0]);
 
+    if (!fieldDefinition) {
+      // Fallback for fields that might not match, though this should ideally not happen
+      return <div>Campo desconhecido</div>;
+    }
+    
+    const FieldIcon = fieldDefinition.icon;
     const commonInputClass = "w-full pl-10 pr-4 py-2 bg-transparent border-none focus:ring-0 focus:outline-none";
 
     const containerStyle = {
@@ -793,7 +800,7 @@ const EditorPage = () => {
         (event) => {
             event.preventDefault();
     
-            if (!reactFlowInstance) {
+            if (!reactFlowInstance || !reactFlowWrapper.current) {
                 return;
             }
     
@@ -810,16 +817,21 @@ const EditorPage = () => {
             if (!originalField) {
                 return;
             }
-
-            const target = event.target as HTMLElement;
-            const targetNodeElement = target.closest('.react-flow__node');
             
-            if (!targetNodeElement) {
-                return;
-            }
+            const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
+            const position = reactFlowInstance.screenToFlowPosition({
+                x: event.clientX - reactFlowBounds.left,
+                y: event.clientY - reactFlowBounds.top,
+            });
 
-            const targetNodeId = targetNodeElement.getAttribute('data-id');
-            if (!targetNodeId) {
+            const targetNode = reactFlowInstance.getNodes().find(node => 
+                position.x >= node.position.x &&
+                position.x <= node.position.x + node.width &&
+                position.y >= node.position.y &&
+                position.y <= node.position.y + node.height
+            );
+
+            if (!targetNode) {
                 return;
             }
             
@@ -827,7 +839,7 @@ const EditorPage = () => {
     
             setNodes((currentNodes) =>
                 currentNodes.map((node) => {
-                    if (node.id === targetNodeId) {
+                    if (node.id === targetNode.id) {
                         const newFormPages = cloneDeep(node.data.formPages);
                         const currentPage = newFormPages[node.data.currentPageIndex];
                         if (!currentPage.fields) currentPage.fields = [];
@@ -844,7 +856,7 @@ const EditorPage = () => {
                     return node;
                 })
             );
-            setSelectedNodeId(targetNodeId);
+            setSelectedNodeId(targetNode.id);
         },
         [reactFlowInstance, setNodes]
     );
@@ -1094,8 +1106,12 @@ const EditorPage = () => {
                         {isOrderingOpen && (
                             <Card className="absolute top-20 right-4 z-20 w-80 shadow-2xl bg-card/80 backdrop-blur-lg">
                                 <CardHeader>
-                                        <CardTitle>Ordenar Etapas</CardTitle>
-                                        <CardDescription>Arraste para reordenar.</CardDescription>
+                                    <div className="flex justify-between items-center">
+                                        <div>
+                                            <CardTitle>Ordenar Etapas</CardTitle>
+                                            <CardDescription>Arraste para reordenar.</CardDescription>
+                                        </div>
+                                    </div>
                                 </CardHeader>
                                 <CardContent>
                                     {sortedNodesForPreview.length > 0 ? (
