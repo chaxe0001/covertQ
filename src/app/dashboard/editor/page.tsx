@@ -742,78 +742,57 @@ const EditorPage = () => {
     }, []);
 
     const onDrop = useCallback(
-      (event) => {
-        event.preventDefault();
-  
-        const targetIsPane = (event.target as Element).classList.contains(
-          'react-flow__pane'
-        );
-  
-        if (targetIsPane && reactFlowInstance) {
-          const fieldData = JSON.parse(event.dataTransfer.getData('application/reactflow'));
-  
-          if (typeof fieldData === 'undefined' || !fieldData) {
-            return;
-          }
-  
-          const targetNodeElement = event.target.closest('.react-flow__node');
-          if (!targetNodeElement) {
+        (event) => {
+            event.preventDefault();
+
+            if (!reactFlowInstance) {
+                return;
+            }
+
+            const fieldData = JSON.parse(event.dataTransfer.getData('application/reactflow'));
+
+            if (typeof fieldData === 'undefined' || !fieldData) {
+                return;
+            }
+
             const position = reactFlowInstance.screenToFlowPosition({
                 x: event.clientX,
                 y: event.clientY,
             });
+
             const targetNode = reactFlowInstance.getNodes().find(
                 (node) =>
-                    position.x >= node.positionAbsolute.x &&
-                    position.x <= node.positionAbsolute.x + (node.width ?? 0) &&
-                    position.y >= node.positionAbsolute.y &&
-                    position.y <= node.positionAbsolute.y + (node.height ?? 0)
+                position.x >= node.position.x &&
+                position.x <= node.position.x + node.width &&
+                position.y >= node.position.y &&
+                position.y <= node.position.y + node.height
             );
+
             if (targetNode) {
-                 const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
-                 setNodes(nds => nds.map(node => {
-                    if (node.id === targetNode.id) {
-                        const newFormPages = cloneDeep(node.data.formPages);
-                        const currentPage = newFormPages[node.data.currentPageIndex];
-                        if (!currentPage.fields) currentPage.fields = [];
-                        currentPage.fields.push(newField);
-                        return { ...node, data: { ...node.data, formPages: newFormPages, selectedFieldId: newField.id } };
-                    }
-                    return node;
-                }));
+                const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
+                setNodes((nds) =>
+                    nds.map((node) => {
+                        if (node.id === targetNode.id) {
+                            const newFormPages = cloneDeep(node.data.formPages);
+                            const currentPage = newFormPages[node.data.currentPageIndex];
+                            if (!currentPage.fields) currentPage.fields = [];
+                            currentPage.fields.push(newField);
+                            return {
+                                ...node,
+                                data: {
+                                    ...node.data,
+                                    formPages: newFormPages,
+                                    selectedFieldId: newField.id,
+                                },
+                            };
+                        }
+                        return node;
+                    })
+                );
                 setSelectedNodeId(targetNode.id);
             }
-
-            return;
-          }
-        
-          const targetNodeId = targetNodeElement.getAttribute('data-id');
-          if (!targetNodeId) return;
-
-          const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
-          setNodes((nds) =>
-            nds.map((node) => {
-              if (node.id === targetNodeId) {
-                const newFormPages = cloneDeep(node.data.formPages);
-                const currentPage = newFormPages[node.data.currentPageIndex];
-                if (!currentPage.fields) currentPage.fields = [];
-                currentPage.fields.push(newField);
-                return {
-                  ...node,
-                  data: {
-                    ...node.data,
-                    formPages: newFormPages,
-                    selectedFieldId: newField.id,
-                  },
-                };
-              }
-              return node;
-            })
-          );
-          setSelectedNodeId(targetNodeId);
-        }
-      },
-      [reactFlowInstance, setNodes]
+        },
+        [reactFlowInstance, setNodes]
     );
 
     const onNodeClick = (event, node) => {
@@ -1026,7 +1005,7 @@ const EditorPage = () => {
                     </main>
                 </div>
             </div>
-             <Dialog open={isPreview} onOpenChange={setIsPreview}>
+            <Dialog open={isPreview} onOpenChange={setIsPreview}>
                 <DialogContent className="sm:max-w-[90%] md:max-w-[80%] lg:max-w-[70%] xl:max-w-[60%] h-[85vh] p-0 bg-transparent border-none shadow-none">
                   <div className="w-full h-full bg-background/80 backdrop-blur-lg rounded-xl border border-border/20 flex flex-col">
                     <header className="p-4 border-b border-border/20 flex items-center justify-between shrink-0">
@@ -1047,7 +1026,14 @@ const EditorPage = () => {
                        </div>
                     </header>
                     <div className="flex-1 min-h-0 flex items-center justify-center p-4">
-                        <div className={cn("w-full h-full rounded-lg bg-black/50 p-4 transition-all duration-300", previewMode === 'mobile' && 'max-w-sm mx-auto')}>
+                       <div
+                        className={cn(
+                            'w-full h-full transition-all duration-300',
+                            previewMode === 'desktop' && 'bg-black/50 p-4 rounded-lg',
+                            previewMode === 'mobile' && 'max-w-sm mx-auto'
+                        )}
+                        >
+                        {previewMode === 'desktop' ? (
                             <div className="h-full w-full bg-black/80 rounded-md border border-border/20 shadow-2xl flex flex-col">
                                 <div className="flex items-center gap-2 p-3 border-b border-border/20 shrink-0">
                                     <div className="w-3 h-3 bg-red-500 rounded-full"></div>
@@ -1055,7 +1041,7 @@ const EditorPage = () => {
                                     <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                                 </div>
                                 <div className="flex-1 overflow-y-auto p-4">
-                                     <div className={cn("mx-auto space-y-4", previewMode === 'desktop' ? 'max-w-xl' : 'max-w-full')}>
+                                     <div className={cn("mx-auto space-y-4", 'max-w-xl')}>
                                         {sortedNodesForPreview.length > 0 ? (
                                            sortedNodesForPreview.map((node, index) => (
                                              <div key={node.id} className="first:pt-0 last:pb-0">
@@ -1072,6 +1058,27 @@ const EditorPage = () => {
                                      </div>
                                 </div>
                             </div>
+                        ) : (
+                           <div className="bg-black border-8 border-black rounded-[40px] shadow-2xl h-full w-full overflow-hidden">
+                                <div className="h-full w-full bg-background rounded-[32px] overflow-y-auto">
+                                    <div className="p-4 space-y-4">
+                                         {sortedNodesForPreview.length > 0 ? (
+                                           sortedNodesForPreview.map((node, index) => (
+                                             <div key={node.id} className="first:pt-0 last:pb-0">
+                                                <FormCard 
+                                                  nodeId={node.id} 
+                                                  data={{...node.data, stepNumber: index + 1, isLast: index === sortedNodesForPreview.length - 1}}
+                                                />
+                                                {index < sortedNodesForPreview.length - 1 && (
+                                                  <div className="flex justify-center"><ArrowDown className="h-8 w-8 text-muted-foreground my-4" /></div>
+                                                )}
+                                             </div>
+                                           ))
+                                        ) : <div className="p-4 text-center text-muted-foreground">Nenhuma etapa para visualizar.</div>}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
                         </div>
                     </div>
                     <div className="flex justify-end gap-2 p-4 border-t border-border/20 shrink-0">
