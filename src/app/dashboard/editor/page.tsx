@@ -403,7 +403,6 @@ const FormCard = ({
         selectedFieldId,
         onSelectField,
         onFieldChange,
-        stepNumber,
         isLast,
         onDeleteNode
     } = data;
@@ -464,12 +463,7 @@ const FormCard = ({
             >
                 <Trash2 className="h-4 w-4" />
             </Button>
-
-            {stepNumber > 0 && (
-                <Badge variant="secondary" className="absolute -top-3 left-1/2 -translate-x-1/2 text-sm">
-                    Passo {stepNumber}
-                </Badge>
-            )}
+            
             <CardHeader className={cn("text-center pt-8 pb-8", headerAlignment)}>
                 <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: `${styles.titleSize}px`, fontWeight: 'bold' }}>{content.title.toUpperCase()}</CardTitle>
                 <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor, fontSize: `${styles.descriptionSize}px` }}>
@@ -947,16 +941,14 @@ const EditorPage = () => {
     }), [onSelectField, onFieldChange, deleteNode]);
     
     const processedNodes = useMemo(() => {
-        const nodeOrder = new Map(sortedNodesForPreview.map((n, i) => [n.id, i + 1]));
         return nodes.map(node => ({
             ...node,
             data: {
                 ...node.data,
-                stepNumber: nodeOrder.get(node.id) || 0,
                 isLast: !edges.some(e => e.source === node.id)
             }
         }));
-    }, [nodes, edges, sortedNodesForPreview]);
+    }, [nodes, edges]);
 
     const sensors = useSensors(useSensor(PointerSensor));
 
@@ -1157,7 +1149,7 @@ const EditorPage = () => {
                                              <div key={node.id} className="first:pt-0 last:pb-0">
                                                 <FormCard 
                                                   nodeId={node.id} 
-                                                  data={{...node.data, stepNumber: index + 1, isLast: index === sortedNodesForPreview.length - 1}}
+                                                  data={{...node.data, isLast: index === sortedNodesForPreview.length - 1}}
                                                 />
                                                 {index < sortedNodesForPreview.length - 1 && (
                                                   <div className="flex justify-center"><ArrowDown className="h-8 w-8 text-muted-foreground my-4" /></div>
@@ -1177,7 +1169,7 @@ const EditorPage = () => {
                                              <div key={node.id} className="first:pt-0 last:pb-0">
                                                 <FormCard 
                                                   nodeId={node.id} 
-                                                  data={{...node.data, stepNumber: index + 1, isLast: index === sortedNodesForPreview.length - 1}}
+                                                  data={{...node.data, isLast: index === sortedNodesForPreview.length - 1}}
                                                 />
                                                 {index < sortedNodesForPreview.length - 1 && (
                                                   <div className="flex justify-center"><ArrowDown className="h-8 w-8 text-muted-foreground my-4" /></div>
