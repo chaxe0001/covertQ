@@ -65,7 +65,7 @@ export default function PlansPage() {
         features: [
             { icon: BarChart, text: '2 formulários ativos' },
             { icon: FileDigit, text: '500 leads/mês' },
-            { icon: Database, text: 'Retenção dos leads por 30 dias' },
+            { icon: Database, text: 'Retenção dos leads por 15 dias' },
             { icon: FileUp, text: 'Exportação em CSV' },
         ],
     },

@@ -287,7 +287,7 @@ export default function Home() {
         features: [
             '2 formulários ativos',
             '500 leads/mês',
-            'Retenção dos leads por 30 dias',
+            'Retenção dos leads por 15 dias',
             'Campos permitidos: Texto, email, telefone, CPF, Radio, checkbox, select, Data e hora',
             'Exportação: CSV manual',
             'Sem upload de arquivos',
