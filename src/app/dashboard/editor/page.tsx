@@ -804,7 +804,7 @@ const EditorPage = () => {
                 position.y >= node.position.y &&
                 position.y <= node.position.y + (node.height || 0)
             );
-
+            
             if (!targetNode) {
                 return;
             }
@@ -1061,7 +1061,7 @@ const EditorPage = () => {
                                 <Button variant="default" size="sm" asChild><Link href="/dashboard/embed"><Save className="mr-2 h-4 w-4" /> Salvar</Link></Button>
                             </div>
                         </header>
-                        <div className="flex-1" ref={reactFlowWrapper}>
+                        <div className="flex-1" ref={reactFlowWrapper} onDrop={onDrop} onDragOver={onDragOver}>
                             <ReactFlow
                                 nodes={processedNodes}
                                 edges={edges}
@@ -1071,8 +1071,6 @@ const EditorPage = () => {
                                 onNodeClick={onNodeClick}
                                 nodeTypes={nodeTypes}
                                 onInit={setReactFlowInstance}
-                                onDrop={onDrop}
-                                onDragOver={onDragOver}
                                 fitView
                                 className="bg-muted/30"
                             >
@@ -1083,12 +1081,10 @@ const EditorPage = () => {
                         {isOrderingOpen && (
                             <Card className="absolute top-20 right-4 z-20 w-80 shadow-2xl bg-card/80 backdrop-blur-lg">
                                 <CardHeader>
-                                    <div className="flex justify-between items-center">
                                         <div>
                                             <CardTitle>Ordenar Etapas</CardTitle>
                                             <CardDescription>Arraste para reordenar.</CardDescription>
                                         </div>
-                                    </div>
                                 </CardHeader>
                                 <CardContent>
                                     {sortedNodesForPreview.length > 0 ? (
