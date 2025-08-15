@@ -79,6 +79,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
+  DialogClose
 } from "@/components/ui/dialog"
 import { cn } from '@/lib/utils';
 import { DndContext, useDraggable, closestCenter, DragEndEvent, PointerSensor, useSensor, useSensors, DragOverlay, Active } from '@dnd-kit/core';
@@ -664,6 +665,7 @@ const EditorPage = () => {
     const [edges, setEdges, onEdgesChange] = useEdgesState([]);
     const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
     const [fieldSearch, setFieldSearch] = useState('');
+    const [previewMode, setPreviewMode] = useState('desktop');
     
     const onConnect = useCallback((params: Connection | Edge) => setEdges((eds) => addEdge(params, eds)), [setEdges]);
 
@@ -1025,26 +1027,59 @@ const EditorPage = () => {
                 </div>
             </div>
              <Dialog open={isPreview} onOpenChange={setIsPreview}>
-                <DialogContent className="max-w-4xl h-[90vh] flex flex-col">
-                  <DialogHeader><DialogTitle>Visualização do Formulário</DialogTitle><DialogDescription>Veja como seu formulário se comporta.</DialogDescription></DialogHeader>
-                  <div className="flex-1 overflow-y-auto -m-6 p-6 bg-muted/20">
-                     <div className="mx-auto max-w-xl space-y-4">
-                        {sortedNodesForPreview.length > 0 ? (
-                           sortedNodesForPreview.map((node, index) => (
-                             <div key={node.id} className="p-4 sm:p-8 first:pt-0 last:pb-0">
-                                <FormCard 
-                                  nodeId={node.id} 
-                                  data={{...node.data, stepNumber: index + 1, isLast: index === sortedNodesForPreview.length - 1}}
-                                />
-                                {index < sortedNodesForPreview.length - 1 && (
-                                  <div className="flex justify-center"><ArrowDown className="h-8 w-8 text-muted-foreground my-4" /></div>
-                                )}
-                             </div>
-                           ))
-                        ) : <div className="p-4 text-center">Nenhuma etapa para visualizar.</div>}
-                     </div>
+                <DialogContent className="sm:max-w-[90%] md:max-w-[80%] lg:max-w-[70%] xl:max-w-[60%] h-[85vh] p-0 bg-transparent border-none shadow-none">
+                  <div className="w-full h-full bg-background/80 backdrop-blur-lg rounded-xl border border-border/20 flex flex-col">
+                    <header className="p-4 border-b border-border/20 flex items-center justify-between shrink-0">
+                       <div>
+                          <DialogTitle>Visualização do Formulário</DialogTitle>
+                          <DialogDescription>Veja como seu formulário se comporta em diferentes tamanhos de tela.</DialogDescription>
+                       </div>
+                       <div className="flex items-center gap-2">
+                            <Tabs value={previewMode} onValueChange={setPreviewMode} className="w-full">
+                                <TabsList className="grid w-full grid-cols-2">
+                                    <TabsTrigger value="desktop"><Monitor className="w-4 h-4 mr-2"/> Desktop</TabsTrigger>
+                                    <TabsTrigger value="mobile"><Smartphone className="w-4 h-4 mr-2"/> Mobile</TabsTrigger>
+                                </TabsList>
+                            </Tabs>
+                            <DialogClose asChild>
+                                <Button variant="ghost" size="icon"><X className="h-4 w-4"/></Button>
+                            </DialogClose>
+                       </div>
+                    </header>
+                    <div className="flex-1 min-h-0 flex items-center justify-center p-4">
+                        <div className={cn("w-full h-full rounded-lg bg-black/50 p-4 transition-all duration-300", previewMode === 'mobile' && 'max-w-sm mx-auto')}>
+                            <div className="h-full w-full bg-black/80 rounded-md border border-border/20 shadow-2xl flex flex-col">
+                                <div className="flex items-center gap-2 p-3 border-b border-border/20 shrink-0">
+                                    <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+                                    <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                                </div>
+                                <div className="flex-1 overflow-y-auto p-4">
+                                     <div className={cn("mx-auto space-y-4", previewMode === 'desktop' ? 'max-w-xl' : 'max-w-full')}>
+                                        {sortedNodesForPreview.length > 0 ? (
+                                           sortedNodesForPreview.map((node, index) => (
+                                             <div key={node.id} className="first:pt-0 last:pb-0">
+                                                <FormCard 
+                                                  nodeId={node.id} 
+                                                  data={{...node.data, stepNumber: index + 1, isLast: index === sortedNodesForPreview.length - 1}}
+                                                />
+                                                {index < sortedNodesForPreview.length - 1 && (
+                                                  <div className="flex justify-center"><ArrowDown className="h-8 w-8 text-muted-foreground my-4" /></div>
+                                                )}
+                                             </div>
+                                           ))
+                                        ) : <div className="p-4 text-center text-white/50">Nenhuma etapa para visualizar.</div>}
+                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="flex justify-end gap-2 p-4 border-t border-border/20 shrink-0">
+                      <DialogClose asChild>
+                        <Button variant="outline">Fechar</Button>
+                      </DialogClose>
+                    </div>
                   </div>
-                  <div className="flex justify-end gap-2 pt-4"><Button variant="outline" onClick={() => setIsPreview(false)}>Fechar</Button></div>
                 </DialogContent>
             </Dialog>
         </>
