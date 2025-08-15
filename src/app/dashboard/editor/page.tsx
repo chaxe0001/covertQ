@@ -784,33 +784,22 @@ const EditorPage = () => {
         (event) => {
             event.preventDefault();
 
-            if (!reactFlowInstance) {
-                return;
-            }
-            
             const target = event.target as HTMLElement;
-            const targetIsPane = target.classList.contains('react-flow__pane');
-
-            if (targetIsPane) {
-                return;
-            }
-
-            const fieldData = JSON.parse(event.dataTransfer.getData('application/reactflow'));
-
-            if (typeof fieldData === 'undefined' || !fieldData) {
-                return;
-            }
-            
             const targetNodeElement = target.closest('.react-flow__node');
-            if (!targetNodeElement) return;
+            if (!targetNodeElement || !reactFlowInstance) return;
 
             const targetNodeId = targetNodeElement.getAttribute('data-id');
             if (!targetNodeId) return;
-
+            
+            const fieldData = JSON.parse(event.dataTransfer.getData('application/reactflow'));
+            if (typeof fieldData === 'undefined' || !fieldData) {
+                return;
+            }
 
             const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
-            setNodes((nds) =>
-                nds.map((node) => {
+            
+            setNodes((currentNodes) =>
+                currentNodes.map((node) => {
                     if (node.id === targetNodeId) {
                         const newFormPages = cloneDeep(node.data.formPages);
                         const currentPage = newFormPages[node.data.currentPageIndex];
@@ -1084,7 +1073,7 @@ const EditorPage = () => {
                                         <CardTitle>Ordenar Etapas</CardTitle>
                                         <CardDescription>Arraste para reordenar.</CardDescription>
                                     </div>
-                                    <Button variant="ghost" size="icon" onClick={() => setIsOrderingOpen(false)}>
+                                    <Button variant="ghost" size="icon" onClick={() => setIsOrderingOpen(false)} type="button">
                                         <X className="h-4 w-4" />
                                     </Button>
                                 </CardHeader>
@@ -1223,3 +1212,5 @@ function EditorPageWrapper(props) {
 }
 
 export default EditorPageWrapper;
+
+    
