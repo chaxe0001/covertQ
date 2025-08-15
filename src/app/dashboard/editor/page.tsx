@@ -187,18 +187,7 @@ const initialFieldGroups = [
   }
 ];
 
-const DraggableField = ({ field }) => {
-    const onDragStart = (event, fieldData) => {
-        const fieldInfo = {
-            id: fieldData.id,
-            name: fieldData.name,
-            description: fieldData.description,
-            type: fieldData.type,
-        };
-        event.dataTransfer.setData('application/reactflow', JSON.stringify(fieldInfo));
-        event.dataTransfer.effectAllowed = 'move';
-    };
-
+const DraggableField = ({ field, onDragStart }) => {
     return (
         <TooltipProvider>
             <Tooltip>
@@ -225,8 +214,8 @@ const FormFieldComponent = ({ field, styles }) => {
     const [sliderValue, setSliderValue] = useState(field.defaultValue || field.min || 0);
     
     const allFields = initialFieldGroups.flatMap(g => g.fields);
-    const fieldIdPrefix = field.id.split('-').slice(0, 2).join('-');
-    const fieldDefinition = allFields.find(f => f.id === fieldIdPrefix);
+    const fieldIdPrefix = field.id.split('-')[0];
+    const fieldDefinition = allFields.find(f => f.id.startsWith(fieldIdPrefix));
 
     if (!fieldDefinition) {
       return <div>Campo desconhecido</div>;
@@ -588,8 +577,8 @@ const FieldPropertiesPanel = ({ field, onUpdate }) => {
     };
     
     const allFields = initialFieldGroups.flatMap(g => g.fields);
-    const fieldIdPrefix = field.id.split('-').slice(0, 2).join('-');
-    const fieldDefinition = allFields.find(f => f.id === fieldIdPrefix);
+    const fieldIdPrefix = field.id.split('-')[0];
+    const fieldDefinition = allFields.find(f => f.id.startsWith(fieldIdPrefix));
     const FieldIcon = fieldDefinition ? fieldDefinition.icon : PenSquare;
 
     const hasOptions = ['radio', 'checkbox', 'select'].includes(field.type);
@@ -696,7 +685,7 @@ const SortableNodeItem = ({ node }) => {
 const EditorPage = () => {
     const [isMounted, setIsMounted] = useState(false);
     const [isPreview, setIsPreview] = useState(false);
-    const reactFlowWrapper = useRef(null);
+    const reactFlowWrapper = useRef<HTMLDivElement>(null);
     const [reactFlowInstance, setReactFlowInstance] = useState(null);
     const [nodes, setNodes, onNodesChange] = useNodesState([]);
     const [edges, setEdges, onEdgesChange] = useEdgesState([]);
@@ -704,6 +693,7 @@ const EditorPage = () => {
     const [fieldSearch, setFieldSearch] = useState('');
     const [previewMode, setPreviewMode] = useState('desktop');
     const [isOrderingOpen, setIsOrderingOpen] = useState(false);
+    const [draggedField, setDraggedField] = useState<any>(null);
     
     const onConnect = useCallback((params: Connection | Edge) => setEdges((eds) => addEdge(params, eds)), [setEdges]);
 
@@ -792,7 +782,7 @@ const EditorPage = () => {
         }));
     };
     
-    const onDragOver = useCallback((event) => {
+    const onDragOver = useCallback((event: React.DragEvent) => {
         event.preventDefault();
         event.dataTransfer.dropEffect = 'move';
     }, []);
@@ -800,25 +790,14 @@ const EditorPage = () => {
     const onDrop = useCallback(
         (event: React.DragEvent) => {
             event.preventDefault();
-
-            if (!reactFlowInstance) {
-                return;
-            }
-
-            const fieldDataString = event.dataTransfer.getData('application/reactflow');
-            if (!fieldDataString) {
-                return;
-            }
-            const fieldData = JSON.parse(fieldDataString);
             
-            const allFields = initialFieldGroups.flatMap(group => group.fields);
-            const originalField = allFields.find(f => f.id === fieldData.id);
-    
-            if (!originalField) {
-                console.error("Original field not found for drop");
+            if (!reactFlowInstance || !draggedField) {
                 return;
             }
-            
+
+            const reactFlowBounds = reactFlowWrapper.current?.getBoundingClientRect();
+            if (!reactFlowBounds) return;
+
             const position = reactFlowInstance.screenToFlowPosition({
                 x: event.clientX,
                 y: event.clientY,
@@ -826,40 +805,46 @@ const EditorPage = () => {
             
             const targetNode = nodes.find(node => 
                 position.x >= node.position.x &&
-                position.x <= node.position.x + (node.width ?? 0) &&
+                position.x <= node.position.x + (node.width ?? 400) &&
                 position.y >= node.position.y &&
-                position.y <= node.position.y + (node.height ?? 0)
+                position.y <= node.position.y + (node.height ?? 500)
             );
 
-            if (!targetNode) {
-                return;
+            if (targetNode) {
+                const newField = { ...draggedField, id: `${draggedField.id}-${Date.now()}` };
+
+                setNodes((currentNodes) =>
+                    currentNodes.map((node) => {
+                        if (node.id === targetNode.id) {
+                            const newFormPages = cloneDeep(node.data.formPages);
+                            const currentPage = newFormPages[node.data.currentPageIndex];
+                            if (!currentPage.fields) currentPage.fields = [];
+                            currentPage.fields.push(newField);
+                            return {
+                                ...node,
+                                data: {
+                                    ...node.data,
+                                    formPages: newFormPages,
+                                    selectedFieldId: newField.id,
+                                },
+                            };
+                        }
+                        return node;
+                    })
+                );
+                setSelectedNodeId(targetNode.id);
             }
-            
-            const newField = { ...originalField, id: `${fieldData.id}-${Date.now()}` };
-
-            setNodes((currentNodes) =>
-                currentNodes.map((node) => {
-                    if (node.id === targetNode.id) {
-                        const newFormPages = cloneDeep(node.data.formPages);
-                        const currentPage = newFormPages[node.data.currentPageIndex];
-                        if (!currentPage.fields) currentPage.fields = [];
-                        currentPage.fields.push(newField);
-                        return {
-                            ...node,
-                            data: {
-                                ...node.data,
-                                formPages: newFormPages,
-                                selectedFieldId: newField.id,
-                            },
-                        };
-                    }
-                    return node;
-                })
-            );
-            setSelectedNodeId(targetNode.id);
+            setDraggedField(null);
         },
-        [reactFlowInstance, nodes, setNodes]
+        [reactFlowInstance, nodes, setNodes, draggedField]
     );
+
+    const onDragStart = (event: React.DragEvent, field: any) => {
+        setDraggedField(field);
+        event.dataTransfer.setData('application/reactflow', JSON.stringify(field));
+        event.dataTransfer.effectAllowed = 'move';
+    };
+
 
     const onNodeClick = (event, node) => {
         setSelectedNodeId(node.id);
@@ -1010,7 +995,7 @@ const EditorPage = () => {
                                                 </AccordionTrigger>
                                                 <AccordionContent className="pb-3">
                                                     <div className="space-y-2">
-                                                        {group.fields.map(field => <DraggableField key={field.id} field={field} />)}
+                                                        {group.fields.map(field => <DraggableField key={field.id} field={field} onDragStart={onDragStart} />)}
                                                     </div>
                                                 </AccordionContent>
                                             </AccordionItem>
@@ -1086,7 +1071,7 @@ const EditorPage = () => {
                                 <Button variant="default" size="sm" asChild><Link href="/dashboard/embed"><Save className="mr-2 h-4 w-4" /> Salvar</Link></Button>
                             </div>
                         </header>
-                        <div className="flex-1" ref={reactFlowWrapper}>
+                        <div className="flex-1" ref={reactFlowWrapper} onDrop={onDrop} onDragOver={onDragOver}>
                             <ReactFlow
                                 nodes={processedNodes}
                                 edges={edges}
@@ -1096,8 +1081,6 @@ const EditorPage = () => {
                                 onNodeClick={onNodeClick}
                                 nodeTypes={nodeTypes}
                                 onInit={setReactFlowInstance}
-                                onDrop={onDrop}
-                                onDragOver={onDragOver}
                                 fitView
                                 className="bg-muted/30"
                             >
