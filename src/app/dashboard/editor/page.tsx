@@ -225,10 +225,9 @@ const FormFieldComponent = ({ field, styles }) => {
     const [sliderValue, setSliderValue] = useState(field.defaultValue || field.min || 0);
     
     const allFields = initialFieldGroups.flatMap(g => g.fields);
-    const fieldDefinition = allFields.find(f => field.type === 'rating' ? f.type === field.type : f.id === field.id.split('-')[0]);
+    const fieldDefinition = allFields.find(f => field.type === 'rating' ? f.type === field.type : f.id.startsWith(f.id));
 
     if (!fieldDefinition) {
-      // Fallback for fields that might not match, though this should ideally not happen
       return <div>Campo desconhecido</div>;
     }
     
@@ -799,22 +798,23 @@ const EditorPage = () => {
     const onDrop = useCallback(
         (event) => {
             event.preventDefault();
-    
+
             if (!reactFlowInstance || !reactFlowWrapper.current) {
                 return;
             }
-    
+
             const fieldDataString = event.dataTransfer.getData('application/reactflow');
             if (!fieldDataString) {
                 return;
             }
-    
+            
             const fieldData = JSON.parse(fieldDataString);
             
             const allFields = initialFieldGroups.flatMap(group => group.fields);
             const originalField = allFields.find(f => f.id === fieldData.id);
     
             if (!originalField) {
+                console.error("Original field not found for drop");
                 return;
             }
             
@@ -826,9 +826,9 @@ const EditorPage = () => {
 
             const targetNode = reactFlowInstance.getNodes().find(node => 
                 position.x >= node.position.x &&
-                position.x <= node.position.x + node.width &&
+                position.x <= node.position.x + (node.width ?? 0) &&
                 position.y >= node.position.y &&
-                position.y <= node.position.y + node.height
+                position.y <= node.position.y + (node.height ?? 0)
             );
 
             if (!targetNode) {
@@ -836,7 +836,7 @@ const EditorPage = () => {
             }
             
             const newField = { ...originalField, id: `${fieldData.id}-${Date.now()}` };
-    
+
             setNodes((currentNodes) =>
                 currentNodes.map((node) => {
                     if (node.id === targetNode.id) {
@@ -1106,12 +1106,8 @@ const EditorPage = () => {
                         {isOrderingOpen && (
                             <Card className="absolute top-20 right-4 z-20 w-80 shadow-2xl bg-card/80 backdrop-blur-lg">
                                 <CardHeader>
-                                    <div className="flex justify-between items-center">
-                                        <div>
-                                            <CardTitle>Ordenar Etapas</CardTitle>
-                                            <CardDescription>Arraste para reordenar.</CardDescription>
-                                        </div>
-                                    </div>
+                                    <CardTitle>Ordenar Etapas</CardTitle>
+                                    <CardDescription>Arraste para reordenar.</CardDescription>
                                 </CardHeader>
                                 <CardContent>
                                     {sortedNodesForPreview.length > 0 ? (
