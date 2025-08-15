@@ -655,6 +655,32 @@ const StyleControl = ({ label, children, icon: Icon }) => (
     </div>
 );
 
+const SortableNodeItem = ({ node }) => {
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+    } = useSortable({ id: node.id });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+    };
+
+    return (
+        <div ref={setNodeRef} style={style} {...attributes} className="p-2 bg-muted/50 rounded-md">
+            <div className="flex items-center gap-3">
+                <Button variant="ghost" size="icon" {...listeners} className="cursor-grab">
+                    <GripVertical className="h-5 w-5" />
+                </Button>
+                <span className="font-medium flex-1">{node.data.content.title}</span>
+            </div>
+        </div>
+    );
+};
+
 
 const EditorPage = () => {
     const [isMounted, setIsMounted] = useState(false);
@@ -666,6 +692,7 @@ const EditorPage = () => {
     const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
     const [fieldSearch, setFieldSearch] = useState('');
     const [previewMode, setPreviewMode] = useState('desktop');
+    const [isOrderingOpen, setIsOrderingOpen] = useState(false);
     
     const onConnect = useCallback((params: Connection | Edge) => setEdges((eds) => addEdge(params, eds)), [setEdges]);
 
@@ -708,8 +735,26 @@ const EditorPage = () => {
     }, [setNodes]);
     
     const addNode = () => {
-        const newNode = createNewNodeData(`Etapa ${nodes.length + 1}`, { x: 250, y: 100 + (nodes.length * 500) });
-        setNodes(nds => nds.concat(newNode));
+        const lastNode = sortedNodesForPreview[sortedNodesForPreview.length - 1];
+        const position = lastNode 
+            ? { x: lastNode.position.x, y: lastNode.position.y + (lastNode.height || 400) + 100 }
+            : { x: 250, y: 100 + (nodes.length * 500) };
+
+        const newNode = createNewNodeData(`Etapa ${nodes.length + 1}`, position);
+        const newNodes = [...nodes, newNode];
+        setNodes(newNodes);
+
+        // Auto-connect
+        const newEdges = [];
+        for (let i = 0; i < newNodes.length - 1; i++) {
+            newEdges.push({
+                id: `e-${newNodes[i].id}-${newNodes[i+1].id}`,
+                source: newNodes[i].id,
+                target: newNodes[i+1].id,
+                type: 'smoothstep'
+            });
+        }
+        setEdges(newEdges);
     };
     
     const deleteNode = (nodeId: string) => {
@@ -763,9 +808,9 @@ const EditorPage = () => {
             const targetNode = reactFlowInstance.getNodes().find(
                 (node) =>
                 position.x >= node.position.x &&
-                position.x <= node.position.x + node.width &&
+                position.x <= node.position.x + (node.width || 0) &&
                 position.y >= node.position.y &&
-                position.y <= node.position.y + node.height
+                position.y <= node.position.y + (node.height || 0)
             );
 
             if (targetNode) {
@@ -852,8 +897,44 @@ const EditorPage = () => {
               }
           }
       }
+      
+      if (sorted.length !== nodes.length) {
+          const unsortedNodes = nodes.filter(n => !sorted.find(sn => sn.id === n.id));
+          return [...sorted, ...unsortedNodes];
+      }
       return sorted;
     }, [nodes, edges]);
+
+    const handleNodeOrderChange = (event) => {
+        const { active, over } = event;
+        if (active.id !== over?.id) {
+            const oldIndex = sortedNodesForPreview.findIndex(n => n.id === active.id);
+            const newIndex = sortedNodesForPreview.findIndex(n => n.id === over.id);
+            
+            const newSortedNodes = arrayMove(sortedNodesForPreview, oldIndex, newIndex);
+
+            // Update node positions
+            const updatedNodes = newSortedNodes.map((node, index) => ({
+                ...node,
+                position: { x: 250, y: 100 + index * 550 } 
+            }));
+
+            // Update edges
+            const newEdges = [];
+            for (let i = 0; i < newSortedNodes.length - 1; i++) {
+                newEdges.push({
+                    id: `e-${newSortedNodes[i].id}-${newSortedNodes[i+1].id}`,
+                    source: newSortedNodes[i].id,
+                    target: newSortedNodes[i+1].id,
+                    type: 'smoothstep'
+                });
+            }
+            
+            setNodes(updatedNodes);
+            setEdges(newEdges);
+            setTimeout(() => reactFlowInstance?.fitView(), 100);
+        }
+    };
     
     const nodeTypes = useMemo(() => ({
         formNode: (props) => (
@@ -876,6 +957,8 @@ const EditorPage = () => {
             }
         }));
     }, [nodes, edges, sortedNodesForPreview]);
+
+    const sensors = useSensors(useSensor(PointerSensor));
 
     if (!isMounted) {
       return null;
@@ -968,7 +1051,7 @@ const EditorPage = () => {
                             </TabsContent>
                         </Tabs>
                     </aside>
-                    <main className="flex-1 flex flex-col min-h-0 bg-muted/30" onClick={() => selectedNodeId && onSelectField(selectedNodeId, null)}>
+                    <main className="flex-1 flex flex-col min-h-0 bg-muted/30 relative" onClick={() => selectedNodeId && onSelectField(selectedNodeId, null)}>
                         <header className="flex items-center justify-between p-4 border-b border-border/20 bg-background/50 backdrop-blur-sm sticky top-0 z-20">
                             <div className="flex items-center gap-4">
                                 <Button variant="outline" size="icon" asChild><Link href="/dashboard"><ArrowLeft className="h-4 w-4" /></Link></Button>
@@ -979,6 +1062,7 @@ const EditorPage = () => {
                             </div>
                             <div className="flex items-center gap-2">
                                 <Button variant="outline" size="sm" onClick={addNode}><PlusCircle className="mr-2 h-4 w-4" /> Nova Etapa</Button>
+                                <Button variant="outline" size="sm" onClick={() => setIsOrderingOpen(v => !v)}><ListOrdered className="mr-2 h-4 w-4" /> Ordenar Fluxo</Button>
                                 <Button variant="outline" size="sm" onClick={() => setIsPreview(true)}><Eye className="mr-2 h-4 w-4" /> Visualizar</Button>
                                 <Button variant="default" size="sm" asChild><Link href="/dashboard/embed"><Save className="mr-2 h-4 w-4" /> Salvar</Link></Button>
                             </div>
@@ -1002,6 +1086,32 @@ const EditorPage = () => {
                                 <Background />
                             </ReactFlow>
                         </div>
+                        {isOrderingOpen && (
+                            <Card className="absolute top-20 right-4 z-20 w-80 shadow-2xl bg-card/80 backdrop-blur-lg">
+                                <CardHeader className="flex flex-row items-center justify-between">
+                                    <div>
+                                        <CardTitle>Ordenar Etapas</CardTitle>
+                                        <CardDescription>Arraste para reordenar.</CardDescription>
+                                    </div>
+                                    <Button variant="ghost" size="icon" onClick={() => setIsOrderingOpen(false)}>
+                                        <X className="h-4 w-4" />
+                                    </Button>
+                                </CardHeader>
+                                <CardContent>
+                                    {sortedNodesForPreview.length > 0 ? (
+                                        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleNodeOrderChange}>
+                                            <SortableContext items={sortedNodesForPreview.map(n => n.id)} strategy={verticalListSortingStrategy}>
+                                                <div className="space-y-2">
+                                                    {sortedNodesForPreview.map(node => (
+                                                        <SortableNodeItem key={node.id} node={node} />
+                                                    ))}
+                                                </div>
+                                            </SortableContext>
+                                        </DndContext>
+                                    ) : <p className="text-sm text-muted-foreground text-center">Nenhuma etapa para ordenar.</p>}
+                                </CardContent>
+                            </Card>
+                        )}
                     </main>
                 </div>
             </div>
@@ -1122,3 +1232,4 @@ function EditorPageWrapper(props) {
 }
 
 export default EditorPageWrapper;
+
