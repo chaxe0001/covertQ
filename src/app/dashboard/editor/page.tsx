@@ -785,16 +785,28 @@ const EditorPage = () => {
             event.preventDefault();
 
             const target = event.target as HTMLElement;
-            const targetNodeElement = target.closest('.react-flow__node');
-            if (!targetNodeElement || !reactFlowInstance) return;
+            const targetIsPane = target.classList.contains('react-flow__pane');
 
-            const targetNodeId = targetNodeElement.getAttribute('data-id');
-            if (!targetNodeId) return;
-            
+            if (!targetIsPane && !event.target.closest('.react-flow__node')) {
+                return;
+            }
+
+            if (!reactFlowInstance) return;
+
             const fieldData = JSON.parse(event.dataTransfer.getData('application/reactflow'));
             if (typeof fieldData === 'undefined' || !fieldData) {
                 return;
             }
+            
+            const position = reactFlowInstance.screenToFlowPosition({
+                x: event.clientX,
+                y: event.clientY,
+            });
+
+            const targetNodeElement = event.target.closest('.react-flow__node');
+            if (!targetNodeElement) return;
+            const targetNodeId = targetNodeElement.getAttribute('data-id');
+
 
             const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
             
@@ -1068,14 +1080,11 @@ const EditorPage = () => {
                         </div>
                         {isOrderingOpen && (
                             <Card className="absolute top-20 right-4 z-20 w-80 shadow-2xl bg-card/80 backdrop-blur-lg">
-                                <CardHeader className="flex flex-row items-center justify-between">
+                                <CardHeader>
                                     <div>
                                         <CardTitle>Ordenar Etapas</CardTitle>
                                         <CardDescription>Arraste para reordenar.</CardDescription>
                                     </div>
-                                    <Button variant="ghost" size="icon" onClick={() => setIsOrderingOpen(false)} type="button">
-                                        <X className="h-4 w-4" />
-                                    </Button>
                                 </CardHeader>
                                 <CardContent>
                                     {sortedNodesForPreview.length > 0 ? (
