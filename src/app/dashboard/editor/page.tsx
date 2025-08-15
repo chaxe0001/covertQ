@@ -225,7 +225,8 @@ const FormFieldComponent = ({ field, styles }) => {
     const [sliderValue, setSliderValue] = useState(field.defaultValue || field.min || 0);
     
     const allFields = initialFieldGroups.flatMap(g => g.fields);
-    const fieldDefinition = allFields.find(f => field.type === 'rating' ? f.type === field.type : f.id.startsWith(f.id));
+    const fieldIdPrefix = field.id.split('-').slice(0, 2).join('-');
+    const fieldDefinition = allFields.find(f => f.id === fieldIdPrefix);
 
     if (!fieldDefinition) {
       return <div>Campo desconhecido</div>;
@@ -587,7 +588,8 @@ const FieldPropertiesPanel = ({ field, onUpdate }) => {
     };
     
     const allFields = initialFieldGroups.flatMap(g => g.fields);
-    const fieldDefinition = allFields.find(f => f.id === field.id.split('-')[0]);
+    const fieldIdPrefix = field.id.split('-').slice(0, 2).join('-');
+    const fieldDefinition = allFields.find(f => f.id === fieldIdPrefix);
     const FieldIcon = fieldDefinition ? fieldDefinition.icon : PenSquare;
 
     const hasOptions = ['radio', 'checkbox', 'select'].includes(field.type);
@@ -595,7 +597,7 @@ const FieldPropertiesPanel = ({ field, onUpdate }) => {
     return (
         <div className="p-4 space-y-6" onClick={(e) => e.stopPropagation()}>
              <header className="flex items-center gap-3 p-2 rounded-lg bg-muted/50">
-                <FieldIcon className="h-6 w-6 text-primary" />
+                {FieldIcon && <FieldIcon className="h-6 w-6 text-primary" />}
                 <div>
                     <h2 className="text-lg font-semibold">Editar Campo</h2>
                     <p className="text-sm text-muted-foreground">{field.name}</p>
@@ -823,13 +825,14 @@ const EditorPage = () => {
                 x: event.clientX - reactFlowBounds.left,
                 y: event.clientY - reactFlowBounds.top,
             });
-
+            
             const targetNode = reactFlowInstance.getNodes().find(node => 
                 position.x >= node.position.x &&
-                position.x <= node.position.x + (node.width ?? 0) &&
+                position.x <= node.position.x + (node.width ?? 400) &&
                 position.y >= node.position.y &&
-                position.y <= node.position.y + (node.height ?? 0)
+                position.y <= node.position.y + (node.height ?? 500)
             );
+
 
             if (!targetNode) {
                 return;
