@@ -89,7 +89,7 @@ export default function PlanPage() {
             features: [
                 { icon: BarChart2, text: 'Formulários ilimitados' },
                 { icon: FileDigit, text: '20.000 leads/mês' },
-                { icon: DatabaseZap, text: 'Retenção dos leads por 90 dias' },
+                { icon: DatabaseZap, text: 'Retenção dos leads por 60 dias' },
                 { icon: Cpu, text: 'Webhooks + Acesso à API' },
                 { icon: Bell, text: 'Notificações avançadas (Slack)' },
             ],
@@ -149,3 +149,5 @@ export default function PlanPage() {
     </div>
   );
 }
+
+    

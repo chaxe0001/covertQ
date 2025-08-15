@@ -321,7 +321,7 @@ export default function Home() {
         features: [
             'Formulários ilimitados',
             '20.000 leads/mês incluídos',
-            'Retenção dos leads por 90 dias',
+            'Retenção dos leads por 60 dias',
             'Campos permitidos: Todos desbloqueados',
             'Exportação: completa',
             'Recursos: IP, UTM, referrer, localização, tempo de sessão, Webhooks + API, Notificações (email, Slack)',
@@ -451,3 +451,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
