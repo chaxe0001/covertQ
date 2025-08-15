@@ -789,6 +789,7 @@ const EditorPage = () => {
 
     const onDrop = useCallback(
         (event: React.DragEvent) => {
+            console.log("💧 Drop event triggered");
             event.preventDefault();
             
             if (!reactFlowInstance || !draggedField) {
@@ -811,7 +812,9 @@ const EditorPage = () => {
             );
 
             if (targetNode) {
+                console.log("🎯 Target form found", targetNode.id);
                 const newField = { ...draggedField, id: `${draggedField.id}-${Date.now()}` };
+                console.log("✅ Adding field", newField);
 
                 setNodes((currentNodes) =>
                     currentNodes.map((node) => {
@@ -840,6 +843,7 @@ const EditorPage = () => {
     );
 
     const onDragStart = (event: React.DragEvent, field: any) => {
+        console.log("🚀 Drag started", field);
         setDraggedField(field);
         event.dataTransfer.setData('application/reactflow', JSON.stringify(field));
         event.dataTransfer.effectAllowed = 'move';
