@@ -798,7 +798,7 @@ const EditorPage = () => {
     }, []);
 
     const onDrop = useCallback(
-        (event) => {
+        (event: React.DragEvent) => {
             event.preventDefault();
 
             if (!reactFlowInstance) {
@@ -809,7 +809,6 @@ const EditorPage = () => {
             if (!fieldDataString) {
                 return;
             }
-            
             const fieldData = JSON.parse(fieldDataString);
             
             const allFields = initialFieldGroups.flatMap(group => group.fields);
@@ -825,7 +824,7 @@ const EditorPage = () => {
                 y: event.clientY,
             });
             
-            const targetNode = reactFlowInstance.getNodes().find(node => 
+            const targetNode = nodes.find(node => 
                 position.x >= node.position.x &&
                 position.x <= node.position.x + (node.width ?? 0) &&
                 position.y >= node.position.y &&
@@ -859,7 +858,7 @@ const EditorPage = () => {
             );
             setSelectedNodeId(targetNode.id);
         },
-        [reactFlowInstance, setNodes]
+        [reactFlowInstance, nodes, setNodes]
     );
 
     const onNodeClick = (event, node) => {
@@ -1087,7 +1086,7 @@ const EditorPage = () => {
                                 <Button variant="default" size="sm" asChild><Link href="/dashboard/embed"><Save className="mr-2 h-4 w-4" /> Salvar</Link></Button>
                             </div>
                         </header>
-                        <div className="flex-1" ref={reactFlowWrapper} onDrop={onDrop} onDragOver={onDragOver}>
+                        <div className="flex-1" ref={reactFlowWrapper}>
                             <ReactFlow
                                 nodes={processedNodes}
                                 edges={edges}
@@ -1097,6 +1096,8 @@ const EditorPage = () => {
                                 onNodeClick={onNodeClick}
                                 nodeTypes={nodeTypes}
                                 onInit={setReactFlowInstance}
+                                onDrop={onDrop}
+                                onDragOver={onDragOver}
                                 fitView
                                 className="bg-muted/30"
                             >
