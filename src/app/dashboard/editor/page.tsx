@@ -194,7 +194,6 @@ const DraggableField = ({ field }) => {
             name: fieldData.name,
             description: fieldData.description,
             type: fieldData.type,
-            iconName: fieldData.icon.name, // Pass icon name instead of component
             ...fieldData
         };
         event.dataTransfer.setData('application/reactflow', JSON.stringify(fieldInfo));
@@ -226,11 +225,7 @@ const DraggableField = ({ field }) => {
 const FormFieldComponent = ({ field, styles }) => {
     const [sliderValue, setSliderValue] = useState(field.defaultValue || field.min || 0);
     
-    // Find the icon component from initialFieldGroups
-    const allFields = initialFieldGroups.flatMap(g => g.fields);
-    const fieldDefinition = allFields.find(f => f.id === field.id.split('-')[0]);
-    const FieldIcon = fieldDefinition ? fieldDefinition.icon : field.icon;
-
+    const FieldIcon = field.icon;
 
     const commonInputClass = "w-full pl-10 pr-4 py-2 bg-transparent border-none focus:ring-0 focus:outline-none";
 
@@ -807,6 +802,14 @@ const EditorPage = () => {
             if (typeof fieldData === 'undefined' || !fieldData) {
                 return;
             }
+            
+            const allFields = initialFieldGroups.flatMap(group => group.fields);
+            const originalField = allFields.find(f => f.id === fieldData.id);
+
+            if (!originalField) {
+                return;
+            }
+
 
             const position = reactFlowInstance.screenToFlowPosition({
                 x: event.clientX,
@@ -825,7 +828,7 @@ const EditorPage = () => {
             }
 
             const targetNodeId = targetNode.id;
-            const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
+            const newField = { ...originalField, id: `${fieldData.id}-${Date.now()}` };
             
             setNodes((currentNodes) =>
                 currentNodes.map((node) => {
