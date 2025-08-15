@@ -784,30 +784,32 @@ const EditorPage = () => {
         (event) => {
             event.preventDefault();
 
-            const target = event.target as HTMLElement;
-            const targetIsPane = target.classList.contains('react-flow__pane');
-
-            if (!targetIsPane && !event.target.closest('.react-flow__node')) {
+            if (!reactFlowInstance) {
                 return;
             }
-
-            if (!reactFlowInstance) return;
 
             const fieldData = JSON.parse(event.dataTransfer.getData('application/reactflow'));
             if (typeof fieldData === 'undefined' || !fieldData) {
                 return;
             }
-            
+
             const position = reactFlowInstance.screenToFlowPosition({
                 x: event.clientX,
                 y: event.clientY,
             });
 
-            const targetNodeElement = event.target.closest('.react-flow__node');
-            if (!targetNodeElement) return;
-            const targetNodeId = targetNodeElement.getAttribute('data-id');
+            const targetNode = reactFlowInstance.getNodes().find(node => 
+                position.x >= node.position.x &&
+                position.x <= node.position.x + (node.width || 0) &&
+                position.y >= node.position.y &&
+                position.y <= node.position.y + (node.height || 0)
+            );
 
+            if (!targetNode) {
+                return;
+            }
 
+            const targetNodeId = targetNode.id;
             const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
             
             setNodes((currentNodes) =>
@@ -1081,9 +1083,11 @@ const EditorPage = () => {
                         {isOrderingOpen && (
                             <Card className="absolute top-20 right-4 z-20 w-80 shadow-2xl bg-card/80 backdrop-blur-lg">
                                 <CardHeader>
-                                    <div>
-                                        <CardTitle>Ordenar Etapas</CardTitle>
-                                        <CardDescription>Arraste para reordenar.</CardDescription>
+                                    <div className="flex justify-between items-center">
+                                        <div>
+                                            <CardTitle>Ordenar Etapas</CardTitle>
+                                            <CardDescription>Arraste para reordenar.</CardDescription>
+                                        </div>
                                     </div>
                                 </CardHeader>
                                 <CardContent>
