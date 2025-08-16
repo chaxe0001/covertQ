@@ -788,7 +788,7 @@ const EditorPage = () => {
             };
             setEdges((eds) => addEdge(newEdge, eds));
         }
-    }, [nodes, setNodes, setEdges]);
+    }, [nodes, setNodes, setEdges, sortedNodesForPreview]);
     
     const deleteNode = useCallback((nodeId: string) => {
         setNodes(nds => nds.filter(n => n.id !== nodeId));
@@ -1256,30 +1256,32 @@ function EditorPageWrapper(props) {
         return null; // ou um loader
     }
     
+    if (isMobile) {
+        return (
+            <div className="flex flex-col items-center justify-center h-screen text-center p-4">
+                <Card className="max-w-md">
+                    <CardHeader>
+                        <CardTitle>Editor Indisponível</CardTitle>
+                        <CardDescription>O editor de formulários não está otimizado para dispositivos móveis. Por favor, acesse em um desktop.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Button asChild>
+                            <Link href="/dashboard">
+                                <ArrowLeft className="mr-2 h-4 w-4" />
+                                Voltar ao Dashboard
+                            </Link>
+                        </Button>
+                    </CardContent>
+                </Card>
+            </div>
+        );
+    }
+    
     return (
         <div className='h-screen flex flex-col overflow-hidden'>
-            {isMobile ? (
-                <div className="flex flex-col items-center justify-center h-full text-center p-4">
-                    <Card className="max-w-md">
-                        <CardHeader>
-                            <CardTitle>Editor Indisponível</CardTitle>
-                            <CardDescription>O editor de formulários não está otimizado para dispositivos móveis. Por favor, acesse em um desktop.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <Button asChild>
-                                <Link href="/dashboard">
-                                    <ArrowLeft className="mr-2 h-4 w-4" />
-                                    Voltar ao Dashboard
-                                </Link>
-                            </Button>
-                        </CardContent>
-                    </Card>
-                </div>
-            ) : (
-                <ReactFlowProvider>
-                    <EditorPage {...props} />
-                </ReactFlowProvider>
-            )}
+            <ReactFlowProvider>
+                <EditorPage {...props} />
+            </ReactFlowProvider>
         </div>
     )
 }
