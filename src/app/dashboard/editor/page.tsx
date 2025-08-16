@@ -840,18 +840,15 @@ const EditorPage = () => {
                 setSelectedNodeId(targetNodeId);
             }
         } else { // Scenario 2: Sorting existing fields
-            const activeNodeId = over.data.current?.nodeId;
-            if (!activeNodeId) return;
+            const activeNode = nodes.find(n => n.data.formPages[n.data.currentPageIndex].fields.some(f => f.id === active.id));
+            if (!activeNode) return;
 
-            const node = nodes.find(n => n.id === activeNodeId);
-            if (!node) return;
-
-            const formFields = node.data.formPages[node.data.currentPageIndex].fields;
+            const formFields = activeNode.data.formPages[activeNode.data.currentPageIndex].fields;
             const oldIndex = formFields.findIndex(f => f.id === active.id);
             const newIndex = formFields.findIndex(f => f.id === over.id);
 
             if (oldIndex !== -1 && newIndex !== -1) {
-                onFieldChange(activeNodeId, arrayMove(formFields, oldIndex, newIndex));
+                onFieldChange(activeNode.id, arrayMove(formFields, oldIndex, newIndex));
             }
         }
     }, [nodes, onFieldChange, setNodes]);
