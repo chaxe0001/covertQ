@@ -197,6 +197,22 @@ export default function LeadsPage() {
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input placeholder="Filtrar leads..." className="pl-10"/>
                     </div>
+                    <div className="flex items-center gap-2">
+                        <Button variant="outline" className="w-full">
+                            <Calendar className="mr-2 h-4 w-4" />
+                            Intervalo de Datas
+                        </Button>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="outline" className="shrink-0">
+                                    Colunas <ChevronDown className="ml-2 h-4 w-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-64 max-h-96 overflow-y-auto">
+                               {/* O conteúdo do dropdown de colunas pode ser adicionado aqui, se necessário para mobile */}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
                 </div>
                 <div className="space-y-4">
                     {leads.map(lead => (
@@ -320,3 +336,5 @@ export default function LeadsPage() {
         </div>
     );
 }
+
+    
