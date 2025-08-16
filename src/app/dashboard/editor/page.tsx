@@ -758,20 +758,20 @@ const EditorPage = () => {
         setEdges(newEdges);
     };
     
-    const deleteNode = (nodeId: string) => {
+    const deleteNode = useCallback((nodeId: string) => {
         setNodes(nds => nds.filter(n => n.id !== nodeId));
         setEdges(eds => eds.filter(e => e.source !== nodeId && e.target !== nodeId));
         if (selectedNodeId === nodeId) {
             setSelectedNodeId(nodes.length > 1 ? nodes.find(n => n.id !== nodeId)?.id ?? null : null);
         }
-    };
+    }, [nodes, selectedNodeId, setNodes, setEdges]);
     
-    const onSelectField = (nodeId, fieldId) => {
+    const onSelectField = useCallback((nodeId, fieldId) => {
         updateNodeData(nodeId, { selectedFieldId: fieldId });
         setSelectedNodeId(nodeId);
-    };
+    }, [updateNodeData]);
     
-    const onFieldChange = (nodeId, newFields) => {
+    const onFieldChange = useCallback((nodeId, newFields) => {
         setNodes(currentNodes => currentNodes.map(node => {
             if (node.id === nodeId) {
                 const newFormPages = cloneDeep(node.data.formPages);
@@ -780,7 +780,7 @@ const EditorPage = () => {
             }
             return node;
         }));
-    };
+    }, [setNodes]);
     
     const onDragOver = useCallback((event: React.DragEvent) => {
         event.preventDefault();
@@ -789,7 +789,6 @@ const EditorPage = () => {
 
     const onDrop = useCallback(
         (event: React.DragEvent) => {
-            console.log("💧 Drop event triggered");
             event.preventDefault();
             
             if (!reactFlowInstance || !draggedField) {
@@ -812,9 +811,7 @@ const EditorPage = () => {
             );
 
             if (targetNode) {
-                console.log("🎯 Target form found", targetNode.id);
                 const newField = { ...draggedField, id: `${draggedField.id}-${Date.now()}` };
-                console.log("✅ Adding field", newField);
 
                 setNodes((currentNodes) =>
                     currentNodes.map((node) => {
@@ -843,7 +840,6 @@ const EditorPage = () => {
     );
 
     const onDragStart = (event: React.DragEvent, field: any) => {
-        console.log("🚀 Drag started", field);
         setDraggedField(field);
         event.dataTransfer.setData('application/reactflow', JSON.stringify(field));
         event.dataTransfer.effectAllowed = 'move';
