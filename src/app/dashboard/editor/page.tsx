@@ -110,7 +110,6 @@ import ReactFlow, {
     Connection,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { useIsMobile } from '@/hooks/use-mobile';
 
 
 const initialFieldGroups = [
@@ -678,7 +677,7 @@ const SortableNodeItem = ({ node }) => {
 };
 
 
-const EditorPage = () => {
+function EditorPage() {
     const [isMounted, setIsMounted] = useState(false);
     const [isPreview, setIsPreview] = useState(false);
     const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -1107,7 +1106,6 @@ const EditorPage = () => {
                                 onConnect={onConnect}
                                 onNodeClick={onNodeClick}
                                 nodeTypes={nodeTypes}
-                                fitView
                                 proOptions={{ hideAttribution: true }}
                                 className="bg-muted/30"
                             >
@@ -1235,39 +1233,12 @@ const EditorPage = () => {
     );
 }
 
-function EditorPageWrapper(props) {
-    const isMobile = useIsMobile();
-  
-    if (isMobile) {
-        return (
-            <div className="flex flex-col items-center justify-center h-screen text-center p-4">
-                <Card className="max-w-md">
-                    <CardHeader>
-                        <CardTitle>Editor Indisponível</CardTitle>
-                        <CardDescription>O editor de formulários não está otimizado para dispositivos móveis. Por favor, acesse em um desktop.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <Button asChild>
-                            <Link href="/dashboard">
-                                <ArrowLeft className="mr-2 h-4 w-4" />
-                                Voltar ao Dashboard
-                            </Link>
-                        </Button>
-                    </CardContent>
-                </Card>
-            </div>
-        );
-    }
-    
+export default function EditorPageWrapper() {
     return (
         <div className='h-screen flex flex-col overflow-hidden'>
             <ReactFlowProvider>
-                <EditorPage {...props} />
+                <EditorPage />
             </ReactFlowProvider>
         </div>
     )
 }
-
-export default EditorPageWrapper;
-
-    
