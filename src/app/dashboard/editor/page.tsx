@@ -1105,6 +1105,7 @@ const EditorPage = () => {
                                 onNodeClick={onNodeClick}
                                 nodeTypes={nodeTypes}
                                 fitView
+                                proOptions={{ hideAttribution: true }}
                                 className="bg-muted/30"
                             >
                                 <Controls />
