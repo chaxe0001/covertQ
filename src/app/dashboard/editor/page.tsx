@@ -690,7 +690,7 @@ const EditorPage = () => {
     const [activeDragId, setActiveDragId] = useState<string | null>(null);
     
     const onConnect = useCallback((params: Connection | Edge) => setEdges((eds) => addEdge(params, eds)), [setEdges]);
-    const sensors = useSensors(useSensor(PointerSensor));
+    const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
 
     useEffect(() => {
         setIsMounted(true);
@@ -842,6 +842,9 @@ const EditorPage = () => {
         } else { // Scenario 2: Sorting existing fields
             const activeNode = nodes.find(n => n.data.formPages[n.data.currentPageIndex].fields.some(f => f.id === active.id));
             if (!activeNode || !over.id) return;
+            
+            const overNode = nodes.find(n => n.data.formPages[n.data.currentPageIndex].fields.some(f => f.id === over.id));
+            if (!overNode || activeNode.id !== overNode.id) return; // Ensure sorting within the same node
 
             const formFields = activeNode.data.formPages[activeNode.data.currentPageIndex].fields;
             const oldIndex = formFields.findIndex(f => f.id === active.id);
@@ -1266,3 +1269,5 @@ function EditorPageWrapper(props) {
 }
 
 export default EditorPageWrapper;
+
+    
