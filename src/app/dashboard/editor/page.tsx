@@ -213,8 +213,9 @@ const DraggableField = ({ field, onDragStart }) => {
 const FormFieldComponent = ({ field, styles }) => {
     const [sliderValue, setSliderValue] = useState(field.defaultValue || field.min || 0);
     
-    const allFields = initialFieldGroups.flatMap(g => g.fields);
-    const fieldDefinition = allFields.find(f => f.id === field.id.split('-')[0]);
+    // This is a bit of a hack to get the original icon back, since functions can't be stored in state easily
+    const baseId = field.id.split('-')[0] + '-' + field.id.split('-')[1];
+    const fieldDefinition = initialFieldGroups.flatMap(g => g.fields).find(f => f.id === baseId);
     
     if (!fieldDefinition) {
       return <div>Campo desconhecido</div>;
@@ -276,6 +277,7 @@ const FormFieldComponent = ({ field, styles }) => {
         case 'checkbox':
             return (
                 <div className="space-y-3 pt-2">
+                    <p className="text-sm ml-2" style={{color: styles.bodyColor}}>{field.description}</p>
                     {field.options?.map(opt => (
                         <div key={opt.value} className="flex items-center space-x-3 p-3 rounded-md" style={{backgroundColor: styles.inputBgColor}}>
                             <Checkbox id={`${field.id}-${opt.value}`} />
@@ -287,6 +289,7 @@ const FormFieldComponent = ({ field, styles }) => {
         case 'radio':
             return (
                 <RadioGroup className="space-y-3 pt-2">
+                     <p className="text-sm ml-2" style={{color: styles.bodyColor}}>{field.description}</p>
                      {field.options?.map(opt => (
                         <div key={opt.value} className="flex items-center space-x-3 p-3 rounded-md" style={{backgroundColor: styles.inputBgColor}}>
                             <RadioGroupItem value={opt.value} id={`${field.id}-${opt.value}`} />
@@ -327,7 +330,7 @@ const FormFieldComponent = ({ field, styles }) => {
                 <div className="relative flex items-center w-full" style={containerStyle}>
                     {FieldIcon && <FieldIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />}
                     <Input 
-                        type={field.type} 
+                        type={field.type === 'file' ? 'file' : field.type}
                         placeholder={field.description}
                         accept={field.accept}
                         className={commonInputClass}
@@ -351,8 +354,6 @@ const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) =>
     transform: CSS.Transform.toString(transform),
     transition,
   };
-
-  const sensors = useSensors(useSensor(PointerSensor));
 
   return (
     <div
@@ -575,8 +576,8 @@ const FieldPropertiesPanel = ({ field, onUpdate }) => {
         onUpdate('options', newOptions);
     };
     
-    const allFields = initialFieldGroups.flatMap(g => g.fields);
-    const fieldDefinition = allFields.find(f => f.id === field.id.split('-')[0]);
+    const baseId = field.id.split('-')[0] + '-' + field.id.split('-')[1];
+    const fieldDefinition = initialFieldGroups.flatMap(g => g.fields).find(f => f.id === baseId);
     const FieldIcon = fieldDefinition ? fieldDefinition.icon : PenSquare;
 
     const hasOptions = ['radio', 'checkbox', 'select'].includes(field.type);
@@ -733,7 +734,7 @@ const EditorPage = () => {
         );
     }, [setNodes]);
     
-    const addNode = () => {
+    const addNode = useCallback(() => {
         const lastNode = sortedNodesForPreview[sortedNodesForPreview.length - 1];
         const position = lastNode 
             ? { x: lastNode.position.x, y: lastNode.position.y + (lastNode.height || 400) + 100 }
@@ -754,7 +755,7 @@ const EditorPage = () => {
             });
         }
         setEdges(newEdges);
-    };
+    }, [nodes, setNodes, setEdges, sortedNodesForPreview]);
     
     const deleteNode = useCallback((nodeId: string) => {
         setNodes(nds => nds.filter(n => n.id !== nodeId));
@@ -805,7 +806,7 @@ const EditorPage = () => {
                 position.x >= node.position.x &&
                 position.x <= node.position.x + (node.width ?? 400) &&
                 position.y >= node.position.y &&
-                position.y <= node.position.y + (node.height ?? 500)
+                position.y <= node.position.y + (node.height ?? 600) // Increased height to be safe
             );
 
             if (targetNode) {
@@ -837,16 +838,16 @@ const EditorPage = () => {
         [reactFlowInstance, nodes, setNodes, draggedField]
     );
 
-    const onDragStart = (event: React.DragEvent, field: any) => {
+    const onDragStart = useCallback((event: React.DragEvent, field: any) => {
         setDraggedField(field);
         event.dataTransfer.setData('application/reactflow', JSON.stringify(field));
         event.dataTransfer.effectAllowed = 'move';
-    };
+    }, []);
 
 
-    const onNodeClick = (event, node) => {
+    const onNodeClick = useCallback((event, node) => {
         setSelectedNodeId(node.id);
-    };
+    }, []);
 
     const selectedNode = useMemo(() => nodes.find(n => n.id === selectedNodeId), [nodes, selectedNodeId]);
     
@@ -863,15 +864,15 @@ const EditorPage = () => {
             .filter(group => group.fields.length > 0);
     }, [fieldSearch]);
 
-    const handleStyleChange = (key, value) => {
+    const handleStyleChange = useCallback((key, value) => {
         if (!selectedNodeId) return;
         updateNodeData(selectedNodeId, { styles: { ...selectedNode.data.styles, [key]: value } });
-    };
+    }, [selectedNodeId, selectedNode, updateNodeData]);
 
-    const handleContentChange = (key, value) => {
+    const handleContentChange = useCallback((key, value) => {
         if (!selectedNodeId) return;
         updateNodeData(selectedNodeId, { content: { ...selectedNode.data.content, [key]: value } });
-    };
+    }, [selectedNodeId, selectedNode, updateNodeData]);
     
     const currentStyles = selectedNode ? selectedNode.data.styles : defaultStyles;
     const content = selectedNode ? selectedNode.data.content : defaultContent;
@@ -902,6 +903,7 @@ const EditorPage = () => {
           }
       }
       
+      // Fallback for cyclic graphs or disconnected components
       if (sorted.length !== nodes.length) {
           const unsortedNodes = nodes.filter(n => !sorted.find(sn => sn.id === n.id));
           return [...sorted, ...unsortedNodes];
@@ -909,7 +911,7 @@ const EditorPage = () => {
       return sorted;
     }, [nodes, edges]);
 
-    const handleNodeOrderChange = (event) => {
+    const handleNodeOrderChange = useCallback((event) => {
         const { active, over } = event;
         if (active.id !== over?.id) {
             const oldIndex = sortedNodesForPreview.findIndex(n => n.id === active.id);
@@ -917,13 +919,13 @@ const EditorPage = () => {
             
             const newSortedNodes = arrayMove(sortedNodesForPreview, oldIndex, newIndex);
 
-            // Update node positions
+            // Update node positions based on new order
             const updatedNodes = newSortedNodes.map((node, index) => ({
                 ...node,
-                position: { x: 250, y: 100 + index * 550 } 
+                position: { x: 250, y: 100 + index * 550 } // Adjust Y position based on order
             }));
 
-            // Update edges
+            // Re-create edges based on new order
             const newEdges = [];
             for (let i = 0; i < newSortedNodes.length - 1; i++) {
                 newEdges.push({
@@ -936,9 +938,10 @@ const EditorPage = () => {
             
             setNodes(updatedNodes);
             setEdges(newEdges);
+            // Fit view after state update
             setTimeout(() => reactFlowInstance?.fitView(), 100);
         }
-    };
+    }, [sortedNodesForPreview, setNodes, setEdges, reactFlowInstance]);
     
      const nodeTypes = useMemo(() => ({
         formNode: (props) => (
@@ -1045,8 +1048,54 @@ const EditorPage = () => {
                                                 </div>
                                             </StyleControl>
                                             <StyleControl label="Fontes" icon={Type}>
-                                                <Select value={currentStyles.titleFont} onValueChange={v => handleStyleChange('titleFont', v)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Inter">Inter</SelectItem><SelectItem value="Space Grotesk">Space Grotesk</SelectItem><SelectItem value="Poppins">Poppins</SelectItem></SelectContent></Select>
-                                                <Select value={currentStyles.bodyFont} onValueChange={v => handleStyleChange('bodyFont', v)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Inter">Inter</SelectItem><SelectItem value="Space Grotesk">Space Grotesk</SelectItem><SelectItem value="Poppins">Poppins</SelectItem></SelectContent></Select>
+                                                <Select value={currentStyles.titleFont} onValueChange={v => handleStyleChange('titleFont', v)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
+                                                    <SelectItem value="Inter">Inter</SelectItem>
+                                                    <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
+                                                    <SelectItem value="Poppins">Poppins</SelectItem>
+                                                    <SelectItem value="Lato">Lato</SelectItem>
+                                                    <SelectItem value="Lora">Lora</SelectItem>
+                                                    <SelectItem value="Roboto Mono">Roboto Mono</SelectItem>
+                                                    <SelectItem value="Playfair Display">Playfair Display</SelectItem>
+                                                    <SelectItem value="Montserrat">Montserrat</SelectItem>
+                                                    <SelectItem value="Oswald">Oswald</SelectItem>
+                                                    <SelectItem value="Raleway">Raleway</SelectItem>
+                                                    <SelectItem value="Nunito">Nunito</SelectItem>
+                                                    <SelectItem value="Merriweather">Merriweather</SelectItem>
+                                                    <SelectItem value="Open Sans">Open Sans</SelectItem>
+                                                    <SelectItem value="Source Code Pro">Source Code Pro</SelectItem>
+                                                    <SelectItem value="Ubuntu">Ubuntu</SelectItem>
+                                                    <SelectItem value="PT Sans">PT Sans</SelectItem>
+                                                    <SelectItem value="Noto Sans">Noto Sans</SelectItem>
+                                                    <SelectItem value="Work Sans">Work Sans</SelectItem>
+                                                    <SelectItem value="Bebas Neue">Bebas Neue</SelectItem>
+                                                    <SelectItem value="Arimo">Arimo</SelectItem>
+                                                    <SelectItem value="Crimson Text">Crimson Text</SelectItem>
+                                                    <SelectItem value="Dancing Script">Dancing Script</SelectItem>
+                                                </SelectContent></Select>
+                                                <Select value={currentStyles.bodyFont} onValueChange={v => handleStyleChange('bodyFont', v)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
+                                                    <SelectItem value="Inter">Inter</SelectItem>
+                                                    <SelectItem value="Space Grotesk">Space Grotesk</SelectItem>
+                                                    <SelectItem value="Poppins">Poppins</SelectItem>
+                                                    <SelectItem value="Lato">Lato</SelectItem>
+                                                    <SelectItem value="Lora">Lora</SelectItem>
+                                                    <SelectItem value="Roboto Mono">Roboto Mono</SelectItem>
+                                                    <SelectItem value="Playfair Display">Playfair Display</SelectItem>
+                                                    <SelectItem value="Montserrat">Montserrat</SelectItem>
+                                                    <SelectItem value="Oswald">Oswald</SelectItem>
+                                                    <SelectItem value="Raleway">Raleway</SelectItem>
+                                                    <SelectItem value="Nunito">Nunito</SelectItem>
+                                                    <SelectItem value="Merriweather">Merriweather</SelectItem>
+                                                    <SelectItem value="Open Sans">Open Sans</SelectItem>
+                                                    <SelectItem value="Source Code Pro">Source Code Pro</SelectItem>
+                                                    <SelectItem value="Ubuntu">Ubuntu</SelectItem>
+                                                    <SelectItem value="PT Sans">PT Sans</SelectItem>
+                                                    <SelectItem value="Noto Sans">Noto Sans</SelectItem>
+                                                    <SelectItem value="Work Sans">Work Sans</SelectItem>
+                                                    <SelectItem value="Bebas Neue">Bebas Neue</SelectItem>
+                                                    <SelectItem value="Arimo">Arimo</SelectItem>
+                                                    <SelectItem value="Crimson Text">Crimson Text</SelectItem>
+                                                    <SelectItem value="Dancing Script">Dancing Script</SelectItem>
+                                                </SelectContent></Select>
                                             </StyleControl>
                                       </div>
                                     )}
@@ -1228,5 +1277,3 @@ function EditorPageWrapper(props) {
 }
 
 export default EditorPageWrapper;
-
-    
