@@ -733,6 +733,40 @@ const EditorPage = () => {
             })
         );
     }, [setNodes]);
+
+    const sortedNodesForPreview = useMemo(() => {
+      const nodeMap = new Map(nodes.map(n => [n.id, n]));
+      const edgeMap = new Map(edges.map(e => [e.source, e.target]));
+      const inDegree = new Map(nodes.map(n => [n.id, 0]));
+
+      edges.forEach(e => {
+          inDegree.set(e.target, (inDegree.get(e.target) || 0) + 1);
+      });
+
+      const queue = nodes.filter(n => (inDegree.get(n.id) || 0) === 0);
+      const sorted = [];
+      
+      while(queue.length > 0) {
+          const u = queue.shift()!;
+          sorted.push(u);
+          const targetId = edgeMap.get(u.id);
+          if (targetId) {
+              const currentInDegree = (inDegree.get(targetId) || 0) - 1;
+              inDegree.set(targetId, currentInDegree);
+              if (currentInDegree === 0) {
+                  const targetNode = nodeMap.get(targetId);
+                  if (targetNode) queue.push(targetNode);
+              }
+          }
+      }
+      
+      // Fallback for cyclic graphs or disconnected components
+      if (sorted.length !== nodes.length) {
+          const unsortedNodes = nodes.filter(n => !sorted.find(sn => sn.id === n.id));
+          return [...sorted, ...unsortedNodes];
+      }
+      return sorted;
+    }, [nodes, edges]);
     
     const addNode = useCallback(() => {
         const lastNode = sortedNodesForPreview[sortedNodesForPreview.length - 1];
@@ -755,7 +789,7 @@ const EditorPage = () => {
             });
         }
         setEdges(newEdges);
-    }, [nodes, setNodes, setEdges, sortedNodesForPreview]);
+    }, [nodes, setNodes, setEdges]);
     
     const deleteNode = useCallback((nodeId: string) => {
         setNodes(nds => nds.filter(n => n.id !== nodeId));
@@ -877,39 +911,6 @@ const EditorPage = () => {
     const currentStyles = selectedNode ? selectedNode.data.styles : defaultStyles;
     const content = selectedNode ? selectedNode.data.content : defaultContent;
     
-    const sortedNodesForPreview = useMemo(() => {
-      const nodeMap = new Map(nodes.map(n => [n.id, n]));
-      const edgeMap = new Map(edges.map(e => [e.source, e.target]));
-      const inDegree = new Map(nodes.map(n => [n.id, 0]));
-
-      edges.forEach(e => {
-          inDegree.set(e.target, (inDegree.get(e.target) || 0) + 1);
-      });
-
-      const queue = nodes.filter(n => (inDegree.get(n.id) || 0) === 0);
-      const sorted = [];
-      
-      while(queue.length > 0) {
-          const u = queue.shift()!;
-          sorted.push(u);
-          const targetId = edgeMap.get(u.id);
-          if (targetId) {
-              const currentInDegree = (inDegree.get(targetId) || 0) - 1;
-              inDegree.set(targetId, currentInDegree);
-              if (currentInDegree === 0) {
-                  const targetNode = nodeMap.get(targetId);
-                  if (targetNode) queue.push(targetNode);
-              }
-          }
-      }
-      
-      // Fallback for cyclic graphs or disconnected components
-      if (sorted.length !== nodes.length) {
-          const unsortedNodes = nodes.filter(n => !sorted.find(sn => sn.id === n.id));
-          return [...sorted, ...unsortedNodes];
-      }
-      return sorted;
-    }, [nodes, edges]);
 
     const handleNodeOrderChange = useCallback((event) => {
         const { active, over } = event;
