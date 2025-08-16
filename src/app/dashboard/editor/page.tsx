@@ -112,6 +112,7 @@ import ReactFlow, {
     ReactFlowProvider,
     useNodesState,
     useEdgesState,
+    ReactFlowInstance,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -213,7 +214,6 @@ const DraggableField = ({ field, onDragStart }) => {
 const FormFieldComponent = ({ field, styles }) => {
     const [sliderValue, setSliderValue] = useState(field.defaultValue || field.min || 0);
     
-    // This is a bit of a hack to get the original icon back, since functions can't be stored in state easily
     const baseId = field.id.split('-')[0] + '-' + field.id.split('-')[1];
     const fieldDefinition = initialFieldGroups.flatMap(g => g.fields).find(f => f.id === baseId);
     
@@ -395,8 +395,6 @@ const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) =>
 const FormCard = ({
     nodeId,
     data,
-    isConnectable,
-    ...props
 }) => {
     const {
         formPages,
@@ -428,7 +426,7 @@ const FormCard = ({
 
     const handleSortEnd = (event) => {
         const { active, over } = event;
-        if (active.id !== over?.id) {
+        if (over && active.id !== over.id) {
             const oldIndex = formFields.findIndex(f => f.id === active.id);
             const newIndex = formFields.findIndex(f => f.id === over.id);
             onFieldChange(arrayMove(formFields, oldIndex, newIndex));
@@ -685,7 +683,7 @@ const EditorPage = () => {
     const [isMounted, setIsMounted] = useState(false);
     const [isPreview, setIsPreview] = useState(false);
     const reactFlowWrapper = useRef<HTMLDivElement>(null);
-    const [reactFlowInstance, setReactFlowInstance] = useState(null);
+    const [reactFlowInstance, setReactFlowInstance] = useState<ReactFlowInstance | null>(null);
     const [nodes, setNodes, onNodesChange] = useNodesState([]);
     const [edges, setEdges, onEdgesChange] = useEdgesState([]);
     const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
@@ -760,7 +758,6 @@ const EditorPage = () => {
           }
       }
       
-      // Fallback for cyclic graphs or disconnected components
       if (sorted.length !== nodes.length) {
           const unsortedNodes = nodes.filter(n => !sorted.find(sn => sn.id === n.id));
           return [...sorted, ...unsortedNodes];
@@ -775,10 +772,8 @@ const EditorPage = () => {
             : { x: 250, y: 100 + (nodes.length * 500) };
 
         const newNode = createNewNodeData(`Etapa ${nodes.length + 1}`, position);
-        const newNodes = [...nodes, newNode];
-        setNodes(newNodes);
+        setNodes((currentNodes) => [...currentNodes, newNode]);
 
-        // Auto-connect to the previous last node if it exists
         if (lastNode) {
             const newEdge = {
                 id: `e-${lastNode.id}-${newNode.id}`,
@@ -831,8 +826,8 @@ const EditorPage = () => {
             if (!reactFlowBounds) return;
 
             const position = reactFlowInstance.screenToFlowPosition({
-                x: event.clientX - reactFlowBounds.left,
-                y: event.clientY - reactFlowBounds.top,
+                x: event.clientX,
+                y: event.clientY,
             });
             
             const targetNode = nodes.find(node => 
@@ -929,16 +924,13 @@ const EditorPage = () => {
             
             const newSortedNodes = arrayMove(sortedNodesForPreview, oldIndex, newIndex);
 
-            // Update node positions based on new order
             const updatedNodes = newSortedNodes.map((node, index) => ({
                 ...node,
-                position: { x: 250, y: 100 + index * 550 } // Adjust Y position based on order
+                position: { x: 250, y: 100 + index * 550 }
             }));
 
-            // Re-create edges based on new order
             const newEdges = [];
             for (let i = 0; i < updatedNodes.length - 1; i++) {
-                 // Check if an edge between these nodes already exists to preserve its properties
                 const existingEdge = edges.find(e => e.source === updatedNodes[i].id && e.target === updatedNodes[i+1].id);
                 newEdges.push(existingEdge || {
                     id: `e-${updatedNodes[i].id}-${updatedNodes[i+1].id}`,
@@ -950,7 +942,6 @@ const EditorPage = () => {
             
             setNodes(updatedNodes);
             setEdges(newEdges);
-            // Fit view after state update
             setTimeout(() => reactFlowInstance?.fitView(), 100);
         }
     }, [sortedNodesForPreview, setNodes, setEdges, reactFlowInstance, edges]);
@@ -1252,10 +1243,6 @@ const EditorPage = () => {
 function EditorPageWrapper(props) {
     const isMobile = useIsMobile();
   
-    if (isMobile === undefined) {
-        return null; // ou um loader
-    }
-    
     if (isMobile) {
         return (
             <div className="flex flex-col items-center justify-center h-screen text-center p-4">
