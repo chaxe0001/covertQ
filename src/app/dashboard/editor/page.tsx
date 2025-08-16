@@ -214,9 +214,8 @@ const FormFieldComponent = ({ field, styles }) => {
     const [sliderValue, setSliderValue] = useState(field.defaultValue || field.min || 0);
     
     const allFields = initialFieldGroups.flatMap(g => g.fields);
-    const fieldIdPrefix = field.id.split('-')[0];
-    const fieldDefinition = allFields.find(f => f.id.startsWith(fieldIdPrefix));
-
+    const fieldDefinition = allFields.find(f => f.id === field.id.split('-')[0]);
+    
     if (!fieldDefinition) {
       return <div>Campo desconhecido</div>;
     }
@@ -577,8 +576,7 @@ const FieldPropertiesPanel = ({ field, onUpdate }) => {
     };
     
     const allFields = initialFieldGroups.flatMap(g => g.fields);
-    const fieldIdPrefix = field.id.split('-')[0];
-    const fieldDefinition = allFields.find(f => f.id.startsWith(fieldIdPrefix));
+    const fieldDefinition = allFields.find(f => f.id === field.id.split('-')[0]);
     const FieldIcon = fieldDefinition ? fieldDefinition.icon : PenSquare;
 
     const hasOptions = ['radio', 'checkbox', 'select'].includes(field.type);
@@ -942,9 +940,10 @@ const EditorPage = () => {
         }
     };
     
-    const nodeTypes = useMemo(() => ({
+     const nodeTypes = useMemo(() => ({
         formNode: (props) => (
-            <FormCard {...props} data={{...props.data, 
+            <FormCard {...props} data={{
+                ...props.data, 
                 onSelectField: (fieldId) => onSelectField(props.id, fieldId),
                 onFieldChange: (fields) => onFieldChange(props.id, fields),
                 onDeleteNode: deleteNode,
