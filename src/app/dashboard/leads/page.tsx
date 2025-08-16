@@ -209,7 +209,23 @@ export default function LeadsPage() {
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-64 max-h-96 overflow-y-auto">
-                               {/* O conteúdo do dropdown de colunas pode ser adicionado aqui, se necessário para mobile */}
+                               {Object.entries(allColumns).map(([group, columns]) => (
+                                     <React.Fragment key={group}>
+                                        <DropdownMenuLabel className="font-bold">{group}</DropdownMenuLabel>
+                                        {columns.map((column) => (
+                                            <DropdownMenuCheckboxItem
+                                                key={column.id}
+                                                checked={columnVisibility[column.id]}
+                                                onCheckedChange={(value) =>
+                                                    setColumnVisibility(prev => ({...prev, [column.id]: !!value}))
+                                                }
+                                            >
+                                                {column.label}
+                                            </DropdownMenuCheckboxItem>
+                                        ))}
+                                        <DropdownMenuSeparator />
+                                    </React.Fragment>
+                                ))}
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </div>
