@@ -131,7 +131,7 @@ const InsightDetail = ({ lead }) => {
     ].filter(item => item.value);
 
     return (
-        <div className="bg-muted/30 p-4">
+        <div className="bg-muted/30 p-0 md:p-4">
             <Card>
                 <CardHeader>
                     <CardTitle>Insights Detalhados</CardTitle>
@@ -200,20 +200,28 @@ export default function LeadsPage() {
                 </div>
                 <div className="space-y-4">
                     {leads.map(lead => (
-                        <Card key={lead.email} className="border-border/20 bg-card/30 backdrop-blur-sm">
-                            <CardHeader className="p-4">
-                                <CardTitle className="text-lg">{lead.name}</CardTitle>
-                                <CardDescription>{lead.email}</CardDescription>
-                            </CardHeader>
-                            <CardContent className="p-4 pt-0 text-sm space-y-2">
-                                <div>
-                                    <strong>Origem:</strong> <Badge variant="outline">{lead.originPage}</Badge>
-                                </div>
-                                <div>
-                                    <strong>Enviado em:</strong> {lead.sentAt}
-                                </div>
-                            </CardContent>
-                        </Card>
+                        <React.Fragment key={lead.email}>
+                            <Card 
+                                className="border-border/20 bg-card/30 backdrop-blur-sm cursor-pointer"
+                                onClick={() => setSelectedLead(selectedLead?.email === lead.email ? null : lead)}
+                            >
+                                <CardHeader className="p-4">
+                                    <CardTitle className="text-lg">{lead.name}</CardTitle>
+                                    <CardDescription>{lead.email}</CardDescription>
+                                </CardHeader>
+                                <CardContent className="p-4 pt-0 text-sm space-y-2">
+                                    <div>
+                                        <strong>Origem:</strong> <Badge variant="outline">{lead.originPage}</Badge>
+                                    </div>
+                                    <div>
+                                        <strong>Enviado em:</strong> {lead.sentAt}
+                                    </div>
+                                </CardContent>
+                            </Card>
+                            {selectedLead?.email === lead.email && (
+                                <InsightDetail lead={selectedLead} />
+                            )}
+                        </React.Fragment>
                     ))}
                 </div>
             </div>
