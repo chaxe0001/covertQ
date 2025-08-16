@@ -841,7 +841,7 @@ const EditorPage = () => {
             }
         } else { // Scenario 2: Sorting existing fields
             const activeNode = nodes.find(n => n.data.formPages[n.data.currentPageIndex].fields.some(f => f.id === active.id));
-            if (!activeNode) return;
+            if (!activeNode || !over.id) return;
 
             const formFields = activeNode.data.formPages[activeNode.data.currentPageIndex].fields;
             const oldIndex = formFields.findIndex(f => f.id === active.id);
