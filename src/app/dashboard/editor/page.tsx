@@ -82,7 +82,7 @@ import {
   DialogClose
 } from "@/components/ui/dialog"
 import { cn } from '@/lib/utils';
-import { DndContext, useDraggable, closestCenter, DragEndEvent, PointerSensor, useSensor, useSensors, DragOverlay, Active } from '@dnd-kit/core';
+import { DndContext, useDraggable, closestCenter, DragEndEvent, PointerSensor, useSensor, useSensors, DragOverlay, useDroppable } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Textarea } from '@/components/ui/textarea';
@@ -98,21 +98,16 @@ import { Badge } from '@/components/ui/badge';
 import ReactFlow, {
     Controls,
     Background,
-    applyNodeChanges,
-    applyEdgeChanges,
-    addEdge,
     Handle,
     Position,
     Node,
     Edge,
-    NodeChange,
-    EdgeChange,
-    Connection,
-    useReactFlow,
     ReactFlowProvider,
     useNodesState,
     useEdgesState,
+    addEdge,
     ReactFlowInstance,
+    Connection,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -188,14 +183,26 @@ const initialFieldGroups = [
   }
 ];
 
-const DraggableField = ({ field, onDragStart }) => {
+const DraggableField = ({ field }) => {
+    const { attributes, listeners, setNodeRef, transform } = useDraggable({
+        id: `sidebar-${field.id}`,
+        data: field,
+    });
+
+    const style = transform ? {
+        transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
+        zIndex: 100, 
+    } : undefined;
+
     return (
         <TooltipProvider>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <div
-                        onDragStart={(event) => onDragStart(event, field)}
-                        draggable
+                        ref={setNodeRef}
+                        style={style}
+                        {...listeners}
+                        {...attributes}
                         className="flex items-center gap-3 p-3 rounded-md bg-muted/50 cursor-grab active:cursor-grabbing border border-transparent hover:border-primary/50 transition-colors"
                     >
                         <field.icon className="h-5 w-5 text-muted-foreground" />
@@ -396,6 +403,7 @@ const FormCard = ({
     nodeId,
     data,
 }) => {
+    const { setNodeRef, isOver } = useDroppable({ id: nodeId });
     const {
         formPages,
         currentPageIndex,
@@ -408,8 +416,6 @@ const FormCard = ({
         onDeleteNode
     } = data;
     
-    const sensors = useSensors(useSensor(PointerSensor));
-
     if (!formPages || !styles || !content) {
         return <div className="p-4">Carregando...</div>; 
     }
@@ -421,16 +427,7 @@ const FormCard = ({
 
     const handleRemoveField = (fieldId) => {
         const newFields = formFields.filter(f => f.id !== fieldId);
-        onFieldChange(newFields);
-    };
-
-    const handleSortEnd = (event) => {
-        const { active, over } = event;
-        if (over && active.id !== over.id) {
-            const oldIndex = formFields.findIndex(f => f.id === active.id);
-            const newIndex = formFields.findIndex(f => f.id === over.id);
-            onFieldChange(arrayMove(formFields, oldIndex, newIndex));
-        }
+        onFieldChange(nodeId, newFields);
     };
     
     const formStyle = {
@@ -450,9 +447,13 @@ const FormCard = ({
 
     return (
         <div 
+            ref={setNodeRef}
             style={formStyle} 
-            className={cn("w-full mx-auto transition-all relative group")} 
-            onClick={() => onSelectField(null)}
+            className={cn(
+                "w-full mx-auto transition-all relative group",
+                isOver && "ring-2 ring-primary ring-offset-2 ring-offset-background"
+            )} 
+            onClick={() => onSelectField(nodeId, null)}
         >
             <Handle type="target" position={Position.Left} className="!bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
             <Handle type="source" position={Position.Right} className="!bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -477,22 +478,20 @@ const FormCard = ({
                         <p>Arraste e solte os campos aqui</p>
                     </div>
                 ) : (
-                    <DndContext sensors={sensors} onDragEnd={handleSortEnd} collisionDetection={closestCenter}>
-                        <SortableContext items={formFields.map(f => f.id)} strategy={verticalListSortingStrategy}>
-                            <div className="space-y-2">
-                                {formFields.map(field => (
-                                    <SortableFormField 
-                                        key={field.id} 
-                                        field={field} 
-                                        onRemove={handleRemoveField} 
-                                        styles={styles}
-                                        onSelect={onSelectField}
-                                        isSelected={selectedFieldId === field.id}
-                                    />
-                                ))}
-                            </div>
-                        </SortableContext>
-                    </DndContext>
+                    <SortableContext items={formFields.map(f => f.id)} strategy={verticalListSortingStrategy}>
+                        <div className="space-y-2">
+                            {formFields.map(field => (
+                                <SortableFormField 
+                                    key={field.id} 
+                                    field={field} 
+                                    onRemove={handleRemoveField} 
+                                    styles={styles}
+                                    onSelect={(fieldId) => onSelectField(nodeId, fieldId)}
+                                    isSelected={selectedFieldId === field.id}
+                                />
+                            ))}
+                        </div>
+                    </SortableContext>
                 )}
             </CardContent>
             {isLast && (
@@ -682,17 +681,16 @@ const SortableNodeItem = ({ node }) => {
 const EditorPage = () => {
     const [isMounted, setIsMounted] = useState(false);
     const [isPreview, setIsPreview] = useState(false);
-    const reactFlowWrapper = useRef<HTMLDivElement>(null);
-    const [reactFlowInstance, setReactFlowInstance] = useState<ReactFlowInstance | null>(null);
     const [nodes, setNodes, onNodesChange] = useNodesState([]);
     const [edges, setEdges, onEdgesChange] = useEdgesState([]);
     const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
     const [fieldSearch, setFieldSearch] = useState('');
     const [previewMode, setPreviewMode] = useState('desktop');
     const [isOrderingOpen, setIsOrderingOpen] = useState(false);
-    const [draggedField, setDraggedField] = useState<any>(null);
+    const [activeDragId, setActiveDragId] = useState<string | null>(null);
     
     const onConnect = useCallback((params: Connection | Edge) => setEdges((eds) => addEdge(params, eds)), [setEdges]);
+    const sensors = useSensors(useSensor(PointerSensor));
 
     useEffect(() => {
         setIsMounted(true);
@@ -809,68 +807,54 @@ const EditorPage = () => {
         }));
     }, [setNodes]);
     
-    const onDragOver = useCallback((event: React.DragEvent) => {
-        event.preventDefault();
-        event.dataTransfer.dropEffect = 'move';
+    const handleDragStart = useCallback((event) => {
+        setActiveDragId(event.active.id);
     }, []);
 
-    const onDrop = useCallback(
-        (event: React.DragEvent) => {
-            event.preventDefault();
-            
-            if (!reactFlowInstance || !draggedField) {
-                return;
-            }
+    const handleDragEnd = useCallback((event: DragEndEvent) => {
+        setActiveDragId(null);
+        const { active, over } = event;
 
-            const reactFlowBounds = reactFlowWrapper.current?.getBoundingClientRect();
-            if (!reactFlowBounds) return;
+        if (!over) return;
+        
+        // Scenario 1: Dragging a new field from the sidebar
+        if (active.id.toString().startsWith('sidebar-')) {
+            const targetNodeId = over.id.toString();
+            const fieldData = active.data.current;
 
-            const position = reactFlowInstance.screenToFlowPosition({
-                x: event.clientX,
-                y: event.clientY,
-            });
-            
-            const targetNode = nodes.find(node => 
-                position.x >= node.position.x &&
-                position.x <= node.position.x + (node.width ?? 400) &&
-                position.y >= node.position.y &&
-                position.y <= node.position.y + (node.height ?? 800)
-            );
-
-            if (targetNode) {
-                const newField = { ...draggedField, id: `${draggedField.id}-${Date.now()}` };
-
-                setNodes((currentNodes) =>
-                    currentNodes.map((node) => {
-                        if (node.id === targetNode.id) {
+            if (fieldData && nodes.some(n => n.id === targetNodeId)) {
+                const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
+                
+                setNodes(currentNodes =>
+                    currentNodes.map(node => {
+                        if (node.id === targetNodeId) {
                             const newFormPages = cloneDeep(node.data.formPages);
                             const currentPage = newFormPages[node.data.currentPageIndex];
                             if (!currentPage.fields) currentPage.fields = [];
                             currentPage.fields.push(newField);
-                            return {
-                                ...node,
-                                data: {
-                                    ...node.data,
-                                    formPages: newFormPages,
-                                    selectedFieldId: newField.id,
-                                },
-                            };
+                            return { ...node, data: { ...node.data, formPages: newFormPages, selectedFieldId: newField.id } };
                         }
                         return node;
                     })
                 );
-                setSelectedNodeId(targetNode.id);
+                setSelectedNodeId(targetNodeId);
             }
-            setDraggedField(null);
-        },
-        [reactFlowInstance, nodes, setNodes, draggedField]
-    );
+        } else { // Scenario 2: Sorting existing fields
+            const activeNodeId = over.data.current?.nodeId;
+            if (!activeNodeId) return;
 
-    const onDragStart = useCallback((event: React.DragEvent, field: any) => {
-        setDraggedField(field);
-        event.dataTransfer.setData('application/reactflow', JSON.stringify(field));
-        event.dataTransfer.effectAllowed = 'move';
-    }, []);
+            const node = nodes.find(n => n.id === activeNodeId);
+            if (!node) return;
+
+            const formFields = node.data.formPages[node.data.currentPageIndex].fields;
+            const oldIndex = formFields.findIndex(f => f.id === active.id);
+            const newIndex = formFields.findIndex(f => f.id === over.id);
+
+            if (oldIndex !== -1 && newIndex !== -1) {
+                onFieldChange(activeNodeId, arrayMove(formFields, oldIndex, newIndex));
+            }
+        }
+    }, [nodes, onFieldChange, setNodes]);
 
 
     const onNodeClick = useCallback((event, node) => {
@@ -893,12 +877,12 @@ const EditorPage = () => {
     }, [fieldSearch]);
 
     const handleStyleChange = useCallback((key, value) => {
-        if (!selectedNodeId) return;
+        if (!selectedNodeId || !selectedNode) return;
         updateNodeData(selectedNodeId, { styles: { ...selectedNode.data.styles, [key]: value } });
     }, [selectedNodeId, selectedNode, updateNodeData]);
 
     const handleContentChange = useCallback((key, value) => {
-        if (!selectedNodeId) return;
+        if (!selectedNodeId || !selectedNode) return;
         updateNodeData(selectedNodeId, { content: { ...selectedNode.data.content, [key]: value } });
     }, [selectedNodeId, selectedNode, updateNodeData]);
     
@@ -909,8 +893,8 @@ const EditorPage = () => {
         formNode: (props) => (
             <FormCard {...props} data={{
                 ...props.data, 
-                onSelectField: (fieldId) => onSelectField(props.id, fieldId),
-                onFieldChange: (fields) => onFieldChange(props.id, fields),
+                onSelectField,
+                onFieldChange,
                 onDeleteNode: deleteNode,
             }} />
         )
@@ -918,7 +902,7 @@ const EditorPage = () => {
     
     const handleNodeOrderChange = useCallback((event) => {
         const { active, over } = event;
-        if (active.id !== over?.id) {
+        if (over && active.id !== over.id) {
             const oldIndex = sortedNodesForPreview.findIndex(n => n.id === active.id);
             const newIndex = sortedNodesForPreview.findIndex(n => n.id === over.id);
             
@@ -942,9 +926,8 @@ const EditorPage = () => {
             
             setNodes(updatedNodes);
             setEdges(newEdges);
-            setTimeout(() => reactFlowInstance?.fitView(), 100);
         }
-    }, [sortedNodesForPreview, setNodes, setEdges, reactFlowInstance, edges]);
+    }, [sortedNodesForPreview, setNodes, setEdges, edges]);
     
     const processedNodes = useMemo(() => {
         return nodes.map(node => ({
@@ -956,14 +939,18 @@ const EditorPage = () => {
         }));
     }, [nodes, edges]);
 
-    const sensors = useSensors(useSensor(PointerSensor));
+    const activeFieldData = useMemo(() => {
+        if (!activeDragId || !activeDragId.toString().startsWith('sidebar-')) return null;
+        const fieldId = activeDragId.toString().replace('sidebar-', '');
+        return initialFieldGroups.flatMap(g => g.fields).find(f => f.id === fieldId);
+    }, [activeDragId]);
 
     if (!isMounted) {
       return null;
     }
   
     return (
-        <>
+        <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd} collisionDetection={closestCenter}>
             <div className="h-screen flex flex-col">
                 <div className="flex flex-1 min-h-0">
                     <aside className="w-80 border-r border-border/20 flex flex-col bg-card">
@@ -989,7 +976,7 @@ const EditorPage = () => {
                                                 </AccordionTrigger>
                                                 <AccordionContent className="pb-3">
                                                     <div className="space-y-2">
-                                                        {group.fields.map(field => <DraggableField key={field.id} field={field} onDragStart={onDragStart} />)}
+                                                        {group.fields.map(field => <DraggableField key={field.id} field={field} />)}
                                                     </div>
                                                 </AccordionContent>
                                             </AccordionItem>
@@ -1111,7 +1098,7 @@ const EditorPage = () => {
                                 <Button variant="default" size="sm" asChild><Link href="/dashboard/embed"><Save className="mr-2 h-4 w-4" /> Salvar</Link></Button>
                             </div>
                         </header>
-                        <div className="flex-1" ref={reactFlowWrapper} onDrop={onDrop} onDragOver={onDragOver}>
+                        <div className="flex-1">
                             <ReactFlow
                                 nodes={processedNodes}
                                 edges={edges}
@@ -1120,7 +1107,6 @@ const EditorPage = () => {
                                 onConnect={onConnect}
                                 onNodeClick={onNodeClick}
                                 nodeTypes={nodeTypes}
-                                onInit={setReactFlowInstance}
                                 fitView
                                 className="bg-muted/30"
                             >
@@ -1152,6 +1138,14 @@ const EditorPage = () => {
                     </main>
                 </div>
             </div>
+            <DragOverlay>
+                {activeDragId && activeDragId.toString().startsWith('sidebar-') && activeFieldData ? (
+                    <div className="flex items-center gap-3 p-3 rounded-md bg-muted/80 border border-primary/50 shadow-lg">
+                        <activeFieldData.icon className="h-5 w-5 text-muted-foreground" />
+                        <span className="text-sm font-medium">{activeFieldData.name}</span>
+                    </div>
+                ) : null}
+            </DragOverlay>
             <Dialog open={isPreview} onOpenChange={setIsPreview}>
                 <DialogContent className="sm:max-w-[90%] md:max-w-[80%] lg:max-w-[70%] xl:max-w-[60%] h-[85vh] p-0 bg-transparent border-none shadow-none">
                   <div className="w-full h-full bg-background/80 backdrop-blur-lg rounded-xl border border-border/20 flex flex-col">
@@ -1236,7 +1230,7 @@ const EditorPage = () => {
                   </div>
                 </DialogContent>
             </Dialog>
-        </>
+        </DndContext>
     );
 }
 
