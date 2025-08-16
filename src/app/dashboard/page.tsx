@@ -71,12 +71,6 @@ export default function DashboardPage() {
                         <h1 className="text-2xl font-bold font-headline">Visão Geral</h1>
                         <p className="text-sm text-muted-foreground">Relatório e formulários.</p>
                     </div>
-                     <Button asChild size="sm">
-                        <Link href="/dashboard/formulario">
-                            <PlusCircle className="mr-2 h-4 w-4" />
-                            Novo
-                        </Link>
-                    </Button>
                 </header>
                 <div className="mt-6 space-y-4">
                     <MetricCard title="Total de Leads" value="1.289" change="+12.2% último mês" icon={UsersRound} />
