@@ -73,21 +73,107 @@ const allColumns = {
 };
 
 
+const leadsData = [
+    { 
+        name: 'Ana Paula', 
+        email: 'ana@email.com', 
+        originPage: 'simula.funil.com', 
+        sentAt: '27/07/2025 11:13',
+        phone: '11 98765-4321',
+        job: 'Designer de Produto',
+        message: 'Gostaria de saber mais sobre os planos e integrações disponíveis. A plataforma parece incrível!',
+        visitorType: 'Recorrente',
+        browserOs: 'Chrome no macOS',
+        timeOnPage: '2m 34s',
+        formId: 'Form-Principal',
+    },
+    { 
+        name: 'Lucas Bento', 
+        email: 'lucas@gmail.com', 
+        originPage: '/blog/ebook', 
+        sentAt: '27/07/2025 10:59',
+        phone: '21 99999-8888',
+        job: 'Desenvolvedor Full-Stack',
+        message: 'Olá, estou interessado em usar a API de vocês. Onde posso encontrar a documentação?',
+        visitorType: 'Novo',
+        browserOs: 'Firefox no Windows',
+        timeOnPage: '5m 12s',
+        formId: 'Form-Contato-Blog',
+    },
+    { 
+        name: 'Camila L.', 
+        email: 'camila@dominio.com', 
+        originPage: '/quiz?utm=facebook', 
+        sentAt: '26/07/2025 21:40',
+        phone: '31 91234-5678',
+        job: 'Gerente de Marketing',
+        message: 'Adorei o quiz! Gostaria de uma demonstração para entender como posso aplicar isso na minha empresa.',
+        visitorType: 'Novo',
+        browserOs: 'Safari no iOS',
+        timeOnPage: '1m 45s',
+        formId: 'Quiz-Funil-01',
+    },
+];
+
+
+const InsightDetail = ({ lead }) => {
+    const details = [
+        { label: "Nome", value: lead.name },
+        { label: "Email", value: lead.email },
+        { label: "Telefone", value: lead.phone },
+        { label: "Cargo", value: lead.job },
+        { label: "Página de Origem", value: lead.originPage },
+        { label: "Data de Envio", value: lead.sentAt },
+        { label: "Tipo de Visitante", value: lead.visitorType, badge: true },
+        { label: "Sistema e Navegador", value: lead.browserOs },
+        { label: "Tempo na Página", value: lead.timeOnPage },
+        { label: "ID do Formulário", value: lead.formId },
+    ].filter(item => item.value);
+
+    return (
+        <div className="bg-muted/30 p-4">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Insights Detalhados</CardTitle>
+                    <CardDescription>Todas as informações capturadas para este lead.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6 text-sm">
+                        {details.map(item => (
+                            <div key={item.label}>
+                                <p className="font-semibold text-muted-foreground">{item.label}</p>
+                                {item.badge ? (
+                                    <Badge variant="outline" className="mt-1">{item.value}</Badge>
+                                ) : (
+                                    <p className="text-foreground">{item.value}</p>
+                                )}
+                            </div>
+                        ))}
+                         {lead.message && (
+                            <div className="md:col-span-2 lg:col-span-3">
+                                <p className="font-semibold text-muted-foreground">Mensagem</p>
+                                <p className="text-foreground bg-muted/50 p-3 rounded-md mt-1 whitespace-pre-wrap">{lead.message}</p>
+                            </div>
+                        )}
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+    );
+};
+
+
 export default function LeadsPage() {
     const isMobile = useIsMobile();
+    const [selectedLead, setSelectedLead] = React.useState(null);
     const [columnVisibility, setColumnVisibility] = React.useState(
       Object.values(allColumns).flat().reduce((acc, col) => ({ 
         ...acc, 
-        // Default visibility settings
         [col.id]: ['name', 'email', 'originPage'].includes(col.id) 
       }), { sentAt: true })
     );
 
-    const leads = [
-        { name: 'Ana Paula', email: 'ana@email.com', originPage: 'simula.funil.com', sentAt: '27/07/2025 11:13' },
-        { name: 'Lucas Bento', email: 'lucas@gmail.com', originPage: '/blog/ebook', sentAt: '27/07/2025 10:59' },
-        { name: 'Camila L.', email: 'camila@dominio.com', originPage: '/quiz?utm=facebook', sentAt: '26/07/2025 21:40' },
-    ];
+    const leads = leadsData;
     
     const visibleColumns = React.useMemo(() => {
         return Object.values(allColumns).flat().filter(col => columnVisibility[col.id]);
@@ -197,14 +283,26 @@ export default function LeadsPage() {
                             </TableHeader>
                             <TableBody>
                                 {leads.map((lead) => (
-                                    <TableRow key={lead.email} className="cursor-pointer hover:bg-muted/40">
-                                        {visibleColumns.map((column) => (
-                                            <TableCell key={column.id} className="font-medium">
-                                                {lead[column.id] || '–'}
-                                            </TableCell>
-                                        ))}
-                                         <TableCell>{lead.sentAt}</TableCell>
-                                    </TableRow>
+                                    <React.Fragment key={lead.email}>
+                                        <TableRow 
+                                            className="cursor-pointer hover:bg-muted/40"
+                                            onClick={() => setSelectedLead(selectedLead?.email === lead.email ? null : lead)}
+                                        >
+                                            {visibleColumns.map((column) => (
+                                                <TableCell key={column.id} className="font-medium">
+                                                    {lead[column.id] || '–'}
+                                                </TableCell>
+                                            ))}
+                                             <TableCell>{lead.sentAt}</TableCell>
+                                        </TableRow>
+                                        {selectedLead?.email === lead.email && (
+                                            <TableRow className="bg-muted/20 hover:bg-muted/20">
+                                                <TableCell colSpan={visibleColumns.length + 1} className="p-0">
+                                                   <InsightDetail lead={selectedLead} />
+                                                </TableCell>
+                                            </TableRow>
+                                        )}
+                                    </React.Fragment>
                                 ))}
                             </TableBody>
                         </Table>
