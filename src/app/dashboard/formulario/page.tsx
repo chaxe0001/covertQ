@@ -7,8 +7,32 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Save } from 'lucide-react';
 import Link from 'next/link';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function FormularioPage() {
+  const isMobile = useIsMobile();
+
+  if (isMobile) {
+    return (
+      <div className="flex flex-col items-center justify-center h-screen text-center p-4">
+        <Card className="max-w-md">
+          <CardHeader>
+            <CardTitle>Função Indisponível</CardTitle>
+            <CardDescription>A criação de novos formulários não está disponível em dispositivos móveis. Por favor, acesse em um desktop.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild>
+              <Link href="/dashboard">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Voltar ao Dashboard
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="p-4 sm:p-8">
       <header className="flex items-center justify-between pb-4 border-b border-border/20">
@@ -52,5 +76,3 @@ export default function FormularioPage() {
     </div>
   );
 }
-
-    

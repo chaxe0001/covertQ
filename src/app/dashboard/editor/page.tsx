@@ -91,7 +91,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Slider } from '@/components/ui/slider';
-import { useSidebar } from '@/components/ui/sidebar';
 import { Switch } from '@/components/ui/switch';
 import { cloneDeep } from 'lodash';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -115,6 +114,7 @@ import ReactFlow, {
     useEdgesState,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 
 const initialFieldGroups = [
@@ -778,17 +778,16 @@ const EditorPage = () => {
         const newNodes = [...nodes, newNode];
         setNodes(newNodes);
 
-        // Auto-connect
-        const newEdges = [];
-        for (let i = 0; i < newNodes.length - 1; i++) {
-            newEdges.push({
-                id: `e-${newNodes[i].id}-${newNodes[i+1].id}`,
-                source: newNodes[i].id,
-                target: newNodes[i+1].id,
+        // Auto-connect to the previous last node if it exists
+        if (lastNode) {
+            const newEdge = {
+                id: `e-${lastNode.id}-${newNode.id}`,
+                source: lastNode.id,
+                target: newNode.id,
                 type: 'smoothstep'
-            });
+            };
+            setEdges((eds) => addEdge(newEdge, eds));
         }
-        setEdges(newEdges);
     }, [nodes, setNodes, setEdges]);
     
     const deleteNode = useCallback((nodeId: string) => {
@@ -832,15 +831,15 @@ const EditorPage = () => {
             if (!reactFlowBounds) return;
 
             const position = reactFlowInstance.screenToFlowPosition({
-                x: event.clientX,
-                y: event.clientY,
+                x: event.clientX - reactFlowBounds.left,
+                y: event.clientY - reactFlowBounds.top,
             });
             
             const targetNode = nodes.find(node => 
                 position.x >= node.position.x &&
                 position.x <= node.position.x + (node.width ?? 400) &&
                 position.y >= node.position.y &&
-                position.y <= node.position.y + (node.height ?? 600) // Increased height to be safe
+                position.y <= node.position.y + (node.height ?? 800)
             );
 
             if (targetNode) {
@@ -911,7 +910,17 @@ const EditorPage = () => {
     const currentStyles = selectedNode ? selectedNode.data.styles : defaultStyles;
     const content = selectedNode ? selectedNode.data.content : defaultContent;
     
-
+    const nodeTypes = useMemo(() => ({
+        formNode: (props) => (
+            <FormCard {...props} data={{
+                ...props.data, 
+                onSelectField: (fieldId) => onSelectField(props.id, fieldId),
+                onFieldChange: (fields) => onFieldChange(props.id, fields),
+                onDeleteNode: deleteNode,
+            }} />
+        )
+    }), [onSelectField, onFieldChange, deleteNode]);
+    
     const handleNodeOrderChange = useCallback((event) => {
         const { active, over } = event;
         if (active.id !== over?.id) {
@@ -928,11 +937,13 @@ const EditorPage = () => {
 
             // Re-create edges based on new order
             const newEdges = [];
-            for (let i = 0; i < newSortedNodes.length - 1; i++) {
-                newEdges.push({
-                    id: `e-${newSortedNodes[i].id}-${newSortedNodes[i+1].id}`,
-                    source: newSortedNodes[i].id,
-                    target: newSortedNodes[i+1].id,
+            for (let i = 0; i < updatedNodes.length - 1; i++) {
+                 // Check if an edge between these nodes already exists to preserve its properties
+                const existingEdge = edges.find(e => e.source === updatedNodes[i].id && e.target === updatedNodes[i+1].id);
+                newEdges.push(existingEdge || {
+                    id: `e-${updatedNodes[i].id}-${updatedNodes[i+1].id}`,
+                    source: updatedNodes[i].id,
+                    target: updatedNodes[i+1].id,
                     type: 'smoothstep'
                 });
             }
@@ -942,18 +953,7 @@ const EditorPage = () => {
             // Fit view after state update
             setTimeout(() => reactFlowInstance?.fitView(), 100);
         }
-    }, [sortedNodesForPreview, setNodes, setEdges, reactFlowInstance]);
-    
-     const nodeTypes = useMemo(() => ({
-        formNode: (props) => (
-            <FormCard {...props} data={{
-                ...props.data, 
-                onSelectField: (fieldId) => onSelectField(props.id, fieldId),
-                onFieldChange: (fields) => onFieldChange(props.id, fields),
-                onDeleteNode: deleteNode,
-            }} />
-        )
-    }), [onSelectField, onFieldChange, deleteNode]);
+    }, [sortedNodesForPreview, setNodes, setEdges, reactFlowInstance, edges]);
     
     const processedNodes = useMemo(() => {
         return nodes.map(node => ({
@@ -1250,23 +1250,30 @@ const EditorPage = () => {
 }
 
 function EditorPageWrapper(props) {
-    const { isMobile } = useSidebar();
+    const isMobile = useIsMobile();
   
     if (isMobile === undefined) {
-        return null;
+        return null; // ou um loader
     }
     
     return (
         <div className='h-screen flex flex-col overflow-hidden'>
             {isMobile ? (
-                <div className="p-4 text-center">
-                    <p className="mb-4">O editor de formulários não está disponível em dispositivos móveis.</p>
-                    <Button asChild>
-                        <Link href="/dashboard">
-                            <ArrowLeft className="mr-2 h-4 w-4" />
-                            Voltar para o Dashboard
-                        </Link>
-                    </Button>
+                <div className="flex flex-col items-center justify-center h-full text-center p-4">
+                    <Card className="max-w-md">
+                        <CardHeader>
+                            <CardTitle>Editor Indisponível</CardTitle>
+                            <CardDescription>O editor de formulários não está otimizado para dispositivos móveis. Por favor, acesse em um desktop.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <Button asChild>
+                                <Link href="/dashboard">
+                                    <ArrowLeft className="mr-2 h-4 w-4" />
+                                    Voltar ao Dashboard
+                                </Link>
+                            </Button>
+                        </CardContent>
+                    </Card>
                 </div>
             ) : (
                 <ReactFlowProvider>

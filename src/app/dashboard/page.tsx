@@ -222,12 +222,14 @@ export default function DashboardPage() {
                         <h2 className="text-2xl font-bold font-headline">Meus Formulários</h2>
                         <p className="text-muted-foreground">Gerencie e visualize todos os seus formulários.</p>
                     </div>
-                     <Button asChild>
-                        <Link href="/dashboard/formulario">
-                            <PlusCircle className="mr-2 h-4 w-4" />
-                            Novo Formulário
-                        </Link>
-                    </Button>
+                     {!isMobile && (
+                        <Button asChild>
+                            <Link href="/dashboard/formulario">
+                                <PlusCircle className="mr-2 h-4 w-4" />
+                                Novo Formulário
+                            </Link>
+                        </Button>
+                     )}
                 </header>
 
                 <div className="mt-2">
@@ -258,15 +260,19 @@ export default function DashboardPage() {
                                                 <Button variant="outline" size="sm" asChild>
                                                     <Link href="/dashboard/leads">Ver Leads</Link>
                                                 </Button>
-                                                 <Button variant="outline" size="sm" asChild>
-                                                    <Link href="/dashboard/editor">Editar</Link>
-                                                </Button>
-                                                <Button variant="outline" size="sm" asChild>
-                                                    <Link href="/dashboard/embed">
-                                                        <Code className="mr-2 h-4 w-4" />
-                                                        Script
-                                                    </Link>
-                                                </Button>
+                                                {!isMobile && (
+                                                    <>
+                                                        <Button variant="outline" size="sm" asChild>
+                                                            <Link href="/dashboard/editor">Editar</Link>
+                                                        </Button>
+                                                        <Button variant="outline" size="sm" asChild>
+                                                            <Link href="/dashboard/embed">
+                                                                <Code className="mr-2 h-4 w-4" />
+                                                                Script
+                                                            </Link>
+                                                        </Button>
+                                                    </>
+                                                )}
                                             </TableCell>
                                         </TableRow>
                                     ))}
@@ -280,5 +286,3 @@ export default function DashboardPage() {
         </div>
     );
 }
-
-    
