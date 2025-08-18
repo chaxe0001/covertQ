@@ -456,14 +456,16 @@ const FormCard = ({
         >
             <Handle type="target" position={Position.Left} className="!bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
             <Handle type="source" position={Position.Right} className="!bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
-            <Button
-                variant="destructive"
-                size="icon"
-                className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 rounded-full z-10"
-                onClick={(e) => { e.stopPropagation(); onDeleteNode(nodeId); }}
-            >
-                <Trash2 className="h-4 w-4" />
-            </Button>
+            { onDeleteNode && (
+                <Button
+                    variant="destructive"
+                    size="icon"
+                    className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 rounded-full z-10"
+                    onClick={(e) => { e.stopPropagation(); onDeleteNode(nodeId); }}
+                >
+                    <Trash2 className="h-4 w-4" />
+                </Button>
+            )}
             
             <CardHeader className={cn("text-center pt-8 pb-8", headerAlignment)}>
                 <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: `${styles.titleSize}px`, fontWeight: 'bold' }}>{content.title.toUpperCase()}</CardTitle>
@@ -842,15 +844,16 @@ function EditorPage() {
             const activeNode = nodes.find(n => n.data.formPages[n.data.currentPageIndex].fields.some(f => f.id === active.id));
             if (!activeNode || !over.id) return;
             
-            const overNode = nodes.find(n => n.data.formPages[n.data.currentPageIndex].fields.some(f => f.id === over.id));
-            if (!overNode || activeNode.id !== overNode.id) return; // Ensure sorting within the same node
+            const overNodeId = over.id.toString();
+            const overNode = nodes.find(n => n.id === overNodeId);
+            if (!overNode) return;
 
             const formFields = activeNode.data.formPages[activeNode.data.currentPageIndex].fields;
             const oldIndex = formFields.findIndex(f => f.id === active.id);
             const newIndex = formFields.findIndex(f => f.id === over.id);
 
-            if (oldIndex !== -1 && newIndex !== -1) {
-                onFieldChange(activeNode.id, arrayMove(formFields, oldIndex, newIndex));
+            if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
+                 onFieldChange(activeNode.id, arrayMove(formFields, oldIndex, newIndex));
             }
         }
     }, [nodes, onFieldChange, setNodes]);
@@ -1165,29 +1168,33 @@ function EditorPage() {
                             </DialogClose>
                        </div>
                     </header>
-                    <div className="flex-1 min-h-0 flex items-center justify-center p-4">
+                    <div className="flex-1 min-h-0 flex items-center justify-center p-4 bg-[radial-gradient(var(--muted-foreground)_1px,transparent_1px)] [background-size:32px_32px]">
                        <div
                         className={cn(
-                            'w-full h-full transition-all duration-300',
-                            previewMode === 'desktop' && 'bg-black/50 p-4 rounded-lg',
+                            'w-full h-full transition-all duration-300 flex items-center justify-center',
                             previewMode === 'mobile' && 'max-w-sm mx-auto'
                         )}
                         >
                         {previewMode === 'desktop' ? (
-                            <div className="h-full w-full bg-black/80 rounded-md border border-border/20 shadow-2xl flex flex-col">
-                                <div className="flex items-center gap-2 p-3 border-b border-border/20 shrink-0">
+                            <div className="h-full w-full bg-background/80 rounded-md border border-border/20 shadow-2xl flex flex-col">
+                                <div className="flex items-center gap-2 p-3 border-b border-border/20 shrink-0 bg-muted/50">
                                     <div className="w-3 h-3 bg-red-500 rounded-full"></div>
                                     <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
                                     <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                                 </div>
-                                <div className="flex-1 overflow-y-auto p-4">
+                                <div className="flex-1 overflow-y-auto p-8 bg-muted/10">
                                      <div className={cn("mx-auto space-y-4", 'max-w-xl')}>
                                         {sortedNodesForPreview.length > 0 ? (
                                            sortedNodesForPreview.map((node, index) => (
                                              <div key={node.id} className="first:pt-0 last:pb-0">
                                                 <FormCard 
                                                   nodeId={node.id} 
-                                                  data={{...node.data, isLast: index === sortedNodesForPreview.length - 1}}
+                                                  data={{
+                                                    ...node.data,
+                                                    onSelectField: () => {},
+                                                    onFieldChange: () => {}, 
+                                                    isLast: index === sortedNodesForPreview.length - 1
+                                                  }}
                                                 />
                                                 {index < sortedNodesForPreview.length - 1 && (
                                                   <div className="flex justify-center"><ArrowDown className="h-8 w-8 text-muted-foreground my-4" /></div>
@@ -1199,15 +1206,20 @@ function EditorPage() {
                                 </div>
                             </div>
                         ) : (
-                           <div className="bg-black border-8 border-black rounded-[40px] shadow-2xl h-full w-full overflow-hidden">
+                           <div className="bg-black border-8 border-gray-800 rounded-[40px] shadow-2xl h-full w-full overflow-hidden">
                                 <div className="h-full w-full bg-background rounded-[32px] overflow-y-auto">
-                                    <div className="p-4 space-y-4">
+                                    <div className="p-2 space-y-4">
                                          {sortedNodesForPreview.length > 0 ? (
                                            sortedNodesForPreview.map((node, index) => (
                                              <div key={node.id} className="first:pt-0 last:pb-0">
                                                 <FormCard 
                                                   nodeId={node.id} 
-                                                  data={{...node.data, isLast: index === sortedNodesForPreview.length - 1}}
+                                                  data={{
+                                                    ...node.data, 
+                                                    onSelectField: () => {},
+                                                    onFieldChange: () => {},
+                                                    isLast: index === sortedNodesForPreview.length - 1
+                                                  }}
                                                 />
                                                 {index < sortedNodesForPreview.length - 1 && (
                                                   <div className="flex justify-center"><ArrowDown className="h-8 w-8 text-muted-foreground my-4" /></div>
@@ -1220,11 +1232,6 @@ function EditorPage() {
                             </div>
                         )}
                         </div>
-                    </div>
-                    <div className="flex justify-end gap-2 p-4 border-t border-border/20 shrink-0">
-                      <DialogClose asChild>
-                        <Button variant="outline">Fechar</Button>
-                      </DialogClose>
                     </div>
                   </div>
                 </DialogContent>
