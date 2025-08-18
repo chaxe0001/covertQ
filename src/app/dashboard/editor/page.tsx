@@ -56,6 +56,9 @@ import {
   MapPin,
   ArrowRight,
   Minus,
+  ZoomIn,
+  ZoomOut,
+  RotateCcw,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -624,6 +627,7 @@ function EditorPage() {
     const [fieldSearch, setFieldSearch] = useState('');
     const [previewMode, setPreviewMode] = useState('desktop');
     const [activeDragId, setActiveDragId] = useState<string | null>(null);
+    const [zoomLevel, setZoomLevel] = useState(1);
     
     const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
 
@@ -703,7 +707,7 @@ function EditorPage() {
         
         const isSidebarField = active.id.toString().startsWith('sidebar-');
         
-        if (isSidebarField && over.id) {
+        if (isSidebarField) {
             const targetStageId = over.id.toString();
             const fieldData = active.data.current;
 
@@ -721,17 +725,15 @@ function EditorPage() {
                 );
                 setSelectedStageId(targetStageId);
             }
-        } else if (!isSidebarField && over.id) {
+        } else { // This is for reordering
             const activeStage = stages.find(s => s.fields.some(f => f.id === active.id));
-            const overStage = stages.find(s => s.fields.some(f => f.id === over.id) || s.id === over.id);
-
-            if (activeStage && overStage && activeStage.id === overStage.id) {
-                const formFields = activeStage.fields;
-                const oldIndex = formFields.findIndex(f => f.id === active.id);
-                const newIndex = formFields.findIndex(f => f.id === over.id);
+            
+            if (activeStage) {
+                const oldIndex = activeStage.fields.findIndex(f => f.id === active.id);
+                const newIndex = activeStage.fields.findIndex(f => f.id === over.id);
 
                 if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
-                    onFieldChange(activeStage.id, arrayMove(formFields, oldIndex, newIndex));
+                    onFieldChange(activeStage.id, arrayMove(activeStage.fields, oldIndex, newIndex));
                 }
             }
         }
@@ -929,13 +931,18 @@ function EditorPage() {
                                 </div>
                             </div>
                             <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-1 rounded-lg bg-muted p-1">
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setZoomLevel(z => Math.max(0.2, z - 0.1))}><ZoomOut className="h-4 w-4"/></Button>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setZoomLevel(1)}><RotateCcw className="h-4 w-4"/></Button>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setZoomLevel(z => Math.min(2, z + 0.1))}><ZoomIn className="h-4 w-4"/></Button>
+                                </div>
                                 <Button variant="outline" size="sm" onClick={addStage}><PlusCircle className="mr-2 h-4 w-4" /> Nova Etapa</Button>
                                 <Button variant="outline" size="sm" onClick={() => setIsPreview(true)}><Eye className="mr-2 h-4 w-4" /> Visualizar</Button>
                                 <Button variant="default" size="sm" asChild><Link href="/dashboard/embed"><Save className="mr-2 h-4 w-4" /> Salvar</Link></Button>
                             </div>
                         </header>
-                        <div className="flex-1 w-full overflow-x-auto overflow-y-hidden p-8">
-                           <div className="flex items-start gap-8 h-full">
+                        <div className="flex-1 w-full overflow-auto p-8">
+                           <div className="flex items-start gap-8 h-full transition-transform duration-300" style={{ transform: `scale(${zoomLevel})`}}>
                                 {stages.map((stage, index) => (
                                     <React.Fragment key={stage.id}>
                                         <FormCard 
