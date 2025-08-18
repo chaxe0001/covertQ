@@ -830,8 +830,11 @@ function EditorPage() {
 
         if (!over) return;
         
-        // Scenario 1: Dragging a new field from the sidebar
-        if (active.id.toString().startsWith('sidebar-')) {
+        const isSidebarField = active.id.toString().startsWith('sidebar-');
+        const isFormField = !isSidebarField;
+        
+        // Scenario 1: Dragging a new field from the sidebar onto a form node
+        if (isSidebarField && over) {
             const targetNodeId = over.id.toString();
             const fieldData = active.data.current;
 
@@ -852,13 +855,11 @@ function EditorPage() {
                 );
                 setSelectedNodeId(targetNodeId);
             }
-        } else { // Scenario 2: Sorting existing fields
+        } 
+        // Scenario 2: Sorting existing fields within a form node
+        else if (isFormField) {
             const activeNode = nodes.find(n => n.data.formPages[n.data.currentPageIndex].fields.some(f => f.id === active.id));
             if (!activeNode || !over.id) return;
-            
-            const overNodeId = over.id.toString();
-            const overNode = nodes.find(n => n.id === overNodeId);
-            if (!overNode) return;
 
             const formFields = activeNode.data.formPages[activeNode.data.currentPageIndex].fields;
             const oldIndex = formFields.findIndex(f => f.id === active.id);
@@ -1261,3 +1262,5 @@ export default function EditorPageWrapper() {
         </div>
     )
 }
+
+    
