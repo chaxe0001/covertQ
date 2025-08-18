@@ -55,6 +55,7 @@ import {
   Search,
   MapPin,
   ArrowRight,
+  Minus,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -722,7 +723,7 @@ function EditorPage() {
             }
         } else if (!isSidebarField && over.id) {
             const activeStage = stages.find(s => s.fields.some(f => f.id === active.id));
-            const overStage = stages.find(s => s.fields.some(f => f.id === over.id));
+            const overStage = stages.find(s => s.fields.some(f => f.id === over.id) || s.id === over.id);
 
             if (activeStage && overStage && activeStage.id === overStage.id) {
                 const formFields = activeStage.fields;
@@ -758,12 +759,14 @@ function EditorPage() {
 
     const handleStyleChange = useCallback((key, value) => {
         if (!selectedStageId || !selectedStage) return;
-        updateStageData(selectedStageId, { styles: { ...selectedStage.data.styles, [key]: value } });
+        const newStyles = { ...selectedStage.styles, [key]: value };
+        updateStageData(selectedStageId, { styles: newStyles });
     }, [selectedStageId, selectedStage, updateStageData]);
 
     const handleContentChange = useCallback((key, value) => {
         if (!selectedStageId || !selectedStage) return;
-        updateStageData(selectedStageId, { content: { ...selectedStage.data.content, [key]: value } });
+        const newContent = { ...selectedStage.content, [key]: value };
+        updateStageData(selectedStageId, { content: newContent });
     }, [selectedStageId, selectedStage, updateStageData]);
     
     const currentStyles = selectedStage ? selectedStage.styles : defaultStyles;
