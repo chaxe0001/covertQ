@@ -81,7 +81,7 @@ import {
 } from "@/components/ui/dialog"
 import { cn } from '@/lib/utils';
 import { DndContext, useDraggable, closestCenter, DragEndEvent, PointerSensor, useSensor, useSensors, DragOverlay, useDroppable } from '@dnd-kit/core';
-import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
+import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove, horizontalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -393,7 +393,9 @@ const FormCard = ({
     onSelectStage,
     onDeleteStage,
     onFieldChange,
-    onSelectField
+    onSelectField,
+    listeners,
+    attributes,
 }) => {
     const { setNodeRef, isOver } = useDroppable({ id: stage.id });
     
@@ -428,6 +430,7 @@ const FormCard = ({
             )} 
             onClick={() => onSelectStage(stage.id, null)}
         >
+            <div {...attributes} {...listeners} className="absolute inset-x-0 top-0 h-16 cursor-grab"></div>
             <Button
                 variant="destructive"
                 size="icon"
@@ -475,6 +478,27 @@ const FormCard = ({
                 </CardFooter>
                 )}
             </div>
+        </div>
+    );
+};
+
+const SortableFormCard = (props) => {
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+    } = useSortable({ id: props.stage.id });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+    };
+
+    return (
+        <div ref={setNodeRef} style={style}>
+            <FormCard {...props} attributes={attributes} listeners={listeners} />
         </div>
     );
 };
@@ -702,42 +726,57 @@ function EditorPage() {
     const handleDragEnd = useCallback((event: DragEndEvent) => {
         setActiveDragId(null);
         const { active, over } = event;
-
+    
         if (!over) return;
-        
-        const isSidebarField = active.id.toString().startsWith('sidebar-');
-        
-        if (isSidebarField) {
-            const targetStageId = over.id.toString();
+    
+        const activeId = active.id.toString();
+        const overId = over.id.toString();
+    
+        // Case 1: Dragging a new field from the sidebar
+        if (activeId.startsWith('sidebar-')) {
             const fieldData = active.data.current;
-
-            if (fieldData && stages.some(s => s.id === targetStageId)) {
+            const targetStage = stages.find(s => s.id === overId);
+    
+            if (fieldData && targetStage) {
                 const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
-                
                 setStages(currentStages =>
                     currentStages.map(stage => {
-                        if (stage.id === targetStageId) {
-                            const newFields = [...(stage.fields || []), newField];
-                            return { ...stage, fields: newFields, selectedFieldId: newField.id };
+                        if (stage.id === overId) {
+                            return { ...stage, fields: [...stage.fields, newField], selectedFieldId: newField.id };
                         }
                         return stage;
                     })
                 );
-                setSelectedStageId(targetStageId);
+                setSelectedStageId(overId);
             }
-        } else { // This is for reordering
-            const activeStage = stages.find(s => s.fields.some(f => f.id === active.id));
-            
-            if (activeStage) {
-                const oldIndex = activeStage.fields.findIndex(f => f.id === active.id);
-                const newIndex = activeStage.fields.findIndex(f => f.id === over.id);
-
-                if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
-                    onFieldChange(activeStage.id, arrayMove(activeStage.fields, oldIndex, newIndex));
-                }
-            }
+            return;
         }
-    }, [stages, onFieldChange, setStages]);
+    
+        // Case 2: Reordering stages
+        const isStageDrag = activeId.startsWith('stage-') && overId.startsWith('stage-');
+        if (isStageDrag && activeId !== overId) {
+            const oldIndex = stages.findIndex(s => s.id === activeId);
+            const newIndex = stages.findIndex(s => s.id === overId);
+            if (oldIndex !== -1 && newIndex !== -1) {
+                setStages(stages => arrayMove(stages, oldIndex, newIndex));
+            }
+            return;
+        }
+
+        // Case 3: Reordering fields within a stage
+        const activeStage = stages.find(s => s.fields.some(f => f.id === activeId));
+        const overStage = stages.find(s => s.fields.some(f => f.id === overId));
+
+        if (activeStage && overStage && activeStage.id === overStage.id) {
+             const oldIndex = activeStage.fields.findIndex(f => f.id === activeId);
+             const newIndex = activeStage.fields.findIndex(f => f.id === overId);
+ 
+             if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
+                 onFieldChange(activeStage.id, arrayMove(activeStage.fields, oldIndex, newIndex));
+             }
+        }
+
+    }, [stages, onFieldChange]);
 
 
     const onSelectStage = useCallback((stageId, fieldId) => {
@@ -943,24 +982,26 @@ function EditorPage() {
                         </header>
                         <div className="flex-1 w-full overflow-auto p-8">
                            <div className="flex items-start gap-8 h-full transition-transform duration-300" style={{ transform: `scale(${zoomLevel})`}}>
-                                {stages.map((stage, index) => (
-                                    <React.Fragment key={stage.id}>
-                                        <FormCard 
-                                            stage={stage}
-                                            isSelected={stage.id === selectedStageId}
-                                            isLast={index === stages.length - 1}
-                                            onSelectStage={onSelectStage}
-                                            onDeleteStage={deleteStage}
-                                            onFieldChange={onFieldChange}
-                                            onSelectField={onSelectField}
-                                        />
-                                        {index < stages.length - 1 && (
-                                            <div className="flex items-center h-full pt-48">
-                                                <ArrowRight className="w-10 h-10 text-muted-foreground" />
-                                            </div>
-                                        )}
-                                    </React.Fragment>
-                                ))}
+                                <SortableContext items={stages.map(s => s.id)} strategy={horizontalListSortingStrategy}>
+                                    {stages.map((stage, index) => (
+                                        <React.Fragment key={stage.id}>
+                                            <SortableFormCard 
+                                                stage={stage}
+                                                isSelected={stage.id === selectedStageId}
+                                                isLast={index === stages.length - 1}
+                                                onSelectStage={onSelectStage}
+                                                onDeleteStage={deleteStage}
+                                                onFieldChange={onFieldChange}
+                                                onSelectField={onSelectField}
+                                            />
+                                            {index < stages.length - 1 && (
+                                                <div className="flex items-center h-full pt-48">
+                                                    <ArrowRight className="w-10 h-10 text-muted-foreground" />
+                                                </div>
+                                            )}
+                                        </React.Fragment>
+                                    ))}
+                                </SortableContext>
                            </div>
                         </div>
                     </main>
@@ -1021,6 +1062,8 @@ function EditorPage() {
                                                   onDeleteStage={() => {}}
                                                   onFieldChange={() => {}}
                                                   onSelectField={() => {}}
+                                                  attributes={{}}
+                                                  listeners={{}}
                                                 />
                                                 {index < stages.length - 1 && (
                                                   <div className="flex items-center h-full pt-48"><ArrowRight className="w-10 h-10 text-muted-foreground" /></div>
@@ -1046,6 +1089,8 @@ function EditorPage() {
                                                   onDeleteStage={() => {}}
                                                   onFieldChange={() => {}}
                                                   onSelectField={() => {}}
+                                                  attributes={{}}
+                                                  listeners={{}}
                                                 />
                                                 {index < stages.length - 1 && (
                                                   <div className="flex justify-center"><ArrowDown className="h-8 w-8 text-muted-foreground my-4" /></div>
