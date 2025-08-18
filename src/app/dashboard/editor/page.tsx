@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   ArrowLeft,
   Save,
@@ -29,8 +29,6 @@ import {
   Ban,
   Palette,
   Type,
-  Maximize,
-  LayoutPanelLeft,
   PenSquare,
   Trash2,
   AlignLeft,
@@ -54,13 +52,9 @@ import {
   FileText,
   Briefcase,
   Columns,
-  Sparkles,
-  MousePointerClick,
-  Settings2,
-  Minus,
   Search,
   MapPin,
-  GripVertical,
+  ArrowRight,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -91,25 +85,9 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Slider } from '@/components/ui/slider';
-import { Switch } from '@/components/ui/switch';
 import { cloneDeep } from 'lodash';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Badge } from '@/components/ui/badge';
-import ReactFlow, {
-    Controls,
-    Background,
-    Handle,
-    Position,
-    Node,
-    Edge,
-    ReactFlowProvider,
-    useNodesState,
-    useEdgesState,
-    addEdge,
-    ReactFlowInstance,
-    Connection,
-} from 'reactflow';
-import 'reactflow/dist/style.css';
 
 
 const initialFieldGroups = [
@@ -183,15 +161,10 @@ const initialFieldGroups = [
 ];
 
 const DraggableField = ({ field }) => {
-    const { attributes, listeners, setNodeRef, transform } = useDraggable({
+    const { attributes, listeners, setNodeRef } = useDraggable({
         id: `sidebar-${field.id}`,
         data: field,
     });
-
-    const style = transform ? {
-        transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
-        zIndex: 100, 
-    } : undefined;
 
     return (
         <TooltipProvider>
@@ -199,7 +172,6 @@ const DraggableField = ({ field }) => {
                 <TooltipTrigger asChild>
                     <div
                         ref={setNodeRef}
-                        style={style}
                         {...listeners}
                         {...attributes}
                         className="flex items-center gap-3 p-3 rounded-md bg-muted/50 cursor-grab active:cursor-grabbing border border-transparent hover:border-primary/50 transition-colors"
@@ -359,7 +331,7 @@ const FormFieldComponent = ({ field, styles }) => {
     }
 };
 
-const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) => {
+const SortableFormField = ({ stageId, field, onRemove, styles, onSelect, isSelected }) => {
   const {
     attributes,
     listeners,
@@ -380,7 +352,7 @@ const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) =>
       className="relative group mb-4"
       onClick={(e) => {
         e.stopPropagation();
-        onSelect(field.id);
+        onSelect(stageId, field.id);
       }}
     >
       <div
@@ -400,7 +372,7 @@ const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) =>
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          onRemove(field.id);
+          onRemove(stageId, field.id);
         }}
       >
         <Trash2 className="h-4 w-4" />
@@ -411,42 +383,26 @@ const SortableFormField = ({ field, onRemove, styles, onSelect, isSelected }) =>
 
 
 const FormCard = ({
-    nodeId,
-    data,
+    stage,
+    isLast,
+    isSelected,
+    onSelectStage,
+    onDeleteStage,
+    onFieldChange,
+    onSelectField
 }) => {
-    const { setNodeRef, isOver } = useDroppable({ id: nodeId });
-    const {
-        formPages,
-        currentPageIndex,
-        styles,
-        content,
-        selectedFieldId,
-        onSelectField,
-        onFieldChange,
-        isLast,
-        onDeleteNode
-    } = data;
+    const { setNodeRef, isOver } = useDroppable({ id: stage.id });
     
-    if (!formPages || !styles || !content) {
-        return <div className="p-4">Carregando...</div>; 
-    }
-    
-    const pageData = formPages[currentPageIndex];
-    if (!pageData) return <div className="p-4">Página não encontrada</div>;
+    const { styles, content, fields = [], selectedFieldId } = stage;
 
-    const formFields = pageData.fields || [];
-
-    const handleRemoveField = (fieldId) => {
-        const newFields = formFields.filter(f => f.id !== fieldId);
-        onFieldChange(nodeId, newFields);
+    const handleRemoveField = (stageId, fieldId) => {
+        const newFields = fields.filter(f => f.id !== fieldId);
+        onFieldChange(stageId, newFields);
     };
     
     const formStyle = {
         backgroundColor: styles.formBgColor,
         fontFamily: styles.bodyFont,
-        padding: `${styles.padding}px`,
-        borderRadius: `${styles.borderRadius}px`,
-        width: '400px'
     };
 
     const headerAlignment = {
@@ -459,61 +415,62 @@ const FormCard = ({
     return (
         <div 
             ref={setNodeRef}
-            style={formStyle} 
+            style={formStyle}
             className={cn(
-                "w-full mx-auto transition-all relative group",
-                isOver && "ring-2 ring-primary ring-offset-2 ring-offset-background"
+                "w-[400px] rounded-lg transition-all relative group flex-shrink-0",
+                isOver && "ring-2 ring-primary ring-offset-2 ring-offset-background",
+                isSelected ? "ring-2 ring-primary/80" : "ring-1 ring-border/20",
+                "bg-card/50"
             )} 
-            onClick={() => onSelectField(nodeId, null)}
+            onClick={() => onSelectStage(stage.id, null)}
         >
-            <Handle type="target" position={Position.Left} className="!bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
-            <Handle type="source" position={Position.Right} className="!bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
-            { onDeleteNode && (
-                <Button
-                    variant="destructive"
-                    size="icon"
-                    className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 rounded-full z-10"
-                    onClick={(e) => { e.stopPropagation(); onDeleteNode(nodeId); }}
-                >
-                    <Trash2 className="h-4 w-4" />
-                </Button>
-            )}
+            <Button
+                variant="destructive"
+                size="icon"
+                className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 rounded-full z-10"
+                onClick={(e) => { e.stopPropagation(); onDeleteStage(stage.id); }}
+            >
+                <Trash2 className="h-4 w-4" />
+            </Button>
             
-            <CardHeader className={cn("text-center pt-8 pb-8", headerAlignment)}>
-                <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: `${styles.titleSize}px`, fontWeight: 'bold' }}>{content.title}</CardTitle>
-                <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor, fontSize: `${styles.descriptionSize}px` }}>
-                  {content.description}
-                </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2 min-h-48">
-                {formFields.length === 0 ? (
-                    <div className="text-center text-muted-foreground py-12 border-2 border-dashed border-border/50 rounded-lg">
-                        <p>Arraste e solte os campos aqui</p>
-                    </div>
-                ) : (
-                    <SortableContext items={formFields.map(f => f.id)} strategy={verticalListSortingStrategy}>
-                        <div className="space-y-4">
-                            {formFields.map(field => (
-                                <SortableFormField 
-                                    key={field.id} 
-                                    field={field} 
-                                    onRemove={handleRemoveField} 
-                                    styles={styles}
-                                    onSelect={(fieldId) => onSelectField(nodeId, fieldId)}
-                                    isSelected={selectedFieldId === field.id}
-                                />
-                            ))}
+            <div className="p-8">
+                <CardHeader className={cn("text-center pt-8 pb-8", headerAlignment)}>
+                    <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: `${styles.titleSize}px`, fontWeight: 'bold' }}>{content.title}</CardTitle>
+                    <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor, fontSize: `${styles.descriptionSize}px` }}>
+                    {content.description}
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-2 min-h-48">
+                    {fields.length === 0 ? (
+                        <div className="text-center text-muted-foreground py-12 border-2 border-dashed border-border/50 rounded-lg">
+                            <p>Arraste e solte os campos aqui</p>
                         </div>
-                    </SortableContext>
+                    ) : (
+                        <SortableContext items={fields.map(f => f.id)} strategy={verticalListSortingStrategy}>
+                            <div className="space-y-4">
+                                {fields.map(field => (
+                                    <SortableFormField 
+                                        key={field.id}
+                                        stageId={stage.id}
+                                        field={field} 
+                                        onRemove={handleRemoveField} 
+                                        styles={styles}
+                                        onSelect={onSelectField}
+                                        isSelected={selectedFieldId === field.id}
+                                    />
+                                ))}
+                            </div>
+                        </SortableContext>
+                    )}
+                </CardContent>
+                {isLast && (
+                <CardFooter className="flex flex-col sm:flex-row items-center gap-2 pt-4">
+                    <Button type="submit" className="w-full h-12 text-lg" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: `${styles.borderRadius}px` }}>
+                        {content.buttonText}
+                    </Button>
+                </CardFooter>
                 )}
-            </CardContent>
-            {isLast && (
-              <CardFooter className="flex flex-col sm:flex-row items-center gap-2 pt-4">
-                <Button type="submit" className="w-full h-12 text-lg" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: `${styles.borderRadius}px` }}>
-                    {content.buttonText}
-                </Button>
-              </CardFooter>
-            )}
+            </div>
         </div>
     );
 };
@@ -546,20 +503,14 @@ const defaultContent = {
     buttonText: 'Garantir minha vaga',
 };
 
-const createNewNodeData = (title: string = 'Nova Etapa', position = { x: 0, y: 0 }) => {
-    const nodeId = `node-${Date.now()}`;
+const createNewStage = (title: string = 'Nova Etapa') => {
+    const stageId = `stage-${Date.now()}`;
     return {
-        id: nodeId,
-        type: 'formNode',
-        position,
-        data: {
-            nodeId,
-            formPages: [{ id: `page-${Date.now()}`, fields: [] }],
-            currentPageIndex: 0,
-            styles: { ...defaultStyles },
-            content: { ...defaultContent, title },
-            selectedFieldId: null,
-        }
+        id: stageId,
+        fields: [],
+        styles: { ...defaultStyles },
+        content: { ...defaultContent, title },
+        selectedFieldId: null,
     };
 };
 
@@ -664,161 +615,80 @@ const StyleControl = ({ label, children, icon: Icon }) => (
     </div>
 );
 
-const SortableNodeItem = ({ node }) => {
-    const {
-        attributes,
-        listeners,
-        setNodeRef,
-        transform,
-        transition,
-    } = useSortable({ id: node.id });
-
-    const style = {
-        transform: CSS.Transform.toString(transform),
-        transition,
-    };
-
-    return (
-        <div ref={setNodeRef} style={style} {...attributes} className="p-2 bg-muted/50 rounded-md">
-            <div className="flex items-center gap-3">
-                <Button variant="ghost" size="icon" {...listeners} className="cursor-grab">
-                    <GripVertical className="h-5 w-5" />
-                </Button>
-                <span className="font-medium flex-1">{node.data.content.title}</span>
-            </div>
-        </div>
-    );
-};
-
-
 function EditorPage() {
     const [isMounted, setIsMounted] = useState(false);
     const [isPreview, setIsPreview] = useState(false);
-    const [nodes, setNodes, onNodesChange] = useNodesState([]);
-    const [edges, setEdges, onEdgesChange] = useEdgesState([]);
-    const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+    const [stages, setStages] = useState([]);
+    const [selectedStageId, setSelectedStageId] = useState<string | null>(null);
     const [fieldSearch, setFieldSearch] = useState('');
     const [previewMode, setPreviewMode] = useState('desktop');
-    const [isOrderingOpen, setIsOrderingOpen] = useState(false);
     const [activeDragId, setActiveDragId] = useState<string | null>(null);
     
-    const onConnect = useCallback((params: Connection | Edge) => setEdges((eds) => addEdge(params, eds)), [setEdges]);
     const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
 
     useEffect(() => {
         setIsMounted(true);
-        if (nodes.length === 0) {
-            const initialNode = createNewNodeData('Etapa Inicial', { x: 250, y: 100 });
-            setNodes([initialNode]);
-            setSelectedNodeId(initialNode.id);
+        if (stages.length === 0) {
+            const initialStage = createNewStage('Etapa Inicial');
+            setStages([initialStage]);
+            setSelectedStageId(initialStage.id);
         }
-    }, [setNodes, nodes.length]);
+    }, [stages.length]);
 
-    const updateNodeData = useCallback((nodeId: string, partialData: any) => {
-        setNodes((nds) =>
-            nds.map((node) =>
-                node.id === nodeId
-                    ? { ...node, data: { ...node.data, ...partialData } }
-                    : node
+    const updateStageData = useCallback((stageId: string, partialData: any) => {
+        setStages((prevStages) =>
+            prevStages.map((stage) =>
+                stage.id === stageId
+                    ? { ...stage, ...partialData }
+                    : stage
             )
         );
-    }, [setNodes]);
+    }, []);
 
-    const updateFieldData = useCallback((nodeId, fieldId, key, value) => {
-        setNodes((nds) =>
-            nds.map((node) => {
-                if (node.id === nodeId) {
-                    const newFormPages = cloneDeep(node.data.formPages);
-                    const page = newFormPages[node.data.currentPageIndex];
-                    if (page) {
-                        const fieldIndex = page.fields.findIndex(f => f.id === fieldId);
-                        if (fieldIndex !== -1) {
-                            page.fields[fieldIndex][key] = value;
-                            return { ...node, data: { ...node.data, formPages: newFormPages } };
+    const updateFieldData = useCallback((stageId, fieldId, key, value) => {
+        setStages((prevStages) =>
+            prevStages.map((stage) => {
+                if (stage.id === stageId) {
+                    const newFields = stage.fields.map(f => {
+                        if (f.id === fieldId) {
+                            return { ...f, [key]: value };
                         }
-                    }
+                        return f;
+                    });
+                    return { ...stage, fields: newFields };
                 }
-                return node;
+                return stage;
             })
         );
-    }, [setNodes]);
+    }, []);
 
-    const sortedNodesForPreview = useMemo(() => {
-      const nodeMap = new Map(nodes.map(n => [n.id, n]));
-      const edgeMap = new Map(edges.map(e => [e.source, e.target]));
-      const inDegree = new Map(nodes.map(n => [n.id, 0]));
-
-      edges.forEach(e => {
-          inDegree.set(e.target, (inDegree.get(e.target) || 0) + 1);
-      });
-
-      const queue = nodes.filter(n => (inDegree.get(n.id) || 0) === 0);
-      const sorted = [];
-      
-      while(queue.length > 0) {
-          const u = queue.shift()!;
-          sorted.push(u);
-          const targetId = edgeMap.get(u.id);
-          if (targetId) {
-              const currentInDegree = (inDegree.get(targetId) || 0) - 1;
-              inDegree.set(targetId, currentInDegree);
-              if (currentInDegree === 0) {
-                  const targetNode = nodeMap.get(targetId);
-                  if (targetNode) queue.push(targetNode);
-              }
-          }
-      }
-      
-      if (sorted.length !== nodes.length) {
-          const unsortedNodes = nodes.filter(n => !sorted.find(sn => sn.id === n.id));
-          return [...sorted, ...unsortedNodes];
-      }
-      return sorted;
-    }, [nodes, edges]);
     
-    const addNode = useCallback(() => {
-        const lastNode = sortedNodesForPreview[sortedNodesForPreview.length - 1];
-        const position = lastNode 
-            ? { x: lastNode.position.x, y: lastNode.position.y + (lastNode.height || 400) + 100 }
-            : { x: 250, y: 100 + (nodes.length * 500) };
-
-        const newNode = createNewNodeData(`Etapa ${nodes.length + 1}`, position);
-        setNodes((currentNodes) => [...currentNodes, newNode]);
-
-        if (lastNode) {
-            const newEdge = {
-                id: `e-${lastNode.id}-${newNode.id}`,
-                source: lastNode.id,
-                target: newNode.id,
-                type: 'smoothstep'
-            };
-            setEdges((eds) => addEdge(newEdge, eds));
+    const addStage = useCallback(() => {
+        const newStage = createNewStage(`Etapa ${stages.length + 1}`);
+        setStages((currentStages) => [...currentStages, newStage]);
+        setSelectedStageId(newStage.id);
+    }, [stages]);
+    
+    const deleteStage = useCallback((stageId: string) => {
+        setStages(sts => sts.filter(s => s.id !== stageId));
+        if (selectedStageId === stageId) {
+            setSelectedStageId(stages.length > 1 ? stages.find(s => s.id !== stageId)?.id ?? null : null);
         }
-    }, [nodes, setNodes, setEdges, sortedNodesForPreview]);
+    }, [stages, selectedStageId]);
     
-    const deleteNode = useCallback((nodeId: string) => {
-        setNodes(nds => nds.filter(n => n.id !== nodeId));
-        setEdges(eds => eds.filter(e => e.source !== nodeId && e.target !== nodeId));
-        if (selectedNodeId === nodeId) {
-            setSelectedNodeId(nodes.length > 1 ? nodes.find(n => n.id !== nodeId)?.id ?? null : null);
-        }
-    }, [nodes, selectedNodeId, setNodes, setEdges]);
+    const onSelectField = useCallback((stageId, fieldId) => {
+        updateStageData(stageId, { selectedFieldId: fieldId });
+        setSelectedStageId(stageId);
+    }, [updateStageData]);
     
-    const onSelectField = useCallback((nodeId, fieldId) => {
-        updateNodeData(nodeId, { selectedFieldId: fieldId });
-        setSelectedNodeId(nodeId);
-    }, [updateNodeData]);
-    
-    const onFieldChange = useCallback((nodeId, newFields) => {
-        setNodes(currentNodes => currentNodes.map(node => {
-            if (node.id === nodeId) {
-                const newFormPages = cloneDeep(node.data.formPages);
-                newFormPages[node.data.currentPageIndex].fields = newFields;
-                return { ...node, data: { ...node.data, formPages: newFormPages } };
+    const onFieldChange = useCallback((stageId, newFields) => {
+        setStages(currentStages => currentStages.map(stage => {
+            if (stage.id === stageId) {
+                return { ...stage, fields: newFields };
             }
-            return node;
+            return stage;
         }));
-    }, [setNodes]);
+    }, [setStages]);
     
     const handleDragStart = useCallback((event) => {
         setActiveDragId(event.active.id);
@@ -831,58 +701,53 @@ function EditorPage() {
         if (!over) return;
         
         const isSidebarField = active.id.toString().startsWith('sidebar-');
-        const isFormField = !isSidebarField;
         
-        // Scenario 1: Dragging a new field from the sidebar onto a form node
-        if (isSidebarField && over) {
-            const targetNodeId = over.id.toString();
+        if (isSidebarField && over.id) {
+            const targetStageId = over.id.toString();
             const fieldData = active.data.current;
 
-            if (fieldData && nodes.some(n => n.id === targetNodeId)) {
+            if (fieldData && stages.some(s => s.id === targetStageId)) {
                 const newField = { ...fieldData, id: `${fieldData.id}-${Date.now()}` };
                 
-                setNodes(currentNodes =>
-                    currentNodes.map(node => {
-                        if (node.id === targetNodeId) {
-                            const newFormPages = cloneDeep(node.data.formPages);
-                            const currentPage = newFormPages[node.data.currentPageIndex];
-                            if (!currentPage.fields) currentPage.fields = [];
-                            currentPage.fields.push(newField);
-                            return { ...node, data: { ...node.data, formPages: newFormPages, selectedFieldId: newField.id } };
+                setStages(currentStages =>
+                    currentStages.map(stage => {
+                        if (stage.id === targetStageId) {
+                            const newFields = [...(stage.fields || []), newField];
+                            return { ...stage, fields: newFields, selectedFieldId: newField.id };
                         }
-                        return node;
+                        return stage;
                     })
                 );
-                setSelectedNodeId(targetNodeId);
+                setSelectedStageId(targetStageId);
             }
-        } 
-        // Scenario 2: Sorting existing fields within a form node
-        else if (isFormField) {
-            const activeNode = nodes.find(n => n.data.formPages[n.data.currentPageIndex].fields.some(f => f.id === active.id));
-            if (!activeNode || !over.id) return;
+        } else if (!isSidebarField && over.id) {
+            const activeStage = stages.find(s => s.fields.some(f => f.id === active.id));
+            const overStage = stages.find(s => s.fields.some(f => f.id === over.id));
 
-            const formFields = activeNode.data.formPages[activeNode.data.currentPageIndex].fields;
-            const oldIndex = formFields.findIndex(f => f.id === active.id);
-            const newIndex = formFields.findIndex(f => f.id === over.id);
+            if (activeStage && overStage && activeStage.id === overStage.id) {
+                const formFields = activeStage.fields;
+                const oldIndex = formFields.findIndex(f => f.id === active.id);
+                const newIndex = formFields.findIndex(f => f.id === over.id);
 
-            if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
-                 onFieldChange(activeNode.id, arrayMove(formFields, oldIndex, newIndex));
+                if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
+                    onFieldChange(activeStage.id, arrayMove(formFields, oldIndex, newIndex));
+                }
             }
         }
-    }, [nodes, onFieldChange, setNodes]);
+    }, [stages, onFieldChange, setStages]);
 
 
-    const onNodeClick = useCallback((event, node) => {
-        setSelectedNodeId(node.id);
-    }, []);
+    const onSelectStage = useCallback((stageId, fieldId) => {
+        setSelectedStageId(stageId);
+        updateStageData(stageId, { selectedFieldId: fieldId });
+    }, [updateStageData]);
 
-    const selectedNode = useMemo(() => nodes.find(n => n.id === selectedNodeId), [nodes, selectedNodeId]);
+    const selectedStage = useMemo(() => stages.find(s => s.id === selectedStageId), [stages, selectedStageId]);
     
     const selectedField = useMemo(() => {
-        if (!selectedNode || selectedNode.data.selectedFieldId === null) return null;
-        const page = selectedNode.data.formPages[selectedNode.data.currentPageIndex];
-        return page?.fields.find(f => f.id === selectedNode.data.selectedFieldId);
-    }, [selectedNode]);
+        if (!selectedStage || selectedStage.selectedFieldId === null) return null;
+        return selectedStage.fields.find(f => f.id === selectedStage.selectedFieldId);
+    }, [selectedStage]);
 
     const filteredFieldGroups = React.useMemo(() => {
         if (!fieldSearch) return initialFieldGroups;
@@ -892,67 +757,17 @@ function EditorPage() {
     }, [fieldSearch]);
 
     const handleStyleChange = useCallback((key, value) => {
-        if (!selectedNodeId || !selectedNode) return;
-        updateNodeData(selectedNodeId, { styles: { ...selectedNode.data.styles, [key]: value } });
-    }, [selectedNodeId, selectedNode, updateNodeData]);
+        if (!selectedStageId || !selectedStage) return;
+        updateStageData(selectedStageId, { styles: { ...selectedStage.data.styles, [key]: value } });
+    }, [selectedStageId, selectedStage, updateStageData]);
 
     const handleContentChange = useCallback((key, value) => {
-        if (!selectedNodeId || !selectedNode) return;
-        updateNodeData(selectedNodeId, { content: { ...selectedNode.data.content, [key]: value } });
-    }, [selectedNodeId, selectedNode, updateNodeData]);
+        if (!selectedStageId || !selectedStage) return;
+        updateStageData(selectedStageId, { content: { ...selectedStage.data.content, [key]: value } });
+    }, [selectedStageId, selectedStage, updateStageData]);
     
-    const currentStyles = selectedNode ? selectedNode.data.styles : defaultStyles;
-    const content = selectedNode ? selectedNode.data.content : defaultContent;
-    
-    const nodeTypes = useMemo(() => ({
-        formNode: (props) => (
-            <FormCard {...props} data={{
-                ...props.data, 
-                onSelectField,
-                onFieldChange,
-                onDeleteNode: deleteNode,
-            }} />
-        )
-    }), [onSelectField, onFieldChange, deleteNode]);
-    
-    const handleNodeOrderChange = useCallback((event) => {
-        const { active, over } = event;
-        if (over && active.id !== over.id) {
-            const oldIndex = sortedNodesForPreview.findIndex(n => n.id === active.id);
-            const newIndex = sortedNodesForPreview.findIndex(n => n.id === over.id);
-            
-            const newSortedNodes = arrayMove(sortedNodesForPreview, oldIndex, newIndex);
-
-            const updatedNodes = newSortedNodes.map((node, index) => ({
-                ...node,
-                position: { x: 250, y: 100 + index * 550 }
-            }));
-
-            const newEdges = [];
-            for (let i = 0; i < updatedNodes.length - 1; i++) {
-                const existingEdge = edges.find(e => e.source === updatedNodes[i].id && e.target === updatedNodes[i+1].id);
-                newEdges.push(existingEdge || {
-                    id: `e-${updatedNodes[i].id}-${updatedNodes[i+1].id}`,
-                    source: updatedNodes[i].id,
-                    target: updatedNodes[i+1].id,
-                    type: 'smoothstep'
-                });
-            }
-            
-            setNodes(updatedNodes);
-            setEdges(newEdges);
-        }
-    }, [sortedNodesForPreview, setNodes, setEdges, edges]);
-    
-    const processedNodes = useMemo(() => {
-        return nodes.map(node => ({
-            ...node,
-            data: {
-                ...node.data,
-                isLast: !edges.some(e => e.source === node.id)
-            }
-        }));
-    }, [nodes, edges]);
+    const currentStyles = selectedStage ? selectedStage.styles : defaultStyles;
+    const content = selectedStage ? selectedStage.content : defaultContent;
 
     const activeFieldData = useMemo(() => {
         if (!activeDragId || !activeDragId.toString().startsWith('sidebar-')) return null;
@@ -961,12 +776,16 @@ function EditorPage() {
     }, [activeDragId]);
 
     if (!isMounted) {
-      return null;
+      return (
+        <div className="h-screen w-full flex items-center justify-center bg-muted">
+            <p>Carregando editor...</p>
+        </div>
+      )
     }
   
     return (
         <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd} collisionDetection={closestCenter}>
-            <div className="h-screen flex flex-col">
+            <div className="h-screen flex flex-col overflow-hidden">
                 <div className="flex flex-1 min-h-0">
                     <aside className="w-80 border-r border-border/20 flex flex-col bg-card">
                         <Tabs defaultValue="fields" className="w-full flex flex-col flex-1 min-h-0">
@@ -1001,13 +820,13 @@ function EditorPage() {
                             </TabsContent>
                             <TabsContent value="style" className="flex flex-col flex-1 min-h-0 data-[state=inactive]:hidden">
                                 <div className="flex-1 overflow-y-auto min-h-0">
-                                    {!selectedNode && <div className="p-4 text-center text-muted-foreground">Selecione uma etapa para editar.</div>}
-                                    {selectedNode && selectedField ? (
+                                    {!selectedStage && <div className="p-4 text-center text-muted-foreground">Selecione uma etapa para editar.</div>}
+                                    {selectedStage && selectedField ? (
                                         <FieldPropertiesPanel 
                                             field={selectedField}
-                                            onUpdate={(key, value) => updateFieldData(selectedNode.id, selectedField.id, key, value)}
+                                            onUpdate={(key, value) => updateFieldData(selectedStage.id, selectedField.id, key, value)}
                                         />
-                                    ) : selectedNode && (
+                                    ) : selectedStage && (
                                       <div className="p-4 space-y-6">
                                             <StyleControl label="Conteúdo" icon={PenSquare}>
                                                 <div className="space-y-2">
@@ -1097,59 +916,43 @@ function EditorPage() {
                             </TabsContent>
                         </Tabs>
                     </aside>
-                    <main className="flex-1 flex flex-col min-h-0 bg-muted/30 relative" onClick={() => selectedNodeId && onSelectField(selectedNodeId, null)}>
+                    <main className="flex-1 flex flex-col min-h-0 bg-muted/30 relative" onClick={() => selectedStageId && onSelectStage(selectedStageId, null)}>
                         <header className="flex items-center justify-between p-4 border-b border-border/20 bg-background/50 backdrop-blur-sm sticky top-0 z-20">
                             <div className="flex items-center gap-4">
                                 <Button variant="outline" size="icon" asChild><Link href="/dashboard"><ArrowLeft className="h-4 w-4" /></Link></Button>
                                 <div className="flex-1">
                                     <h1 className="text-lg sm:text-xl font-bold font-headline">Editor: Formulário Principal</h1>
-                                    <p className="text-sm text-muted-foreground hidden sm:block">Conecte os formulários para criar um fluxo</p>
+                                    <p className="text-sm text-muted-foreground hidden sm:block">Adicione etapas para criar um fluxo de formulários.</p>
                                 </div>
                             </div>
                             <div className="flex items-center gap-2">
-                                <Button variant="outline" size="sm" onClick={addNode}><PlusCircle className="mr-2 h-4 w-4" /> Nova Etapa</Button>
-                                <Button variant="outline" size="sm" onClick={() => setIsOrderingOpen(v => !v)}><ListOrdered className="mr-2 h-4 w-4" /> Ordenar Fluxo</Button>
+                                <Button variant="outline" size="sm" onClick={addStage}><PlusCircle className="mr-2 h-4 w-4" /> Nova Etapa</Button>
                                 <Button variant="outline" size="sm" onClick={() => setIsPreview(true)}><Eye className="mr-2 h-4 w-4" /> Visualizar</Button>
                                 <Button variant="default" size="sm" asChild><Link href="/dashboard/embed"><Save className="mr-2 h-4 w-4" /> Salvar</Link></Button>
                             </div>
                         </header>
-                        <div className="flex-1">
-                            <ReactFlow
-                                nodes={processedNodes}
-                                edges={edges}
-                                onNodesChange={onNodesChange}
-                                onEdgesChange={onEdgesChange}
-                                onConnect={onConnect}
-                                onNodeClick={onNodeClick}
-                                nodeTypes={nodeTypes}
-                                proOptions={{ hideAttribution: true }}
-                                className="bg-muted/30"
-                            >
-                                <Controls />
-                                <Background />
-                            </ReactFlow>
+                        <div className="flex-1 w-full overflow-x-auto overflow-y-hidden p-8">
+                           <div className="flex items-start gap-8 h-full">
+                                {stages.map((stage, index) => (
+                                    <React.Fragment key={stage.id}>
+                                        <FormCard 
+                                            stage={stage}
+                                            isSelected={stage.id === selectedStageId}
+                                            isLast={index === stages.length - 1}
+                                            onSelectStage={onSelectStage}
+                                            onDeleteStage={deleteStage}
+                                            onFieldChange={onFieldChange}
+                                            onSelectField={onSelectField}
+                                        />
+                                        {index < stages.length - 1 && (
+                                            <div className="flex items-center h-full pt-48">
+                                                <ArrowRight className="w-10 h-10 text-muted-foreground" />
+                                            </div>
+                                        )}
+                                    </React.Fragment>
+                                ))}
+                           </div>
                         </div>
-                        {isOrderingOpen && (
-                            <Card className="absolute top-20 right-4 z-20 w-80 shadow-2xl bg-card/80 backdrop-blur-lg">
-                                <CardHeader>
-                                    <CardTitle>Ordenar Etapas</CardTitle>
-                                    <CardDescription>Arraste para reordenar.</CardDescription>
-                                </CardHeader>
-                                <CardContent>
-                                    {sortedNodesForPreview.length > 0 ? (
-                                        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleNodeOrderChange}>
-                                            <SortableContext items={sortedNodesForPreview.map(n => n.id)} strategy={verticalListSortingStrategy}>
-                                                <div className="space-y-2">
-                                                    {sortedNodesForPreview.map(node => (
-                                                        <SortableNodeItem key={node.id} node={node} />
-                                                    ))}
-                                                </div>
-                                            </SortableContext>
-                                        </DndContext>
-                                    ) : <p className="text-sm text-muted-foreground text-center">Nenhuma etapa para ordenar.</p>}
-                                </CardContent>
-                            </Card>
-                        )}
                     </main>
                 </div>
             </div>
@@ -1196,23 +999,23 @@ function EditorPage() {
                                     <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                                 </div>
                                 <div className="flex-1 overflow-y-auto p-8 bg-muted/10">
-                                     <div className={cn("mx-auto space-y-4", 'max-w-xl')}>
-                                        {sortedNodesForPreview.length > 0 ? (
-                                           sortedNodesForPreview.map((node, index) => (
-                                             <div key={node.id} className="first:pt-0 last:pb-0">
+                                     <div className={cn("mx-auto space-y-4 flex items-start gap-8 justify-center")}>
+                                        {stages.length > 0 ? (
+                                           stages.map((stage, index) => (
+                                             <React.Fragment key={stage.id}>
                                                 <FormCard 
-                                                  nodeId={node.id} 
-                                                  data={{
-                                                    ...node.data,
-                                                    onSelectField: () => {},
-                                                    onFieldChange: () => {}, 
-                                                    isLast: index === sortedNodesForPreview.length - 1
-                                                  }}
+                                                  stage={stage}
+                                                  isSelected={false}
+                                                  isLast={index === stages.length - 1}
+                                                  onSelectStage={() => {}}
+                                                  onDeleteStage={() => {}}
+                                                  onFieldChange={() => {}}
+                                                  onSelectField={() => {}}
                                                 />
-                                                {index < sortedNodesForPreview.length - 1 && (
-                                                  <div className="flex justify-center"><ArrowDown className="h-8 w-8 text-muted-foreground my-4" /></div>
+                                                {index < stages.length - 1 && (
+                                                  <div className="flex items-center h-full pt-48"><ArrowRight className="w-10 h-10 text-muted-foreground" /></div>
                                                 )}
-                                             </div>
+                                             </React.Fragment>
                                            ))
                                         ) : <div className="p-4 text-center text-white/50">Nenhuma etapa para visualizar.</div>}
                                      </div>
@@ -1222,22 +1025,22 @@ function EditorPage() {
                            <div className="bg-black border-8 border-gray-800 rounded-[40px] shadow-2xl h-full w-full overflow-hidden">
                                 <div className="h-full w-full bg-background rounded-[32px] overflow-y-auto">
                                     <div className="p-2 space-y-4">
-                                         {sortedNodesForPreview.length > 0 ? (
-                                           sortedNodesForPreview.map((node, index) => (
-                                             <div key={node.id} className="first:pt-0 last:pb-0">
+                                         {stages.length > 0 ? (
+                                           stages.map((stage, index) => (
+                                             <React.Fragment key={stage.id}>
                                                 <FormCard 
-                                                  nodeId={node.id} 
-                                                  data={{
-                                                    ...node.data, 
-                                                    onSelectField: () => {},
-                                                    onFieldChange: () => {},
-                                                    isLast: index === sortedNodesForPreview.length - 1
-                                                  }}
+                                                  stage={stage}
+                                                  isSelected={false}
+                                                  isLast={index === stages.length - 1}
+                                                  onSelectStage={() => {}}
+                                                  onDeleteStage={() => {}}
+                                                  onFieldChange={() => {}}
+                                                  onSelectField={() => {}}
                                                 />
-                                                {index < sortedNodesForPreview.length - 1 && (
+                                                {index < stages.length - 1 && (
                                                   <div className="flex justify-center"><ArrowDown className="h-8 w-8 text-muted-foreground my-4" /></div>
                                                 )}
-                                             </div>
+                                             </React.Fragment>
                                            ))
                                         ) : <div className="p-4 text-center text-muted-foreground">Nenhuma etapa para visualizar.</div>}
                                     </div>
@@ -1254,13 +1057,5 @@ function EditorPage() {
 }
 
 export default function EditorPageWrapper() {
-    return (
-        <div className='h-screen flex flex-col overflow-hidden'>
-            <ReactFlowProvider>
-                <EditorPage />
-            </ReactFlowProvider>
-        </div>
-    )
+    return <EditorPage />;
 }
-
-    
