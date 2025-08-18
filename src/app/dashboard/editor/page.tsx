@@ -242,14 +242,17 @@ const FormFieldComponent = ({ field, styles }) => {
 
     if (simpleInputTypes.includes(field.type)) {
         return (
-            <div className="relative flex items-center w-full" style={containerStyle}>
-                {FieldIcon && <FieldIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />}
-                <Input 
-                    type={field.type} 
-                    placeholder={field.description}
-                    className={commonInputClass}
-                    style={{color: styles.bodyColor}}
-                />
+            <div className="space-y-2">
+                <Label style={{color: styles.bodyColor}}>{field.name}</Label>
+                <div className="relative flex items-center w-full" style={containerStyle}>
+                    {FieldIcon && <FieldIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />}
+                    <Input 
+                        type={field.type} 
+                        placeholder={field.description}
+                        className={commonInputClass}
+                        style={{color: styles.bodyColor}}
+                    />
+                </div>
             </div>
         );
     }
@@ -257,33 +260,39 @@ const FormFieldComponent = ({ field, styles }) => {
     switch (field.type) {
         case 'textarea':
              return (
-                <div className="relative flex items-start w-full" style={containerStyle}>
-                    {FieldIcon && <FieldIcon className="absolute left-3 top-4 -translate-y-1/2 h-5 w-5 text-muted-foreground" />}
-                    <Textarea 
-                        placeholder={field.description} 
-                        className={cn(commonInputClass, "pt-3")} 
-                        style={{color: styles.bodyColor}}
-                    />
+                <div className="space-y-2">
+                    <Label style={{color: styles.bodyColor}}>{field.name}</Label>
+                    <div className="relative flex items-start w-full" style={containerStyle}>
+                        {FieldIcon && <FieldIcon className="absolute left-3 top-4 -translate-y-1/2 h-5 w-5 text-muted-foreground" />}
+                        <Textarea 
+                            placeholder={field.description} 
+                            className={cn(commonInputClass, "pt-3")} 
+                            style={{color: styles.bodyColor}}
+                        />
+                    </div>
                 </div>
             );
         case 'select':
             return (
-                 <div className="relative flex items-center w-full" style={containerStyle}>
-                    {FieldIcon && <FieldIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />}
-                    <Select>
-                        <SelectTrigger className={cn(commonInputClass, 'h-auto')}>
-                            <SelectValue placeholder={field.description} />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {field.options?.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
-                        </SelectContent>
-                    </Select>
-                 </div>
+                <div className="space-y-2">
+                    <Label style={{color: styles.bodyColor}}>{field.name}</Label>
+                    <div className="relative flex items-center w-full" style={containerStyle}>
+                        {FieldIcon && <FieldIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />}
+                        <Select>
+                            <SelectTrigger className={cn(commonInputClass, 'h-auto')}>
+                                <SelectValue placeholder={field.description} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {field.options?.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
             );
         case 'checkbox':
             return (
                 <div className="space-y-3 pt-2">
-                    <p className="text-sm ml-2" style={{color: styles.bodyColor}}>{field.description}</p>
+                    <p className="text-sm ml-2" style={{color: styles.bodyColor}}>{field.name}</p>
                     {field.options?.map(opt => (
                         <div key={opt.value} className="flex items-center space-x-3 p-3 rounded-md" style={{backgroundColor: styles.inputBgColor}}>
                             <Checkbox id={`${field.id}-${opt.value}`} />
@@ -295,7 +304,7 @@ const FormFieldComponent = ({ field, styles }) => {
         case 'radio':
             return (
                 <RadioGroup className="space-y-3 pt-2">
-                     <p className="text-sm ml-2" style={{color: styles.bodyColor}}>{field.description}</p>
+                     <p className="text-sm ml-2" style={{color: styles.bodyColor}}>{field.name}</p>
                      {field.options?.map(opt => (
                         <div key={opt.value} className="flex items-center space-x-3 p-3 rounded-md" style={{backgroundColor: styles.inputBgColor}}>
                             <RadioGroupItem value={opt.value} id={`${field.id}-${opt.value}`} />
@@ -332,16 +341,19 @@ const FormFieldComponent = ({ field, styles }) => {
                 </div>
             );
         default:
-            return (
-                <div className="relative flex items-center w-full" style={containerStyle}>
-                    {FieldIcon && <FieldIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />}
-                    <Input 
-                        type={field.type === 'file' ? 'file' : field.type}
-                        placeholder={field.description}
-                        accept={field.accept}
-                        className={commonInputClass}
-                        style={{color: styles.bodyColor}}
-                    />
+             return (
+                <div className="space-y-2">
+                    <Label style={{color: styles.bodyColor}}>{field.name}</Label>
+                    <div className="relative flex items-center w-full" style={containerStyle}>
+                        {FieldIcon && <FieldIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />}
+                        <Input 
+                            type={field.type === 'file' ? 'file' : field.type}
+                            placeholder={field.description}
+                            accept={field.accept}
+                            className={commonInputClass}
+                            style={{color: styles.bodyColor}}
+                        />
+                    </div>
                 </div>
             );
     }
@@ -468,7 +480,7 @@ const FormCard = ({
             )}
             
             <CardHeader className={cn("text-center pt-8 pb-8", headerAlignment)}>
-                <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: `${styles.titleSize}px`, fontWeight: 'bold' }}>{content.title.toUpperCase()}</CardTitle>
+                <CardTitle style={{ fontFamily: styles.titleFont, color: styles.titleColor, fontSize: `${styles.titleSize}px`, fontWeight: 'bold' }}>{content.title}</CardTitle>
                 <CardDescription style={{ fontFamily: styles.bodyFont, color: styles.descriptionColor, fontSize: `${styles.descriptionSize}px` }}>
                   {content.description}
                 </CardDescription>
@@ -480,7 +492,7 @@ const FormCard = ({
                     </div>
                 ) : (
                     <SortableContext items={formFields.map(f => f.id)} strategy={verticalListSortingStrategy}>
-                        <div className="space-y-2">
+                        <div className="space-y-4">
                             {formFields.map(field => (
                                 <SortableFormField 
                                     key={field.id} 
@@ -497,7 +509,7 @@ const FormCard = ({
             </CardContent>
             {isLast && (
               <CardFooter className="flex flex-col sm:flex-row items-center gap-2 pt-4">
-                <Button type="submit" className="w-full h-12 text-lg" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: '9999px' }}>
+                <Button type="submit" className="w-full h-12 text-lg" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: `${styles.borderRadius}px` }}>
                     {content.buttonText}
                 </Button>
               </CardFooter>
@@ -517,21 +529,21 @@ const defaultStyles = {
     inputBgColor: '#1F1F1F',
     inputBorderColor: '#444444',
     inputBorderWidth: 1,
-    titleFont: 'Space Grotesk',
+    titleFont: 'Inter',
     bodyFont: 'Inter',
-    titleSize: 32,
-    descriptionSize: 16,
+    titleSize: 24,
+    descriptionSize: 14,
     labelSize: 14,
     maxWidth: 100,
-    padding: 24,
+    padding: 32,
     borderRadius: 12,
     textAlign: 'center' as 'left' | 'center' | 'right',
 };
 
 const defaultContent = {
-    title: 'TITULO',
-    description: 'Preencha os dados corretamente',
-    buttonText: 'Enviar Mensagem',
+    title: 'Quero acesso antecipado!',
+    description: 'Receba o convite em primeira mão.',
+    buttonText: 'Garantir minha vaga',
 };
 
 const createNewNodeData = (title: string = 'Nova Etapa', position = { x: 0, y: 0 }) => {
