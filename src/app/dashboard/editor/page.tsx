@@ -81,7 +81,7 @@ import {
 } from "@/components/ui/dialog"
 import { cn } from '@/lib/utils';
 import { DndContext, useDraggable, closestCenter, DragEndEvent, PointerSensor, useSensor, useSensors, DragOverlay, useDroppable } from '@dnd-kit/core';
-import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove, horizontalListSortingStrategy } from '@dnd-kit/sortable';
+import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove, horizontalListSortingStrategy, rectSwappingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -765,7 +765,7 @@ function EditorPage() {
 
         // Case 3: Reordering fields within a stage
         const activeStage = stages.find(s => s.fields.some(f => f.id === activeId));
-        const overStage = stages.find(s => s.fields.some(f => f.id === overId));
+        const overStage = stages.find(s => s.id === overId || s.fields.some(f => f.id === overId));
 
         if (activeStage && overStage && activeStage.id === overStage.id) {
              const oldIndex = activeStage.fields.findIndex(f => f.id === activeId);
@@ -981,25 +981,22 @@ function EditorPage() {
                             </div>
                         </header>
                         <div className="flex-1 w-full overflow-auto p-8">
-                           <div className="flex items-start gap-8 h-full transition-transform duration-300" style={{ transform: `scale(${zoomLevel})`}}>
-                                <SortableContext items={stages.map(s => s.id)} strategy={horizontalListSortingStrategy}>
+                            <div 
+                                className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 transition-transform duration-300"
+                                style={{ transform: `scale(${zoomLevel})`, transformOrigin: 'top left' }}
+                            >
+                                <SortableContext items={stages.map(s => s.id)} strategy={rectSwappingStrategy}>
                                     {stages.map((stage, index) => (
-                                        <React.Fragment key={stage.id}>
-                                            <SortableFormCard 
-                                                stage={stage}
-                                                isSelected={stage.id === selectedStageId}
-                                                isLast={index === stages.length - 1}
-                                                onSelectStage={onSelectStage}
-                                                onDeleteStage={deleteStage}
-                                                onFieldChange={onFieldChange}
-                                                onSelectField={onSelectField}
-                                            />
-                                            {index < stages.length - 1 && (
-                                                <div className="flex items-center h-full pt-48">
-                                                    <ArrowRight className="w-10 h-10 text-muted-foreground" />
-                                                </div>
-                                            )}
-                                        </React.Fragment>
+                                        <SortableFormCard 
+                                            key={stage.id}
+                                            stage={stage}
+                                            isSelected={stage.id === selectedStageId}
+                                            isLast={index === stages.length - 1}
+                                            onSelectStage={onSelectStage}
+                                            onDeleteStage={deleteStage}
+                                            onFieldChange={onFieldChange}
+                                            onSelectField={onSelectField}
+                                        />
                                     ))}
                                 </SortableContext>
                            </div>
@@ -1050,7 +1047,7 @@ function EditorPage() {
                                     <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                                 </div>
                                 <div className="flex-1 overflow-y-auto p-8 bg-muted/10">
-                                     <div className={cn("mx-auto space-y-4 flex items-start gap-8 justify-center")}>
+                                     <div className={cn("mx-auto flex flex-col items-center gap-8 justify-center")}>
                                         {stages.length > 0 ? (
                                            stages.map((stage, index) => (
                                              <React.Fragment key={stage.id}>
@@ -1066,7 +1063,7 @@ function EditorPage() {
                                                   listeners={{}}
                                                 />
                                                 {index < stages.length - 1 && (
-                                                  <div className="flex items-center h-full pt-48"><ArrowRight className="w-10 h-10 text-muted-foreground" /></div>
+                                                  <div className="flex justify-center"><ArrowDown className="h-8 w-8 text-muted-foreground my-4" /></div>
                                                 )}
                                              </React.Fragment>
                                            ))
