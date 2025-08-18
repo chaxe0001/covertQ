@@ -1,23 +1,95 @@
 
 'use client';
 
+import React, { Suspense, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { CheckCircle, Zap, Users, Shield, ArrowRight } from 'lucide-react';
+import { CheckCircle, Zap, Users, Shield, ArrowRight, MessageSquare, X } from 'lucide-react';
 import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
+import { useSearchParams } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
-export default function TestPage() {
+
+const EmbeddedForm = () => (
+    <Card className="w-full max-w-md shadow-2xl shadow-primary/10 bg-white/5 border-white/10 rounded-xl">
+        <CardHeader className="text-center">
+            <CardTitle className="text-2xl font-bold">Quero acesso antecipado!</CardTitle>
+            <CardDescription className="text-gray-400">Receba o convite em primeira mão.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+            <div className="space-y-2 text-left">
+                <Label htmlFor="preview-name" className="text-gray-300">Nome completo</Label>
+                <Input id="preview-name" placeholder="Seu nome" className="bg-black/40 border-white/20 h-12 text-base" />
+            </div>
+            <div className="space-y-2 text-left">
+                <Label htmlFor="preview-email" className="text-gray-300">Seu melhor e-mail</Label>
+                <Input id="preview-email" type="email" placeholder="voce@empresa.com" className="bg-black/40 border-white/20 h-12 text-base" />
+            </div>
+             <div className="space-y-2 text-left">
+                <Label htmlFor="preview-job" className="text-gray-300">Seu cargo</Label>
+                <Input id="preview-job" placeholder="Ex: Gestor de Projetos" className="bg-black/40 border-white/20 h-12 text-base" />
+            </div>
+             <Button className="w-full h-12 text-base mt-4 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20">
+               Garantir minha vaga
+            </Button>
+        </CardContent>
+    </Card>
+);
+
+
+const FloatingForm = () => {
+    const [isVisible, setIsVisible] = useState(false);
+
+    return (
+        <>
+            <Button 
+                className="fixed bottom-6 right-6 h-16 w-16 rounded-full shadow-lg bg-primary hover:bg-primary/90 z-20" 
+                onClick={() => setIsVisible(v => !v)}
+                aria-label="Abrir formulário"
+            >
+                {isVisible ? <X className="h-8 w-8" /> : <MessageSquare className="h-8 w-8" />}
+            </Button>
+             <div className={cn(
+                "fixed bottom-28 right-6 w-[calc(100%-3rem)] max-w-sm transition-all duration-300 ease-in-out z-10",
+                isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
+            )}>
+                <Card className="w-full shadow-2xl shadow-primary/20 bg-white/5 border-white/10 rounded-xl">
+                    <CardHeader className="text-center">
+                        <CardTitle className="text-xl font-bold">Quero acesso antecipado!</CardTitle>
+                        <CardDescription className="text-gray-400">Deixe seu contato abaixo.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="space-y-2 text-left">
+                            <Label htmlFor="float-name" className="text-gray-300">Nome</Label>
+                            <Input id="float-name" placeholder="Seu nome" className="bg-black/40 border-white/20 h-11" />
+                        </div>
+                        <div className="space-y-2 text-left">
+                            <Label htmlFor="float-email" className="text-gray-300">E-mail</Label>
+                            <Input id="float-email" type="email" placeholder="voce@empresa.com" className="bg-black/40 border-white/20 h-11" />
+                        </div>
+                         <Button className="w-full h-11 text-base mt-2 bg-primary hover:bg-primary/90 text-primary-foreground">
+                           Garantir minha vaga
+                        </Button>
+                    </CardContent>
+                </Card>
+             </div>
+        </>
+    );
+};
+
+function TestPageContent() {
+  const searchParams = useSearchParams();
+  const mode = searchParams.get('mode') || 'embedded';
+
   return (
     <>
       <Head>
         <title>Fluxo AI - Onde o trabalho flui e a IA organiza.</title>
-        {/* O script do seu formulário seria inserido aqui pela ferramenta */}
-        {/* <script src="https://leadplug.app/FORM-ID.js" data-mode="floating" defer></script> */}
       </Head>
       <div className="font-sans bg-[#0A0A0A] text-white antialiased">
         
@@ -106,34 +178,13 @@ export default function TestPage() {
                         <li className="flex items-center gap-3"><CheckCircle className="h-5 w-5 text-primary"/> Acesso ao canal direto com os fundadores.</li>
                     </ul>
                 </div>
-                 {/* Este é o formulário fictício que simula a incorporação do seu script. */}
-                 <Card className="w-full max-w-md shadow-2xl shadow-primary/10 bg-white/5 border-white/10 rounded-xl">
-                    <CardHeader className="text-center">
-                        <CardTitle className="text-2xl font-bold">Quero acesso antecipado!</CardTitle>
-                        <CardDescription className="text-gray-400">Receba o convite em primeira mão.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="space-y-2 text-left">
-                            <Label htmlFor="preview-name" className="text-gray-300">Nome completo</Label>
-                            <Input id="preview-name" placeholder="Seu nome" className="bg-black/40 border-white/20 h-12 text-base" />
-                        </div>
-                        <div className="space-y-2 text-left">
-                            <Label htmlFor="preview-email" className="text-gray-300">Seu melhor e-mail</Label>
-                            <Input id="preview-email" type="email" placeholder="voce@empresa.com" className="bg-black/40 border-white/20 h-12 text-base" />
-                        </div>
-                         <div className="space-y-2 text-left">
-                            <Label htmlFor="preview-job" className="text-gray-300">Seu cargo</Label>
-                            <Input id="preview-job" placeholder="Ex: Gestor de Projetos" className="bg-black/40 border-white/20 h-12 text-base" />
-                        </div>
-                         <Button className="w-full h-12 text-base mt-4 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20">
-                           Garantir minha vaga
-                        </Button>
-                    </CardContent>
-                </Card>
+                 {mode === 'embedded' && <EmbeddedForm />}
             </div>
           </section>
 
         </main>
+        
+        {mode === 'floating' && <FloatingForm />}
         
         {/* Footer */}
         <footer className="bg-[#111111] border-t border-white/10">
@@ -145,4 +196,12 @@ export default function TestPage() {
       </div>
     </>
   );
+}
+
+export default function TestPage() {
+    return (
+        <Suspense fallback={<div>Carregando...</div>}>
+            <TestPageContent />
+        </Suspense>
+    );
 }
