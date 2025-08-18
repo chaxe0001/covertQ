@@ -233,7 +233,7 @@ export default function EmbedPage() {
                        <Link href="/dashboard/leads"><BarChart className="mr-2" /> Ver Painel de Leads</Link>
                     </Button>
                      <Button variant="secondary" className="sm:col-span-2" asChild>
-                       <a href="#" target="_blank" rel="noopener noreferrer"><TestTube2 className="mr-2" /> Testar em página simulada</a>
+                       <a href="/test-page" target="_blank" rel="noopener noreferrer"><TestTube2 className="mr-2" /> Testar em página simulada</a>
                     </Button>
                 </CardContent>
             </Card>
