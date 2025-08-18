@@ -9,6 +9,7 @@ import { CheckCircle, Zap, Users, Shield, ArrowRight } from 'lucide-react';
 import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
+import { Badge } from '@/components/ui/badge';
 
 export default function TestPage() {
   return (
