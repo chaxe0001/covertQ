@@ -16,25 +16,25 @@ import { cn } from '@/lib/utils';
 
 
 const EmbeddedForm = () => (
-    <Card className="w-full max-w-md shadow-2xl shadow-primary/10 bg-white/5 border-white/10 rounded-xl">
-        <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-bold">Quero acesso antecipado!</CardTitle>
-            <CardDescription className="text-gray-400">Receba o convite em primeira mão.</CardDescription>
+    <Card className="w-full max-w-md shadow-2xl shadow-primary/10 bg-[#121212] border-[#444444] rounded-xl p-4 sm:p-8">
+        <CardHeader className="text-center p-0">
+            <CardTitle className="text-2xl font-bold text-white">Quero acesso antecipado!</CardTitle>
+            <CardDescription className="text-[#A0A0A0]">Receba o convite em primeira mão.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 p-0 mt-6">
             <div className="space-y-2 text-left">
-                <Label htmlFor="preview-name" className="text-gray-300">Nome completo</Label>
-                <Input id="preview-name" placeholder="Seu nome" className="bg-black/40 border-white/20 h-12 text-base" />
+                <Label htmlFor="preview-name" className="text-white text-sm">Nome completo</Label>
+                <Input id="preview-name" placeholder="Seu nome" className="bg-[#1F1F1F] border-[#444444] h-11 text-base text-white placeholder:text-muted-foreground" />
             </div>
             <div className="space-y-2 text-left">
-                <Label htmlFor="preview-email" className="text-gray-300">Seu melhor e-mail</Label>
-                <Input id="preview-email" type="email" placeholder="voce@empresa.com" className="bg-black/40 border-white/20 h-12 text-base" />
+                <Label htmlFor="preview-email" className="text-white text-sm">Seu melhor e-mail</Label>
+                <Input id="preview-email" type="email" placeholder="voce@empresa.com" className="bg-[#1F1F1F] border-[#444444] h-11 text-base text-white placeholder:text-muted-foreground" />
             </div>
              <div className="space-y-2 text-left">
-                <Label htmlFor="preview-job" className="text-gray-300">Seu cargo</Label>
-                <Input id="preview-job" placeholder="Ex: Gestor de Projetos" className="bg-black/40 border-white/20 h-12 text-base" />
+                <Label htmlFor="preview-job" className="text-white text-sm">Seu cargo</Label>
+                <Input id="preview-job" placeholder="Ex: Gestor de Projetos" className="bg-[#1F1F1F] border-[#444444] h-11 text-base text-white placeholder:text-muted-foreground" />
             </div>
-             <Button className="w-full h-12 text-base mt-4 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20">
+             <Button className="w-full h-12 text-base mt-4 bg-[#8B5CF6] hover:bg-[#7c4ee3] text-white shadow-lg shadow-primary/20">
                Garantir minha vaga
             </Button>
         </CardContent>
