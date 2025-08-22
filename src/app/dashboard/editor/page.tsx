@@ -36,6 +36,7 @@ import {
   AlignRight,
   Plus,
   ArrowDown,
+  ArrowRight,
   Mic,
   SlidersHorizontal,
   Clock,
@@ -54,7 +55,6 @@ import {
   Columns,
   Search,
   MapPin,
-  ArrowRight,
   Minus,
   ZoomIn,
   ZoomOut,
@@ -389,6 +389,11 @@ const SortableFormField = ({ stageId, field, onRemove, styles, onSelect, isSelec
 const FormCard = ({
     stage,
     isLast,
+    isFirst,
+    isOnly,
+    isPreviewing,
+    onNext,
+    onPrev,
     isSelected,
     onSelectStage,
     onDeleteStage,
@@ -397,7 +402,7 @@ const FormCard = ({
     listeners,
     attributes,
 }) => {
-    const { setNodeRef, isOver } = useDroppable({ id: stage.id });
+    const { setNodeRef, isOver } = useDroppable({ id: stage.id, disabled: isPreviewing });
     
     const { styles, content, fields = [], selectedFieldId } = stage;
 
@@ -424,21 +429,25 @@ const FormCard = ({
             style={formStyle}
             className={cn(
                 "w-[400px] rounded-lg transition-all relative group flex-shrink-0",
-                isOver && "ring-2 ring-primary ring-offset-2 ring-offset-background",
-                isSelected ? "ring-2 ring-primary/80" : "ring-1 ring-border/20",
+                isOver && !isPreviewing && "ring-2 ring-primary ring-offset-2 ring-offset-background",
+                isSelected && !isPreviewing ? "ring-2 ring-primary/80" : "ring-1 ring-border/20",
                 "bg-card/50"
             )} 
-            onClick={() => onSelectStage(stage.id, null)}
+            onClick={() => !isPreviewing && onSelectStage(stage.id, null)}
         >
-            <div {...attributes} {...listeners} className="absolute inset-x-0 top-0 h-16 cursor-grab"></div>
-            <Button
-                variant="destructive"
-                size="icon"
-                className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 rounded-full z-10"
-                onClick={(e) => { e.stopPropagation(); onDeleteStage(stage.id); }}
-            >
-                <Trash2 className="h-4 w-4" />
-            </Button>
+            {!isPreviewing && (
+                <>
+                    <div {...attributes} {...listeners} className="absolute inset-x-0 top-0 h-16 cursor-grab"></div>
+                    <Button
+                        variant="destructive"
+                        size="icon"
+                        className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 rounded-full z-10"
+                        onClick={(e) => { e.stopPropagation(); onDeleteStage(stage.id); }}
+                    >
+                        <Trash2 className="h-4 w-4" />
+                    </Button>
+                </>
+            )}
             
             <div className="p-8">
                 <CardHeader className={cn("text-center pt-8 pb-8", headerAlignment)}>
@@ -453,7 +462,7 @@ const FormCard = ({
                             <p>Arraste e solte os campos aqui</p>
                         </div>
                     ) : (
-                        <SortableContext items={fields.map(f => f.id)} strategy={verticalListSortingStrategy}>
+                        <SortableContext items={fields.map(f => f.id)} strategy={verticalListSortingStrategy} disabled={isPreviewing}>
                             <div className="space-y-4">
                                 {fields.map(field => (
                                     <SortableFormField 
@@ -463,20 +472,37 @@ const FormCard = ({
                                         onRemove={handleRemoveField} 
                                         styles={styles}
                                         onSelect={onSelectField}
-                                        isSelected={selectedFieldId === field.id}
+                                        isSelected={!isPreviewing && selectedFieldId === field.id}
                                     />
                                 ))}
                             </div>
                         </SortableContext>
                     )}
                 </CardContent>
-                {isLast && (
                 <CardFooter className="flex flex-col sm:flex-row items-center gap-2 pt-4">
-                    <Button type="submit" className="w-full h-12 text-lg" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: `${styles.borderRadius}px` }}>
-                        {content.buttonText}
-                    </Button>
+                     {isPreviewing ? (
+                         <div className="flex w-full gap-2">
+                            {!isFirst && (
+                                <Button variant="outline" className="w-full h-12 text-lg" onClick={onPrev}>
+                                    <ArrowLeft className="mr-2" /> Voltar
+                                </Button>
+                            )}
+                            {!isLast ? (
+                                 <Button className="w-full h-12 text-lg" onClick={onNext} style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: `${styles.borderRadius}px` }}>
+                                    Avançar <ArrowRight className="ml-2" />
+                                </Button>
+                            ) : (
+                                <Button type="submit" className="w-full h-12 text-lg" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: `${styles.borderRadius}px` }}>
+                                    {content.buttonText}
+                                </Button>
+                            )}
+                         </div>
+                     ) : (
+                        <Button type="submit" className="w-full h-12 text-lg" style={{ backgroundColor: styles.buttonBgColor, color: styles.buttonTextColor, borderRadius: `${styles.borderRadius}px` }}>
+                            {content.buttonText}
+                        </Button>
+                     )}
                 </CardFooter>
-                )}
             </div>
         </div>
     );
@@ -652,7 +678,8 @@ function EditorPage() {
     const [previewMode, setPreviewMode] = useState('desktop');
     const [activeDragId, setActiveDragId] = useState<string | null>(null);
     const [zoomLevel, setZoomLevel] = useState(1);
-    
+    const [currentPreviewStage, setCurrentPreviewStage] = useState(0);
+
     const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
 
     useEffect(() => {
@@ -663,6 +690,12 @@ function EditorPage() {
             setSelectedStageId(initialStage.id);
         }
     }, [stages.length]);
+
+    useEffect(() => {
+        if (isPreview) {
+            setCurrentPreviewStage(0);
+        }
+    }, [isPreview]);
 
     const updateStageData = useCallback((stageId: string, partialData: any) => {
         setStages((prevStages) =>
@@ -827,6 +860,8 @@ function EditorPage() {
       )
     }
   
+    const stageToPreview = stages[currentPreviewStage];
+
     return (
         <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd} collisionDetection={closestCenter}>
             <div className="h-screen flex flex-col overflow-hidden">
@@ -986,12 +1021,11 @@ function EditorPage() {
                                 style={{ transform: `scale(${zoomLevel})`, transformOrigin: 'top left' }}
                             >
                                 <SortableContext items={stages.map(s => s.id)} strategy={rectSwappingStrategy}>
-                                    {stages.map((stage, index) => (
+                                    {stages.map((stage) => (
                                         <SortableFormCard 
                                             key={stage.id}
                                             stage={stage}
                                             isSelected={stage.id === selectedStageId}
-                                            isLast={index === stages.length - 1}
                                             onSelectStage={onSelectStage}
                                             onDeleteStage={deleteStage}
                                             onFieldChange={onFieldChange}
@@ -1048,25 +1082,23 @@ function EditorPage() {
                                 </div>
                                 <div className="flex-1 overflow-y-auto p-8 bg-muted/10">
                                      <div className={cn("mx-auto flex flex-col items-center gap-8 justify-center")}>
-                                        {stages.length > 0 ? (
-                                           stages.map((stage, index) => (
-                                             <React.Fragment key={stage.id}>
-                                                <FormCard 
-                                                  stage={stage}
-                                                  isSelected={false}
-                                                  isLast={index === stages.length - 1}
-                                                  onSelectStage={() => {}}
-                                                  onDeleteStage={() => {}}
-                                                  onFieldChange={() => {}}
-                                                  onSelectField={() => {}}
-                                                  attributes={{}}
-                                                  listeners={{}}
-                                                />
-                                                {index < stages.length - 1 && (
-                                                  <div className="flex justify-center"><ArrowDown className="h-8 w-8 text-muted-foreground my-4" /></div>
-                                                )}
-                                             </React.Fragment>
-                                           ))
+                                        {stageToPreview ? (
+                                           <FormCard 
+                                                stage={stageToPreview}
+                                                isSelected={false}
+                                                isFirst={currentPreviewStage === 0}
+                                                isLast={currentPreviewStage === stages.length - 1}
+                                                isOnly={stages.length === 1}
+                                                isPreviewing={true}
+                                                onNext={() => setCurrentPreviewStage(i => Math.min(i + 1, stages.length - 1))}
+                                                onPrev={() => setCurrentPreviewStage(i => Math.max(i - 1, 0))}
+                                                onSelectStage={() => {}}
+                                                onDeleteStage={() => {}}
+                                                onFieldChange={() => {}}
+                                                onSelectField={() => {}}
+                                                attributes={{}}
+                                                listeners={{}}
+                                            />
                                         ) : <div className="p-4 text-center text-white/50">Nenhuma etapa para visualizar.</div>}
                                      </div>
                                 </div>
@@ -1075,25 +1107,23 @@ function EditorPage() {
                            <div className="bg-black border-8 border-gray-800 rounded-[40px] shadow-2xl h-full w-full overflow-hidden">
                                 <div className="h-full w-full bg-background rounded-[32px] overflow-y-auto">
                                     <div className="p-2 space-y-4">
-                                         {stages.length > 0 ? (
-                                           stages.map((stage, index) => (
-                                             <React.Fragment key={stage.id}>
-                                                <FormCard 
-                                                  stage={stage}
-                                                  isSelected={false}
-                                                  isLast={index === stages.length - 1}
-                                                  onSelectStage={() => {}}
-                                                  onDeleteStage={() => {}}
-                                                  onFieldChange={() => {}}
-                                                  onSelectField={() => {}}
-                                                  attributes={{}}
-                                                  listeners={{}}
-                                                />
-                                                {index < stages.length - 1 && (
-                                                  <div className="flex justify-center"><ArrowDown className="h-8 w-8 text-muted-foreground my-4" /></div>
-                                                )}
-                                             </React.Fragment>
-                                           ))
+                                         {stageToPreview ? (
+                                           <FormCard 
+                                                stage={stageToPreview}
+                                                isSelected={false}
+                                                isFirst={currentPreviewStage === 0}
+                                                isLast={currentPreviewStage === stages.length - 1}
+                                                isOnly={stages.length === 1}
+                                                isPreviewing={true}
+                                                onNext={() => setCurrentPreviewStage(i => Math.min(i + 1, stages.length - 1))}
+                                                onPrev={() => setCurrentPreviewStage(i => Math.max(i - 1, 0))}
+                                                onSelectStage={() => {}}
+                                                onDeleteStage={() => {}}
+                                                onFieldChange={() => {}}
+                                                onSelectField={() => {}}
+                                                attributes={{}}
+                                                listeners={{}}
+                                            />
                                         ) : <div className="p-4 text-center text-muted-foreground">Nenhuma etapa para visualizar.</div>}
                                     </div>
                                 </div>
