@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { useState } from 'react';
@@ -11,6 +12,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
 
 const HeatmapFilter = ({ label, children }) => (
     <div className="flex flex-col gap-2">
@@ -83,8 +85,8 @@ export default function HeatmapsPage() {
     const [heatmapType, setHeatmapType] = useState<'click' | 'scroll'>('click');
 
     const heatmapImageUrl = heatmapType === 'click'
-        ? "/images/heatmap-click-placeholder.png"
-        : "/images/heatmap-scroll-placeholder.png";
+        ? "https://picsum.photos/seed/heatmap-click/1200/1800"
+        : "https://picsum.photos/seed/heatmap-scroll/1200/1800";
     
     return (
         <div className="h-screen flex flex-col overflow-hidden">
@@ -181,6 +183,7 @@ export default function HeatmapsPage() {
                                         width={1200} 
                                         height={1800} 
                                         className="w-full h-auto"
+                                        data-ai-hint="heatmap clicks scroll"
                                     />
                                 </CardContent>
                             </Card>
@@ -196,4 +199,3 @@ export default function HeatmapsPage() {
     );
 }
 
-    

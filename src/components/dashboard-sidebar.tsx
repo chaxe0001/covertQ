@@ -1,9 +1,10 @@
 
+
 'use client';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Settings, LayoutGrid, Flame, Video, GitBranch, Zap, BarChart } from 'lucide-react';
+import { Settings, LayoutGrid, Flame, Video, GitBranch, Zap, BarChart, BarChart2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { 
@@ -24,7 +25,7 @@ const navItems = [
     { href: '/dashboard/sessions', icon: Video, label: 'Sessões' },
     { href: '/dashboard/ab-tests', icon: GitBranch, label: 'Testes A/B' },
     { href: '/dashboard/automations', icon: Zap, label: 'Automações' },
-    { href: '/dashboard/analytics', icon: BarChart, label: 'Analytics' },
+    { href: '/dashboard/analytics', icon: BarChart2, label: 'Analytics' },
     { href: '/dashboard/settings', icon: Settings, label: 'Configurações' },
 ];
 
@@ -99,4 +100,3 @@ export function DashboardSidebar() {
     );
 }
 
-    

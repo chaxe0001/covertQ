@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React from 'react';
@@ -20,7 +21,7 @@ const FeatureCard = ({ icon: Icon, title, description }) => (
     </div>
 );
 
-const PlanCard = ({ plan, isPopular, onSelectPlan }) => (
+const PlanCard = ({ plan, isPopular }) => (
   <Card
     className={cn(
       "w-full max-w-sm border-border/20 bg-background/30 backdrop-blur-sm rounded-2xl transition-all duration-300 hover:border-primary/50 hover:shadow-2xl hover:-translate-y-2 relative overflow-hidden",
@@ -86,8 +87,8 @@ export default function Home() {
             </Link>
             <nav className="hidden md:flex items-center gap-6 text-sm">
                 <Link href="#features" className="hover:text-primary transition-colors">Recursos</Link>
-                <Link href="#plans" className="hovertext-primary transition-colors">Preços</Link>
-                <Link href="/login" className="hovertext-primary transition-colors">Login</Link>
+                <Link href="#plans" className="hover:text-primary transition-colors">Preços</Link>
+                <Link href="/login" className="hover:text-primary transition-colors">Login</Link>
             </nav>
             <div className="flex items-center gap-2">
                 <Button asChild>
@@ -141,9 +142,9 @@ export default function Home() {
             <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">Comece de graça. Escale sem limites. Cancele quando quiser.</p>
           </div>
           <div className="container mx-auto grid grid-cols-1 lg:grid-cols-3 items-start justify-center gap-8 w-full max-w-7xl px-4">
-            <PlanCard plan={plans[0]} isPopular={false} onSelectPlan={() => {}} />
-            <PlanCard plan={plans[1]} isPopular={true} onSelectPlan={() => {}} />
-            <PlanCard plan={plans[2]} isPopular={false} onSelectPlan={() => {}} />
+            <PlanCard plan={plans[0]} isPopular={false} />
+            <PlanCard plan={plans[1]} isPopular={true} />
+            <PlanCard plan={plans[2]} isPopular={false} />
           </div>
            <div className="text-center mt-12 text-muted-foreground">
                 <p>"Mais de 847 infoprodutores e agências já descobriram onde perdiam dinheiro com o ConvertIQ."</p>
