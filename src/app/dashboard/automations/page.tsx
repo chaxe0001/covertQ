@@ -2,7 +2,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/componentsui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Zap, PlusCircle, Edit, Play, Pause, History, Radio } from 'lucide-react';
 import Link from 'next/link';
 
@@ -95,5 +95,3 @@ export default function AutomationsPage() {
     </div>
   );
 }
-
-    

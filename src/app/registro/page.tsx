@@ -6,7 +6,7 @@ import { ArrowLeft, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { DynamicBackground } from '@/components/dynamic-background';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/componentsui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -87,5 +87,3 @@ export default function RegistroPage() {
     </div>
   );
 }
-
-    
