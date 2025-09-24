@@ -113,9 +113,6 @@ export default function Home() {
                     <Button size="lg" asChild className="h-12 text-base">
                         <Link href="/registro">Descobrir minhas oportunidades <ArrowRight className="ml-2 h-4 w-4"/></Link>
                     </Button>
-                    <Button size="lg" variant="outline" asChild className="h-12 text-base">
-                        <Link href="#video-demo">Ver demonstração</Link>
-                    </Button>
                 </div>
                  <div className="mt-16 w-full aspect-video max-w-4xl mx-auto bg-muted/30 rounded-xl border border-border/20 flex items-center justify-center">
                     <p className="text-muted-foreground">Animação visual aqui</p>
