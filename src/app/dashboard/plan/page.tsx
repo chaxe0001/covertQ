@@ -3,7 +3,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
-import { CheckCircle, Flame, XCircle, BarChart2, Database, FileUp, Cpu, Bell, Bot, BarChart, FileDigit, DatabaseZap, Eye, TestTube2, GitBranch, Zap } from 'lucide-react';
+import { CheckCircle, Flame, XCircle, BarChart2, Database, FileUp, Cpu, Bell, Bot, BarChart, FileDigit, DatabaseZap, Eye, TestTube2, GitBranch, Zap, BrainCircuit } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -148,5 +148,3 @@ export default function PlanPage() {
     </div>
   );
 }
-
-    
