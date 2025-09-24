@@ -1,10 +1,9 @@
 
-
 'use client';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Settings, LayoutGrid, Flame, Video, GitBranch, Zap, BarChart2, Gem } from 'lucide-react';
+import { Settings, LayoutGrid, Flame, Video, GitBranch, Zap, BarChart2, Gem, LogOut } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { 
@@ -81,6 +80,23 @@ export function DashboardSidebar() {
               })}
             </SidebarMenu>
           </SidebarContent>
+          <SidebarFooter>
+            <SidebarMenuItem>
+                 <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Link href="/login" onClick={handleLinkClick}>
+                            <SidebarMenuButton variant="ghost" className={cn("w-full h-12", isCollapsed ? 'justify-center' : 'justify-start pl-4')}>
+                                <LogOut className="h-5 w-5 shrink-0" />
+                                <span className={cn(isCollapsed ? "sr-only" : "flex-1 text-left")}>Sair</span>
+                            </SidebarMenuButton>
+                        </Link>
+                    </TooltipTrigger>
+                    <TooltipContent side="right" hidden={!isCollapsed}>
+                        Sair
+                    </TooltipContent>
+                 </Tooltip>
+            </SidebarMenuItem>
+          </SidebarFooter>
         </Sidebar>
     );
 }
