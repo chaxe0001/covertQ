@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 
-const HeatmapFilter = ({ label, children }) => (
+const HeatmapFilter = ({ label, children }: { label: string, children: React.ReactNode }) => (
     <div className="flex flex-col gap-2">
         <Label className="text-xs text-muted-foreground">{label}</Label>
         {children}
@@ -199,3 +199,6 @@ export default function HeatmapsPage() {
     );
 }
 
+
+
+    
