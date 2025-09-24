@@ -4,7 +4,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Settings, LayoutGrid, Flame, Video, GitBranch, Zap, BarChart, BarChart2 } from 'lucide-react';
+import { Settings, LayoutGrid, Flame, Video, GitBranch, Zap, BarChart2, Gem } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { 
@@ -27,6 +27,7 @@ const navItems = [
     { href: '/dashboard/automations', icon: Zap, label: 'Automações' },
     { href: '/dashboard/analytics', icon: BarChart2, label: 'Analytics' },
     { href: '/dashboard/settings', icon: Settings, label: 'Configurações' },
+    { href: '/dashboard/plan', icon: Gem, label: 'Meu Plano' },
 ];
 
 export function DashboardSidebar() {
@@ -80,23 +81,6 @@ export function DashboardSidebar() {
               })}
             </SidebarMenu>
           </SidebarContent>
-           <SidebarFooter>
-             <SidebarMenuItem>
-                <Tooltip>
-                    <TooltipTrigger asChild>
-                        <Link href="/dashboard/plan" onClick={handleLinkClick}>
-                            <SidebarMenuButton variant={'ghost'} className={cn("w-full h-12", isCollapsed ? 'justify-center' : 'justify-start pl-4')}>
-                                <span className={cn(isCollapsed ? "sr-only" : "flex-1 text-left")}>Meu Plano</span>
-                            </SidebarMenuButton>
-                        </Link>
-                    </TooltipTrigger>
-                    <TooltipContent side="right" hidden={!isCollapsed}>
-                        Meu Plano
-                    </TooltipContent>
-                </Tooltip>
-             </SidebarMenuItem>
-          </SidebarFooter>
         </Sidebar>
     );
 }
-
