@@ -1,10 +1,9 @@
 
 'use client';
 
-import { FileDown, Search, Calendar, ChevronDown } from 'lucide-react';
+import { Search, ChevronDown, PlayCircle, Smartphone, Monitor, User, Info, Calendar, Clock, ShoppingCart, AlertTriangle, Star } from 'lucide-react';
 import * as React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { 
@@ -17,338 +16,194 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
-const allColumns = {
-  '👤 Informações Pessoais': [
-    { id: 'name', label: 'Nome completo' },
-    { id: 'email', label: 'Email' },
-    { id: 'phone', label: 'Telefone' },
-    { id: 'cpfCnpj', label: 'CPF / CNPJ' },
-    { id: 'job', label: 'Cargo / profissão' },
-  ],
-  '📝 Campos de Texto': [
-    { id: 'message', label: 'Mensagem longa' },
-    { id: 'shortText', label: 'Texto curto personalizado' },
-    { id: 'number', label: 'Número' },
-  ],
-  '📂 Uploads e Mídia': [
-    { id: 'file', label: 'Upload de arquivos' },
-    { id: 'image', label: 'Imagem' },
-    { id: 'audio', label: 'Gravação de áudio' },
-    { id: 'video', label: 'Gravação de vídeo' },
-    { id: 'link', label: 'Link (URL externa)' },
-  ],
-  '🎛️ Escolhas e Interações': [
-    { id: 'radio', label: 'Radio (escolha única)' },
-    { id: 'checkbox', label: 'Checkbox (múltipla escolha)' },
-    { id: 'select', label: 'Select dropdown' },
-    { id: 'rating', label: 'Avaliação' },
-    { id: 'slider', label: 'Slider' },
-  ],
-  '📅 Campos de Tempo': [
-    { id: 'date', label: 'Data' },
-    { id: 'time', label: 'Hora' },
-    { id: 'datetime', label: 'Data e hora combinadas' },
-    { id: 'duration', label: 'Duração' },
-  ],
-  '✍️ Interação Visual': [
-    { id: 'signature', label: 'Assinatura' },
-    { id: 'color', label: 'Cor' },
-  ],
-  '🌍 Captura Automática': [
-    { id: 'referrer', label: 'Referrer' },
-    { id: 'originPage', label: 'Página de origem' },
-    { id: 'browserOs', label: 'Navegador e SO' },
-    { id: 'userAgent', label: 'User Agent' },
-    { id: 'timeOnPage', label: 'Tempo na página' },
-    { id: 'sessionId', label: 'ID de sessão' },
-    { id: 'visitorType', label: 'Visitante novo ou recorrente' },
-  ],
-  '🔒 Campos de Controle Internos': [
-    { id: 'hiddenField', label: 'Campo oculto' },
-    { id: 'honeypot', label: 'Campo anti-spam' },
-    { id: 'campaignKey', label: 'Chave de campanha' },
-    { id: 'formId', label: 'ID do formulário' },
-  ],
-};
-
-
-const leadsData = [
+const sessionsData = [
     { 
-        name: 'Ana Paula', 
-        email: 'ana@email.com', 
-        originPage: 'simula.funil.com', 
-        sentAt: '27/07/2025 11:13',
-        phone: '11 98765-4321',
-        job: 'Designer de Produto',
-        message: 'Gostaria de saber mais sobre os planos e integrações disponíveis. A plataforma parece incrível!',
-        visitorType: 'Recorrente',
-        browserOs: 'Chrome no macOS',
-        timeOnPage: '2m 34s',
-        formId: 'Form-Principal',
+        id: 1,
+        user: { name: 'Ana Silva', location: 'São Paulo, SP' },
+        device: 'iPhone 12',
+        deviceType: 'mobile',
+        source: 'Facebook',
+        score: 94,
+        status: 'comprou',
+        duration: '6m 33s',
+        timestamp: 'Hoje, 14:32',
+        timeline: [
+            { time: '00:00', text: 'Entrou na página via Facebook Ads.' },
+            { time: '00:15', text: 'Iniciou a VSL.' },
+            { time: '05:20', text: 'Assistiu 80% da VSL.' },
+            { time: '05:45', text: 'Clicou em "Comprar Agora".' },
+            { time: '06:33', text: 'Finalizou a compra.', critical: true },
+        ]
     },
     { 
-        name: 'Lucas Bento', 
-        email: 'lucas@gmail.com', 
-        originPage: '/blog/ebook', 
-        sentAt: '27/07/2025 10:59',
-        phone: '21 99999-8888',
-        job: 'Desenvolvedor Full-Stack',
-        message: 'Olá, estou interessado em usar a API de vocês. Onde posso encontrar a documentação?',
-        visitorType: 'Novo',
-        browserOs: 'Firefox no Windows',
-        timeOnPage: '5m 12s',
-        formId: 'Form-Contato-Blog',
+        id: 2,
+        user: { name: 'João Costa', location: 'Rio de Janeiro, RJ' },
+        device: 'Chrome Desktop',
+        deviceType: 'desktop',
+        source: 'Google',
+        score: 87,
+        status: 'abandonou',
+        duration: '8m 12s',
+        timestamp: 'Hoje, 14:15',
+        timeline: [
+            { time: '00:00', text: 'Entrou na página via Google Ads.' },
+            { time: '01:23', text: 'Clicou play no vídeo.' },
+            { time: '04:45', text: 'Pausou para ler FAQ.' },
+            { time: '06:33', text: 'Clicou "Comprar Agora".' },
+            { time: '07:18', text: 'Preencheu dados pessoais.' },
+            { time: '08:01', text: 'Parou no campo "Telefone".', critical: true },
+            { time: '08:48', text: 'Saiu da página (exit intent).', critical: true },
+        ]
     },
     { 
-        name: 'Camila L.', 
-        email: 'camila@dominio.com', 
-        originPage: '/quiz?utm=facebook', 
-        sentAt: '26/07/2025 21:40',
-        phone: '31 91234-5678',
-        job: 'Gerente de Marketing',
-        message: 'Adorei o quiz! Gostaria de uma demonstração para entender como posso aplicar isso na minha empresa.',
-        visitorType: 'Novo',
-        browserOs: 'Safari no iOS',
-        timeOnPage: '1m 45s',
-        formId: 'Quiz-Funil-01',
+        id: 3,
+        user: { name: 'Maria Santos', location: 'Belo Horizonte, MG' },
+        device: 'Android',
+        deviceType: 'mobile',
+        source: 'Instagram',
+        score: 23,
+        status: 'saiu',
+        duration: '47s',
+        timestamp: 'Hoje, 14:02',
+        timeline: [
+            { time: '00:00', text: 'Entrou na página via Instagram.' },
+            { time: '00:10', text: 'Deu scroll até 30% da página.' },
+            { time: '00:47', text: 'Saiu da página.', critical: true },
+        ]
     },
 ];
 
-
-const InsightDetail = ({ lead }) => {
-    const details = [
-        { label: "Nome", value: lead.name },
-        { label: "Email", value: lead.email },
-        { label: "Telefone", value: lead.phone },
-        { label: "Cargo", value: lead.job },
-        { label: "Página de Origem", value: lead.originPage },
-        { label: "Data de Envio", value: lead.sentAt },
-        { label: "Tipo de Visitante", value: lead.visitorType, badge: true },
-        { label: "Sistema e Navegador", value: lead.browserOs },
-        { label: "Tempo na Página", value: lead.timeOnPage },
-        { label: "ID do Formulário", value: lead.formId },
-    ].filter(item => item.value);
-
+const SessionPlayer = ({ session, open, onOpenChange }) => {
+    if (!session) return null;
     return (
-        <div className="bg-muted/30 p-0 md:p-4">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Insights Detalhados</CardTitle>
-                    <CardDescription>Todas as informações capturadas para este lead.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6 text-sm">
-                        {details.map(item => (
-                            <div key={item.label}>
-                                <p className="font-semibold text-muted-foreground">{item.label}</p>
-                                {item.badge ? (
-                                    <Badge variant="outline" className="mt-1">{item.value}</Badge>
-                                ) : (
-                                    <p className="text-foreground">{item.value}</p>
-                                )}
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent className="max-w-4xl h-[90vh] flex flex-col p-0">
+                <DialogHeader className="p-4 border-b">
+                    <DialogTitle>Sessão de {session.user.name} - Score {session.score}</DialogTitle>
+                    <DialogDescription>Replay da navegação do usuário e momentos chave.</DialogDescription>
+                </DialogHeader>
+                <div className="flex-1 grid md:grid-cols-[1fr_300px] min-h-0">
+                    <div className="bg-muted/30 flex items-center justify-center">
+                       <div className="w-full h-full bg-black rounded-lg m-4 shadow-inner flex items-center justify-center">
+                         <p className="text-2xl font-bold text-muted-foreground animate-pulse">REPLAY DA TELA</p>
+                       </div>
+                    </div>
+                    <div className="border-l overflow-y-auto p-4 space-y-4">
+                        <h3 className="font-bold">Timeline de Eventos</h3>
+                        {session.timeline.map(event => (
+                            <div key={event.time} className="flex items-start gap-3 text-xs">
+                                <span className="font-mono text-muted-foreground">{event.time}</span>
+                                <div className={cn("flex-1", event.critical && "text-primary font-semibold")}>{event.text}</div>
                             </div>
                         ))}
-                         {lead.message && (
-                            <div className="md:col-span-2 lg:col-span-3">
-                                <p className="font-semibold text-muted-foreground">Mensagem</p>
-                                <p className="text-foreground bg-muted/50 p-3 rounded-md mt-1 whitespace-pre-wrap">{lead.message}</p>
-                            </div>
-                        )}
+                         <div className="p-3 bg-destructive/10 rounded-lg text-destructive border border-destructive/20">
+                            <p className="font-bold text-sm flex items-center gap-2"><AlertTriangle className="h-4 w-4" /> Momento Crítico</p>
+                            <p className="text-xs mt-1">Hesitação de 47s no campo "Telefone".</p>
+                            <p className="font-semibold text-xs mt-2">Ação: Tornar o campo opcional ou explicar o uso.</p>
+                        </div>
                     </div>
-                </CardContent>
-            </Card>
-        </div>
+                </div>
+            </DialogContent>
+        </Dialog>
     );
 };
 
 
-export default function LeadsPage() {
-    const isMobile = useIsMobile();
-    const [selectedLead, setSelectedLead] = React.useState(null);
-    const [columnVisibility, setColumnVisibility] = React.useState(
-      Object.values(allColumns).flat().reduce((acc, col) => ({ 
-        ...acc, 
-        [col.id]: ['name', 'email', 'originPage'].includes(col.id) 
-      }), { sentAt: true })
-    );
+export default function SessionsPage() {
+    const [selectedSession, setSelectedSession] = React.useState(null);
+    const [isPlayerOpen, setIsPlayerOpen] = React.useState(false);
 
-    const leads = leadsData;
+    const handlePlay = (session) => {
+        setSelectedSession(session);
+        setIsPlayerOpen(true);
+    };
+
+    const getStatusBadge = (status) => {
+        switch (status) {
+            case 'comprou': return <Badge variant="default" className="bg-green-500/20 text-green-400 border-green-500/30">Comprou ✅</Badge>;
+            case 'abandonou': return <Badge variant="destructive">Abandonou ❌</Badge>;
+            case 'saiu': return <Badge variant="secondary">Saiu Rápido 💨</Badge>;
+            default: return <Badge variant="outline">{status}</Badge>;
+        }
+    };
     
-    const visibleColumns = React.useMemo(() => {
-        return Object.values(allColumns).flat().filter(col => columnVisibility[col.id]);
-    }, [columnVisibility]);
-
-    if (isMobile) {
-        return (
-             <div className="p-4 sm:p-8">
-                <header className="flex items-center justify-between pb-4 border-b border-border/20">
-                    <div>
-                        <h1 className="text-2xl font-bold font-headline">Leads</h1>
-                        <p className="text-sm text-muted-foreground">3 de 103 capturas.</p>
-                    </div>
-                     <Button variant="outline" size="sm">
-                        <FileDown className="mr-2 h-4 w-4" />
-                        Exportar
-                    </Button>
-                </header>
-                <div className="py-4 space-y-4">
-                    <div className="relative flex-1">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input placeholder="Filtrar leads..." className="pl-10"/>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Button variant="outline" className="w-full">
-                            <Calendar className="mr-2 h-4 w-4" />
-                            Intervalo de Datas
-                        </Button>
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="outline" className="shrink-0">
-                                    Colunas <ChevronDown className="ml-2 h-4 w-4" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-64 max-h-96 overflow-y-auto">
-                               {Object.entries(allColumns).map(([group, columns]) => (
-                                     <React.Fragment key={group}>
-                                        <DropdownMenuLabel className="font-bold">{group}</DropdownMenuLabel>
-                                        {columns.map((column) => (
-                                            <DropdownMenuCheckboxItem
-                                                key={column.id}
-                                                checked={columnVisibility[column.id]}
-                                                onCheckedChange={(value) =>
-                                                    setColumnVisibility(prev => ({...prev, [column.id]: !!value}))
-                                                }
-                                            >
-                                                {column.label}
-                                            </DropdownMenuCheckboxItem>
-                                        ))}
-                                        <DropdownMenuSeparator />
-                                    </React.Fragment>
-                                ))}
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    </div>
-                </div>
-                <div className="space-y-4">
-                    {leads.map(lead => (
-                        <React.Fragment key={lead.email}>
-                            <Card 
-                                className="border-border/20 bg-card/30 backdrop-blur-sm cursor-pointer"
-                                onClick={() => setSelectedLead(selectedLead?.email === lead.email ? null : lead)}
-                            >
-                                <CardHeader className="p-4">
-                                    <CardTitle className="text-lg">{lead.name}</CardTitle>
-                                    <CardDescription>{lead.email}</CardDescription>
-                                </CardHeader>
-                                <CardContent className="p-4 pt-0 text-sm space-y-2">
-                                    <div>
-                                        <strong>Origem:</strong> <Badge variant="outline">{lead.originPage}</Badge>
-                                    </div>
-                                    <div>
-                                        <strong>Enviado em:</strong> {lead.sentAt}
-                                    </div>
-                                </CardContent>
-                            </Card>
-                            {selectedLead?.email === lead.email && (
-                                <InsightDetail lead={selectedLead} />
-                            )}
-                        </React.Fragment>
-                    ))}
-                </div>
-            </div>
-        )
+    const getScoreBadge = (score) => {
+        if (score > 80) return <Badge className="bg-primary/20 text-primary border-primary/30"><Star className="h-3 w-3 mr-1" /> Hot</Badge>
+        if (score > 50) return <Badge className="bg-yellow-500/20 text-yellow-400 border-yellow-500/30">Warm</Badge>
+        return <Badge variant="secondary">Cold</Badge>
     }
 
     return (
-        <div className="p-8">
+        <div className="p-4 sm:p-8">
             <header className="flex items-center justify-between pb-4 border-b border-border/20">
                 <div>
-                    <h1 className="text-2xl font-bold font-headline">Leads: Formulário Principal</h1>
-                    <p className="text-muted-foreground">3 de 103 capturas exibidas.</p>
-                </div>
-                <div className="flex items-center gap-2">
-                    <Button variant="outline">
-                        <Calendar className="mr-2" />
-                        Intervalo de Datas
-                    </Button>
-                    <Button variant="default">
-                        <FileDown className="mr-2" />
-                        Exportar CSV
-                    </Button>
+                    <h1 className="text-2xl font-bold font-headline">Sessões Gravadas</h1>
+                    <p className="text-muted-foreground">Filtre e assista às gravações das sessões dos seus visitantes.</p>
                 </div>
             </header>
-             <div className="py-4 flex items-center gap-4">
+
+            <div className="py-4 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4">
                 <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input placeholder="Filtrar por nome, email, origem..." className="pl-10"/>
+                    <Input placeholder="Buscar por usuário, origem, local..." className="pl-10"/>
                 </div>
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="outline" className="ml-auto">
-                            Colunas <ChevronDown className="ml-2 h-4 w-4" />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-64 max-h-96 overflow-y-auto">
-                        {Object.entries(allColumns).map(([group, columns]) => (
-                             <React.Fragment key={group}>
-                                <DropdownMenuLabel className="font-bold">{group}</DropdownMenuLabel>
-                                {columns.map((column) => (
-                                    <DropdownMenuCheckboxItem
-                                        key={column.id}
-                                        checked={columnVisibility[column.id]}
-                                        onCheckedChange={(value) =>
-                                            setColumnVisibility(prev => ({...prev, [column.id]: !!value}))
-                                        }
-                                    >
-                                        {column.label}
-                                    </DropdownMenuCheckboxItem>
-                                ))}
-                                <DropdownMenuSeparator />
-                            </React.Fragment>
-                        ))}
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                <div className="flex items-center gap-2">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                             <Button variant="outline" className="w-full sm:w-auto"><Filter className="mr-2 h-4 w-4" /> Comportamento</Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className="w-64" align="end">
+                            <DropdownMenuCheckboxItem>Compraram</DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem>Abandonaram carrinho</DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem>Assistiram VSL completa</DropdownMenuCheckboxItem>
+                             <DropdownMenuCheckboxItem>Preencheram formulário</DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem>Saíram com exit intent</DropdownMenuCheckboxItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                             <Button variant="outline" className="w-full sm:w-auto"><Star className="mr-2 h-4 w-4" /> Score</Button>
+                        </DropdownMenuTrigger>
+                         <DropdownMenuContent className="w-64" align="end">
+                            <DropdownMenuCheckboxItem>Hot (80+)</DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem>Warm (50-79)</DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem>Cold (0-49)</DropdownMenuCheckboxItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
             </div>
 
-            <div className="flex-1 overflow-x-auto pb-8">
-                <Card className="border-border/20 bg-card/30 backdrop-blur-sm min-w-full">
-                    <CardContent className="p-0">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    {visibleColumns.map((column) => <TableHead key={column.id}>{column.label}</TableHead>)}
-                                    <TableHead>Enviado em</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {leads.map((lead) => (
-                                    <React.Fragment key={lead.email}>
-                                        <TableRow 
-                                            className="cursor-pointer hover:bg-muted/40"
-                                            onClick={() => setSelectedLead(selectedLead?.email === lead.email ? null : lead)}
-                                        >
-                                            {visibleColumns.map((column) => (
-                                                <TableCell key={column.id} className="font-medium">
-                                                    {lead[column.id] || '–'}
-                                                </TableCell>
-                                            ))}
-                                             <TableCell>{lead.sentAt}</TableCell>
-                                        </TableRow>
-                                        {selectedLead?.email === lead.email && (
-                                            <TableRow className="bg-muted/20 hover:bg-muted/20">
-                                                <TableCell colSpan={visibleColumns.length + 1} className="p-0">
-                                                   <InsightDetail lead={selectedLead} />
-                                                </TableCell>
-                                            </TableRow>
-                                        )}
-                                    </React.Fragment>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </CardContent>
-                </Card>
+            <div className="space-y-4">
+                <h3 className="text-lg font-semibold">Sessões Relevantes (23 encontradas)</h3>
+                {sessionsData.map(session => (
+                    <Card key={session.id} className="border-border/20 bg-card/30 backdrop-blur-sm">
+                        <CardContent className="p-4 grid grid-cols-[auto_1fr_auto] items-center gap-4">
+                            <div className="flex items-center gap-4">
+                                {session.deviceType === 'mobile' 
+                                    ? <Smartphone className="h-6 w-6 text-muted-foreground"/> 
+                                    : <Monitor className="h-6 w-6 text-muted-foreground"/>}
+                                <div>
+                                    <p className="font-bold">{session.user.name}</p>
+                                    <p className="text-sm text-muted-foreground">{session.user.location}</p>
+                                </div>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                                <div><Badge variant="outline">{session.source}</Badge></div>
+                                <div>{getScoreBadge(session.score)}</div>
+                                <div>{getStatusBadge(session.status)}</div>
+                                <div className="flex items-center gap-1"><Clock className="h-4 w-4" /> {session.duration}</div>
+                            </div>
+                            <Button size="lg" onClick={() => handlePlay(session)}>
+                                <PlayCircle className="mr-2 h-5 w-5" /> Play
+                            </Button>
+                        </CardContent>
+                    </Card>
+                ))}
             </div>
+            
+            <SessionPlayer session={selectedSession} open={isPlayerOpen} onOpenChange={setIsPlayerOpen} />
         </div>
     );
 }

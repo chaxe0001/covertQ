@@ -1,0 +1,99 @@
+
+'use client';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/componentsui/card';
+import { Zap, PlusCircle, Edit, Play, Pause, History, Radio } from 'lucide-react';
+import Link from 'next/link';
+
+const automationsData = [
+    {
+        id: 1,
+        name: 'Hot Lead Alert',
+        condition: 'Score > 85 E Tempo > 3min',
+        action: 'WhatsApp para (11) 99999-9999',
+        status: 'Ativo',
+        fired: 47,
+    },
+    {
+        id: 2,
+        name: 'Exit Intent Recovery',
+        condition: 'Tentativa de sair E Score > 60',
+        action: 'Pop-up "Espera! 20% desconto"',
+        status: 'Ativo',
+        fired: 123,
+        result: '23% aceitam oferta',
+    },
+    {
+        id: 3,
+        name: 'Formulário Abandonado',
+        condition: 'Preencheu email E Não finalizou',
+        action: 'Email "Termine seu cadastro"',
+        status: 'Aguardando',
+        fired: 0,
+        result: 'Aguardando integração com email',
+    },
+];
+
+const AutomationCard = ({ automation }) => (
+    <Card className="border-border/20 bg-card/30 backdrop-blur-sm">
+        <CardHeader>
+            <CardTitle className="flex justify-between items-center">
+                <span>{automation.name}</span>
+                <span className={`text-sm font-medium ${automation.status === 'Ativo' ? 'text-green-400' : 'text-yellow-400'}`}>
+                    ● {automation.status}
+                </span>
+            </CardTitle>
+            <CardDescription>
+                <strong>Gatilho:</strong> {automation.condition} <br/>
+                <strong>Ação:</strong> {automation.action}
+            </CardDescription>
+        </CardHeader>
+        <CardContent>
+            <div className="text-sm text-muted-foreground">
+                <p>Disparou: <span className="font-bold text-foreground">{automation.fired} vezes hoje</span></p>
+                {automation.result && <p>Resultado: <span className="font-bold text-foreground">{automation.result}</span></p>}
+            </div>
+        </CardContent>
+        <CardFooter className="flex justify-end gap-2">
+            {automation.status === 'Aguardando' ? (
+                 <Button variant="default" size="sm"><Zap className="mr-2 h-4 w-4"/> Configurar</Button>
+            ) : (
+                <>
+                    <Button variant="ghost" size="sm"><History className="mr-2 h-4 w-4"/> Histórico</Button>
+                    <Button variant="outline" size="sm"><Edit className="mr-2 h-4 w-4"/> Editar</Button>
+                    {automation.status === 'Ativo' ? (
+                        <Button variant="secondary" size="sm"><Pause className="mr-2 h-4 w-4"/> Pausar</Button>
+                    ) : (
+                        <Button variant="secondary" size="sm"><Play className="mr-2 h-4 w-4"/> Ativar</Button>
+                    )}
+                </>
+            )}
+        </CardFooter>
+    </Card>
+);
+
+export default function AutomationsPage() {
+  return (
+    <div className="p-4 sm:p-8">
+      <header className="flex items-center justify-between pb-4 border-b border-border/20">
+        <div>
+          <h1 className="text-2xl font-bold font-headline">Automações</h1>
+          <p className="text-muted-foreground">Crie gatilhos para ações automáticas baseadas no comportamento.</p>
+        </div>
+         <Button>
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Nova Automação
+          </Button>
+      </header>
+
+      <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+        {automationsData.map(automation => (
+            <AutomationCard key={automation.id} automation={automation} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+    

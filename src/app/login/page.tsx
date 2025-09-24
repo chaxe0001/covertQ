@@ -38,16 +38,19 @@ export default function LoginPage() {
         <Card className="w-full max-w-sm border-border/20 bg-background/30 backdrop-blur-sm rounded-2xl">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-bold font-headline">Acesse sua conta</CardTitle>
-            <CardDescription>Use seu e-mail e senha para continuar.</CardDescription>
+            <CardDescription>Bem-vindo de volta ao ConvertIQ.</CardDescription>
           </CardHeader>
           <CardContent>
             <form className="space-y-4 text-left" onSubmit={handleLogin}>
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="seu@email.com" required defaultValue="demo@scriptlead.com" />
+                <Input id="email" type="email" placeholder="seu@email.com" required defaultValue="demo@convertiq.com" />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">Senha</Label>
+                <div className="flex items-center justify-between">
+                    <Label htmlFor="password">Senha</Label>
+                    <Link href="#" className="text-xs text-muted-foreground hover:text-primary">Esqueceu a senha?</Link>
+                </div>
                 <Input id="password" type="password" required defaultValue="password" />
               </div>
               <Button type="submit" className="w-full h-11 mt-4 glow-effect">

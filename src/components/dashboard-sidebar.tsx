@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FileText, Settings, Users, PlusCircle, LayoutGrid, Bot, Link2, Sliders, Gem, Code, PanelLeft, LogOut } from 'lucide-react';
+import { Settings, LayoutGrid, Flame, Video, GitBranch, Zap, BarChart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { 
@@ -15,15 +15,16 @@ import {
   SidebarMenuButton,
   useSidebar,
   SidebarFooter,
-  SidebarTrigger,
-  SidebarRail
 } from '@/components/ui/sidebar';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const navItems = [
-    { href: '/dashboard', icon: LayoutGrid, label: 'Meus Formulários' },
-    { href: '/dashboard/leads', icon: Users, label: 'Leads' },
-    { href: '/dashboard/plan', icon: Gem, label: 'Plano' },
+    { href: '/dashboard', icon: LayoutGrid, label: 'Dashboard' },
+    { href: '/dashboard/heatmaps', icon: Flame, label: 'Heatmaps' },
+    { href: '/dashboard/sessions', icon: Video, label: 'Sessões' },
+    { href: '/dashboard/ab-tests', icon: GitBranch, label: 'Testes A/B' },
+    { href: '/dashboard/automations', icon: Zap, label: 'Automações' },
+    { href: '/dashboard/analytics', icon: BarChart, label: 'Analytics' },
     { href: '/dashboard/settings', icon: Settings, label: 'Configurações' },
 ];
 
@@ -40,17 +41,16 @@ export function DashboardSidebar() {
 
     return (
         <Sidebar>
-          <SidebarRail />
           <SidebarHeader>
              <div className="flex items-center justify-between">
                 <Link href="/dashboard" className="flex items-center gap-3">
                     <div className="p-2 bg-primary/20 rounded-lg">
-                    <LayoutGrid className="h-6 w-6 text-primary" />
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-primary"><path d="M12 2L2 7V17L12 22L22 17V7L12 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M2 7L12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M12 12V22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M22 7L12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M17 4.5L7 9.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                     </div>
                     <span 
                     className={cn("font-bold text-xl font-headline transition-opacity duration-200", isCollapsed ? 'opacity-0' : 'opacity-100')}
                     >
-                    ScriptLead
+                    ConvertIQ
                     </span>
                 </Link>
              </div>
@@ -83,15 +83,14 @@ export function DashboardSidebar() {
              <SidebarMenuItem>
                 <Tooltip>
                     <TooltipTrigger asChild>
-                        <Link href="/" onClick={handleLinkClick}>
+                        <Link href="/dashboard/plan" onClick={handleLinkClick}>
                             <SidebarMenuButton variant={'ghost'} className={cn("w-full h-12", isCollapsed ? 'justify-center' : 'justify-start pl-4')}>
-                                <LogOut className="h-5 w-5 shrink-0" />
-                                <span className={cn(isCollapsed ? "sr-only" : "flex-1 text-left")}>Sair</span>
+                                <span className={cn(isCollapsed ? "sr-only" : "flex-1 text-left")}>Meu Plano</span>
                             </SidebarMenuButton>
                         </Link>
                     </TooltipTrigger>
                     <TooltipContent side="right" hidden={!isCollapsed}>
-                        Sair
+                        Meu Plano
                     </TooltipContent>
                 </Tooltip>
              </SidebarMenuItem>
@@ -99,3 +98,5 @@ export function DashboardSidebar() {
         </Sidebar>
     );
 }
+
+    

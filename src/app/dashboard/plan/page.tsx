@@ -3,7 +3,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
-import { CheckCircle, Flame, XCircle, BarChart2, Database, FileUp, Cpu, Bell, Bot, BarChart, FileDigit, DatabaseZap } from 'lucide-react';
+import { CheckCircle, Flame, XCircle, BarChart2, Database, FileUp, Cpu, Bell, Bot, BarChart, FileDigit, DatabaseZap, Eye, TestTube2, GitBranch, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -13,7 +13,7 @@ const PlanCard = ({ plan, isCurrent, isPopular }) => (
     className={cn(
       "w-full border-border/20 bg-card/30 backdrop-blur-sm rounded-xl transition-all duration-300 relative overflow-hidden flex flex-col",
       isCurrent ? "border-primary ring-2 ring-primary" : "hover:border-primary/50 hover:-translate-y-1",
-       isPopular && !isCurrent && "border-primary/50"
+      isPopular && !isCurrent && "border-primary/50"
     )}
   >
     {isPopular && (
@@ -54,44 +54,43 @@ export default function PlanPage() {
 
     const plans = [
         {
-            name: 'Iniciante',
-            price: '19,90',
-            description: 'Para quem está começando a capturar leads de forma profissional.',
+            name: 'Starter',
+            price: '197',
+            description: 'Para quem está começando a analisar o comportamento dos usuários.',
             cta: 'Começar agora',
             features: [
-                { icon: BarChart, text: '2 formulários ativos' },
-                { icon: FileDigit, text: '500 leads/mês' },
-                { icon: Database, text: 'Retenção dos leads por 15 dias' },
-                { icon: FileUp, text: 'Exportação em CSV' },
+                { icon: Eye, text: '50.000 Pageviews/mês' },
+                { icon: BarChart, text: 'Heatmaps Ilimitados' },
+                { icon: Database, text: 'Gravações de Sessão (1.000/mês)' },
+                { icon: TestTube2, text: '1 Teste A/B ativo' },
             ],
         },
         {
             name: 'Pro',
-            price: '49,90',
-            extra: 'R$ 0,10 por lead adicional',
-            description: 'Para sites ativos, capturas frequentes e páginas de vendas.',
+            price: '497',
+            description: 'Para negócios em crescimento que precisam de mais poder de análise.',
             cta: 'Selecionar Plano Pro',
             features: [
-                { icon: BarChart, text: '10 formulários ativos' },
-                { icon: FileDigit, text: '5.000 leads/mês' },
-                { icon: Database, text: 'Retenção dos leads por 30 dias' },
-                { icon: FileUp, text: 'Upload de arquivos e gravação de áudio' },
-                { icon: Bot, text: 'Captura automática de dados (IP, UTM, etc)' },
-                { icon: Bell, text: 'Notificações por e-mail' },
+                { icon: Eye, text: '100.000 Pageviews/mês' },
+                { icon: BarChart, text: 'Heatmaps Ilimitados' },
+                { icon: Database, text: 'Gravações de Sessão Ilimitadas' },
+                { icon: TestTube2, text: 'Testes A/B Ilimitados' },
+                { icon: Zap, text: 'Automações (10 ativas)' },
+                { icon: BrainCircuit, text: 'Sugestões da IA' },
             ],
         },
         {
-            name: 'Expert',
-            price: '99,90',
-            extra: 'R$ 0,05 por lead adicional',
-            description: 'Para agências, criadores e empresas com alto tráfego.',
-            cta: 'Selecionar Plano Expert',
+            name: 'Agency',
+            price: '997',
+            description: 'Para agências e empresas com múltiplos clientes e alto tráfego.',
+            cta: 'Selecionar Plano Agency',
             features: [
-                { icon: BarChart2, text: 'Formulários ilimitados' },
-                { icon: FileDigit, text: '20.000 leads/mês' },
-                { icon: DatabaseZap, text: 'Retenção dos leads por 60 dias' },
-                { icon: Cpu, text: 'Webhooks + Acesso à API' },
-                { icon: Bell, text: 'Notificações avançadas (Slack)' },
+                { icon: Eye, text: 'Pageviews Ilimitados' },
+                { icon: BarChart, text: 'Heatmaps Ilimitados (White Label)' },
+                { icon: Database, text: 'Sessões Ilimitadas (Multi-cliente)' },
+                { icon: TestTube2, text: 'Testes A/B Ilimitados' },
+                { icon: Zap, text: 'Automações Ilimitadas' },
+                { icon: Cpu, text: 'Acesso completo à API' },
             ],
         },
     ];
@@ -115,21 +114,21 @@ export default function PlanPage() {
                 <div className="grid sm:grid-cols-2 gap-6">
                     <div>
                         <div className="flex justify-between items-center mb-2">
-                           <span className="text-sm font-medium">Leads Capturados</span>
-                           <span className="text-sm text-muted-foreground">1.203 / 5.000</span>
+                           <span className="text-sm font-medium">Pageviews</span>
+                           <span className="text-sm text-muted-foreground">47.834 / 100.000</span>
                         </div>
-                        <Progress value={(1203/5000)*100} />
+                        <Progress value={(47834/100000)*100} />
                     </div>
                      <div>
                         <div className="flex justify-between items-center mb-2">
-                           <span className="text-sm font-medium">Formulários Ativos</span>
+                           <span className="text-sm font-medium">Automações Ativas</span>
                            <span className="text-sm text-muted-foreground">3 / 10</span>
                         </div>
                         <Progress value={(3/10)*100} />
                     </div>
                 </div>
                 <div className="text-xs text-muted-foreground">
-                    Seu ciclo de faturamento renova em 15 dias.
+                    Seu ciclo de faturamento renova em 21 dias.
                 </div>
             </CardContent>
         </Card>

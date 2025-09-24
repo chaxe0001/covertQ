@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, Flame, CheckCircle, XCircle, BarChart, FileDigit, Database, FileUp, Bot, Bell, BarChart2, DatabaseZap, Cpu } from 'lucide-react';
+import { ArrowLeft, Flame, CheckCircle, Eye, TestTube2, GitBranch, Zap, Cpu, BrainCircuit, BarChart, Database } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { DynamicBackground } from '@/components/dynamic-background';
@@ -26,11 +26,10 @@ const PlanCard = ({ plan, isPopular, onSelectPlan }) => (
     <CardHeader className="p-8">
       <CardTitle className="text-3xl font-bold font-headline">{plan.name}</CardTitle>
       <CardDescription>{plan.description}</CardDescription>
-      <div className="flex items-baseline gap-2 mt-4">
+       <div className="flex items-baseline gap-2 mt-4">
         <span className="text-4xl font-bold">R$ {plan.price}</span>
         <span className="text-muted-foreground">/mês</span>
       </div>
-      {plan.extra && <p className="text-sm font-medium text-foreground mt-2">{plan.extra}</p>}
     </CardHeader>
     <CardContent className="p-8 pt-0">
       <Button className="w-full text-lg h-12 bg-primary/90 hover:bg-primary glow-effect" onClick={() => onSelectPlan(plan.name)}>
@@ -58,44 +57,41 @@ export default function PlansPage() {
 
   const plans = [
     {
-        name: 'Iniciante',
-        price: '19,90',
-        description: 'Para quem está começando a capturar leads de forma profissional.',
+        name: 'Starter',
+        price: '197',
+        description: 'Para quem está começando a analisar o comportamento dos usuários.',
         cta: 'Começar agora',
         features: [
-            { icon: BarChart, text: '2 formulários ativos' },
-            { icon: FileDigit, text: '500 leads/mês' },
-            { icon: Database, text: 'Retenção dos leads por 15 dias' },
-            { icon: FileUp, text: 'Exportação em CSV' },
+            { icon: Eye, text: '50.000 Pageviews/mês' },
+            { icon: BarChart, text: 'Heatmaps Ilimitados' },
+            { icon: Database, text: 'Gravações de Sessão (1.000/mês)' },
+            { icon: TestTube2, text: '1 Teste A/B ativo' },
         ],
     },
     {
         name: 'Pro',
-        price: '49,90',
-        extra: 'R$ 0,10 por lead adicional',
-        description: 'Para sites ativos, capturas frequentes e páginas de vendas.',
+        price: '497',
+        description: 'Para negócios em crescimento que precisam de mais poder de análise.',
         cta: 'Selecionar Plano Pro',
         features: [
-            { icon: BarChart, text: '10 formulários ativos' },
-            { icon: FileDigit, text: '5.000 leads/mês' },
-            { icon: Database, text: 'Retenção dos leads por 30 dias' },
-            { icon: FileUp, text: 'Upload de arquivos e gravação de áudio' },
-            { icon: Bot, text: 'Captura automática de dados (IP, UTM, etc)' },
-            { icon: Bell, text: 'Notificações por e-mail' },
+            { icon: Eye, text: '100.000 Pageviews/mês' },
+            { icon: Database, text: 'Sessões Ilimitadas' },
+            { icon: TestTube2, text: 'Testes A/B Ilimitados' },
+            { icon: Zap, text: 'Automações e Alertas' },
+            { icon: BrainCircuit, text: 'Sugestões da IA' },
         ],
     },
     {
-        name: 'Expert',
-        price: '99,90',
-        extra: 'R$ 0,05 por lead adicional',
-        description: 'Para agências, criadores e empresas com alto tráfego.',
-        cta: 'Selecionar Plano Expert',
+        name: 'Agency',
+        price: '997',
+        description: 'Para agências e empresas com múltiplos clientes e alto tráfego.',
+        cta: 'Falar com Vendas',
         features: [
-            { icon: BarChart2, text: 'Formulários ilimitados' },
-            { icon: FileDigit, text: '20.000 leads/mês' },
-            { icon: DatabaseZap, text: 'Retenção dos leads por 60 dias' },
-            { icon: Cpu, text: 'Webhooks + Acesso à API' },
-            { icon: Bell, text: 'Notificações avançadas (Slack)' },
+            { icon: Eye, text: 'Pageviews Ilimitados' },
+            { icon: BarChart, text: 'Heatmaps (White Label)' },
+            { icon: Database, text: 'Sessões (Multi-cliente)' },
+            { icon: Cpu, text: 'Acesso completo à API' },
+            { icon: Zap, text: 'Consultoria Mensal' },
         ],
     },
 ];

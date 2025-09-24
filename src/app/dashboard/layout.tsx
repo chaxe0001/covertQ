@@ -5,9 +5,17 @@ import { DashboardSidebar } from '@/components/dashboard-sidebar';
 import { SidebarProvider, useSidebar } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { PanelLeft } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 
 function MobileHeader() {
   const { toggleSidebar } = useSidebar();
+  const pathname = usePathname();
+
+  // Hide header on the main dashboard for a cleaner look on mobile
+  if (pathname === '/dashboard') {
+    return null;
+  }
+  
   return (
     <header className="md:hidden flex items-center h-14 px-4 border-b border-border/20 bg-background/50 backdrop-blur-sm sticky top-0 z-30 shrink-0">
         <Button variant="ghost" size="icon" onClick={() => toggleSidebar()}>
@@ -36,3 +44,5 @@ export default function DashboardLayout({
     </SidebarProvider>
   );
 }
+
+    

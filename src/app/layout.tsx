@@ -5,8 +5,8 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'ScriptLead',
-  description: 'Dados que conectam. Scripts que capturam.',
+  title: 'ConvertIQ',
+  description: 'A plataforma de inteligência comportamental que revela o que seus dados não contam.',
 };
 
 export default function RootLayout({
@@ -43,7 +43,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <ThemeProvider defaultTheme="dark" storageKey="scriptlead-theme">
+        <ThemeProvider defaultTheme="dark" storageKey="convertiq-theme">
           {children}
           <Toaster />
         </ThemeProvider>
