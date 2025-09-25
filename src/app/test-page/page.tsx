@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import ConvertIQTracker from '@/lib/tracking';
 
 
 const DemoForm = () => (
@@ -63,13 +64,19 @@ function TestPageContent() {
   const [showExitIntent, setShowExitIntent] = useState(false);
 
   useEffect(() => {
+    // Inicializa o tracker do ConvertIQ
+    const tracker = new ConvertIQTracker("YOUR_API_KEY");
+
     const handleMouseOut = (e) => {
       if (e.clientY <= 0) {
         setShowExitIntent(true);
       }
     };
     document.addEventListener('mouseleave', handleMouseOut);
-    return () => document.removeEventListener('mouseleave', handleMouseOut);
+
+    return () => {
+        document.removeEventListener('mouseleave', handleMouseOut);
+    }
   }, []);
 
   return (
@@ -167,5 +174,3 @@ export default function TestPage() {
         </Suspense>
     );
 }
-
-    
