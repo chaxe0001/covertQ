@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
-import { Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart as RechartsLineChart, Bar, BarChart as RechartsBarChart } from 'recharts';
+import { Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart as RechartsLineChart, Bar as RechartsBar, BarChart as RechartsBarChart } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 
 
@@ -65,6 +65,7 @@ const FeatureShowcase = ({ icon: Icon, title, description, imageUrl, imageAlt, r
                 width={600}
                 height={400}
                 className="rounded-lg shadow-2xl"
+                data-ai-hint={imageAlt}
             />
         </div>
     </div>
@@ -150,7 +151,7 @@ export default function Home() {
       <main className="flex flex-1 flex-col items-center z-10 font-body">
 
         <section className="flex flex-col items-center justify-center text-center p-4 w-full pt-24 sm:pt-32">
-            <div className="animate-fade-in-up opacity-0 [animation-fill-mode:forwards] w-full max-w-4xl mx-auto">
+            <div className="animate-fade-in-up opacity-0 [animation-fill-mode:forwards] w-full container mx-auto">
                  <Badge variant="outline" className="mb-4 border-primary/50 text-primary bg-primary/10">O que seus dados não contam</Badge>
                 <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tighter font-headline">
                    Você sabe de onde vêm. Descubra por que não compram.
@@ -163,8 +164,8 @@ export default function Home() {
                         <Link href="/registro">Descobrir minhas oportunidades <ArrowRight className="ml-2 h-4 w-4"/></Link>
                     </Button>
                 </div>
-                 <div className="mt-16 w-full max-w-7xl mx-auto p-4 sm:p-8 border border-border/20 rounded-2xl bg-background/30 backdrop-blur-sm shadow-2xl">
-                    <div className="p-4 sm:p-0 space-y-8">
+                 <div className="mt-16 w-full p-4 sm:p-8 border border-border/20 rounded-2xl bg-background/30 backdrop-blur-sm shadow-2xl">
+                    <div className="p-4 sm:p-0 space-y-8 max-w-7xl mx-auto">
                         <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between">
                             <div>
                                 <h1 className="text-2xl font-bold font-headline">Dashboard de Inteligência</h1>
@@ -241,8 +242,8 @@ export default function Home() {
                                                 <YAxis dataKey="name" type="category" tickLine={false} axisLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}/>
                                                 <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="hsl(var(--border) / 0.5)"/>
                                                 <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" hideLabel />} />
-                                                <Bar dataKey="conversão" radius={5} barSize={20}>
-                                                </Bar>
+                                                <RechartsBar dataKey="conversão" radius={5} barSize={20}>
+                                                </RechartsBar>
                                             </RechartsBarChart>
                                         </ResponsiveContainer>
                                     </ChartContainer>
@@ -264,34 +265,30 @@ export default function Home() {
                         title="Heatmaps em Tempo Real"
                         description="Veja exatamente onde os usuários clicam, movem o mouse e até onde rolam a página. Entenda quais elementos chamam a atenção e quais são completamente ignorados."
                         imageUrl="https://picsum.photos/seed/feature-heatmap/600/400"
-                        imageAlt="Exemplo de um heatmap mostrando áreas quentes de cliques."
-                        data-ai-hint="heatmap clicks"
+                        imageAlt="heatmap clicks"
                     />
                     <FeatureShowcase 
                         icon={Video}
                         title="Gravações de Sessão"
                         description="Assista a replays da jornada completa de cada visitante, como um filme. Veja cada clique, movimento do mouse e preenchimento de formulário para entender a experiência do usuário em primeira mão."
                         imageUrl="https://picsum.photos/seed/feature-session/600/400"
-                        imageAlt="Exemplo de um player de gravação de sessão."
+                        imageAlt="session recording player"
                         reverse={true}
-                        data-ai-hint="session recording player"
                     />
                     <FeatureShowcase 
                         icon={Sparkles}
                         title="IA Preditiva de Conversão"
                         description="Nossa IA analisa o comportamento em tempo real para atribuir um 'hot score' a cada visitante, prevendo quem está prestes a comprar. Receba alertas e acione automações para fechar mais vendas."
                         imageUrl="https://picsum.photos/seed/feature-ai/600/400"
-                        imageAlt="Gráfico mostrando o score de leads aumentando."
-                        data-ai-hint="lead score chart"
+                        imageAlt="lead score chart"
                     />
                     <FeatureShowcase 
                         icon={TestTube2}
                         title="Testes A/B Inteligentes"
                         description="Crie e gerencie testes A/B para headlines, botões e cores com facilidade. Nossa IA sugere o que testar e declara o vencedor com base em significância estatística, garantindo que você tome decisões baseadas em dados."
                         imageUrl="https://picsum.photos/seed/feature-abtest/600/400"
-                        imageAlt="Exemplo de um resultado de teste A/B."
+                        imageAlt="A/B test results"
                         reverse={true}
-                        data-ai-hint="A/B test results"
                     />
                 </div>
             </div>
