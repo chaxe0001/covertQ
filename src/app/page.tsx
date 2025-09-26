@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import Image from 'next/image';
 
 
 const FeatureCard = ({ icon: Icon, title, description }) => (
@@ -113,8 +114,17 @@ export default function Home() {
                         <Link href="/registro">Descobrir minhas oportunidades <ArrowRight className="ml-2 h-4 w-4"/></Link>
                     </Button>
                 </div>
-                 <div className="mt-16 w-full aspect-video max-w-4xl mx-auto bg-muted/30 rounded-xl border border-border/20 flex items-center justify-center">
-                    <p className="text-muted-foreground">Animação visual aqui</p>
+                 <div className="mt-16 w-full max-w-4xl mx-auto">
+                    <Card className="shadow-2xl shadow-primary/10 border-border/20">
+                         <Image 
+                            src="https://picsum.photos/seed/dashboard-preview/1200/675"
+                            alt="Visualização do Dashboard ConvertIQ"
+                            width={1200}
+                            height={675}
+                            className="rounded-lg"
+                            data-ai-hint="dashboard analytics"
+                        />
+                    </Card>
                 </div>
             </div>
         </section>
