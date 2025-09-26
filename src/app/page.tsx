@@ -22,6 +22,28 @@ const FeatureCard = ({ icon: Icon, title, description }) => (
     </div>
 );
 
+const FeatureShowcase = ({ icon: Icon, title, description, imageUrl, imageAlt, reverse = false }) => (
+    <div className={cn("grid md:grid-cols-2 gap-12 items-center", reverse && "md:grid-flow-col-dense")}>
+        <div className={cn("flex flex-col items-start text-left", reverse && "md:col-start-2")}>
+            <div className="p-3 bg-primary/20 rounded-lg mb-4">
+                <Icon className="h-8 w-8 text-primary" />
+            </div>
+            <h3 className="text-3xl font-bold font-headline">{title}</h3>
+            <p className="text-muted-foreground mt-4 text-lg">{description}</p>
+        </div>
+        <div className={cn("w-full h-full min-h-[300px] aspect-video rounded-xl border border-border/20 flex items-center justify-center p-8 bg-muted/20", reverse && "md:col-start-1")}>
+            <Image
+                src={imageUrl}
+                alt={imageAlt}
+                width={600}
+                height={400}
+                className="rounded-lg shadow-2xl"
+            />
+        </div>
+    </div>
+);
+
+
 const PlanCard = ({ plan, isPopular }) => (
   <Card
     className={cn(
@@ -128,18 +150,46 @@ export default function Home() {
                 </div>
             </div>
         </section>
-
+        
         <section id="features" className="w-full py-24 sm:py-32">
             <div className="container mx-auto max-w-6xl text-center px-4">
                  <h2 className="text-3xl md:text-5xl font-bold tracking-tighter font-headline">O Fim do "Achismo" na Otimização</h2>
                  <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">Ferramentas de análise comportamental que geram receita.</p>
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12 text-left">
-                    <FeatureCard icon={Flame} title="Heatmaps em Tempo Real" description="Veja exatamente onde os usuários clicam, movem o mouse e até onde rolam a página."/>
-                    <FeatureCard icon={Video} title="Gravações de Sessão" description="Assista a replays da jornada completa de cada visitante, filtrados por comportamento e origem."/>
-                    <FeatureCard icon={Sparkles} title="IA Preditiva de Conversão" description="Nossa IA atribui um 'hot score' a cada visitante, prevendo quem está prestes a comprar."/>
-                    <FeatureCard icon={TestTube2} title="Testes A/B Inteligentes" description="Crie e gerencie testes A/B para headlines, botões e cores, com sugestões da nossa IA."/>
-                    <FeatureCard icon={BarChart} title="Funil de Conversão Visual" description="Identifique os maiores pontos de abandono em seu funil, desde a visita até a compra."/>
-                    <FeatureCard icon={BrainCircuit} title="Sugestões Automáticas" description="Receba insights acionáveis gerados por IA para otimizar suas páginas e aumentar a conversão."/>
+                <div className="space-y-24 mt-16">
+                     <FeatureShowcase 
+                        icon={Flame}
+                        title="Heatmaps em Tempo Real"
+                        description="Veja exatamente onde os usuários clicam, movem o mouse e até onde rolam a página. Entenda quais elementos chamam a atenção e quais são completamente ignorados."
+                        imageUrl="https://picsum.photos/seed/feature-heatmap/600/400"
+                        imageAlt="Exemplo de um heatmap mostrando áreas quentes de cliques."
+                        data-ai-hint="heatmap clicks"
+                    />
+                    <FeatureShowcase 
+                        icon={Video}
+                        title="Gravações de Sessão"
+                        description="Assista a replays da jornada completa de cada visitante, como um filme. Veja cada clique, movimento do mouse e preenchimento de formulário para entender a experiência do usuário em primeira mão."
+                        imageUrl="https://picsum.photos/seed/feature-session/600/400"
+                        imageAlt="Exemplo de um player de gravação de sessão."
+                        reverse={true}
+                        data-ai-hint="session recording player"
+                    />
+                    <FeatureShowcase 
+                        icon={Sparkles}
+                        title="IA Preditiva de Conversão"
+                        description="Nossa IA analisa o comportamento em tempo real para atribuir um 'hot score' a cada visitante, prevendo quem está prestes a comprar. Receba alertas e acione automações para fechar mais vendas."
+                        imageUrl="https://picsum.photos/seed/feature-ai/600/400"
+                        imageAlt="Gráfico mostrando o score de leads aumentando."
+                        data-ai-hint="lead score chart"
+                    />
+                    <FeatureShowcase 
+                        icon={TestTube2}
+                        title="Testes A/B Inteligentes"
+                        description="Crie e gerencie testes A/B para headlines, botões e cores com facilidade. Nossa IA sugere o que testar e declara o vencedor com base em significância estatística, garantindo que você tome decisões baseadas em dados."
+                        imageUrl="https://picsum.photos/seed/feature-abtest/600/400"
+                        imageAlt="Exemplo de um resultado de teste A/B."
+                        reverse={true}
+                        data-ai-hint="A/B test results"
+                    />
                 </div>
             </div>
         </section>
