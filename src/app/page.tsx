@@ -88,9 +88,11 @@ export default function Home() {
             <nav className="hidden md:flex items-center gap-6 text-base">
                 <Link href="#features" className="hover:text-primary transition-colors">Recursos</Link>
                 <Link href="#plans" className="hover:text-primary transition-colors">Preços</Link>
-                <Link href="/login" className="hover:text-primary transition-colors">Login</Link>
             </nav>
             <div className="flex items-center gap-2">
+                <Button asChild variant="ghost">
+                    <Link href="/login">Login</Link>
+                </Button>
                 <Button asChild size="lg">
                     <Link href="/registro">Começar Teste Grátis</Link>
                 </Button>
