@@ -85,10 +85,6 @@ export default function Home() {
             <Link href="/" passHref>
                 <span className="text-2xl font-bold font-headline">ConvertIQ</span>
             </Link>
-            <nav className="hidden md:flex items-center gap-6 text-base">
-                <Link href="#features" className="hover:text-primary transition-colors">Recursos</Link>
-                <Link href="#plans" className="hover:text-primary transition-colors">Preços</Link>
-            </nav>
             <div className="flex items-center gap-2">
                 <Button asChild variant="ghost">
                     <Link href="/login">Login</Link>
