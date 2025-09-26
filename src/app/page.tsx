@@ -83,15 +83,15 @@ export default function Home() {
       <header className="sticky top-0 z-20 p-4 sm:p-6 bg-background/50 backdrop-blur-sm border-b border-border/20">
         <div className="container mx-auto flex justify-between items-center">
             <Link href="/" passHref>
-                <span className="text-xl font-bold font-headline">ConvertIQ</span>
+                <span className="text-2xl font-bold font-headline">ConvertIQ</span>
             </Link>
-            <nav className="hidden md:flex items-center gap-6 text-sm">
+            <nav className="hidden md:flex items-center gap-6 text-base">
                 <Link href="#features" className="hover:text-primary transition-colors">Recursos</Link>
                 <Link href="#plans" className="hover:text-primary transition-colors">Preços</Link>
                 <Link href="/login" className="hover:text-primary transition-colors">Login</Link>
             </nav>
             <div className="flex items-center gap-2">
-                <Button asChild>
+                <Button asChild size="lg">
                     <Link href="/registro">Começar Teste Grátis</Link>
                 </Button>
                 <ThemeToggle />
