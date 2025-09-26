@@ -6,21 +6,48 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { DynamicBackground } from '@/components/dynamic-background';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { ArrowRight, BarChart, BrainCircuit, CheckCircle, Flame, GitBranch, Sparkles, TestTube2, Video } from 'lucide-react';
+import { ArrowRight, BarChart, BrainCircuit, CheckCircle, Flame, GitBranch, Sparkles, TestTube2, Video, Calendar, ChevronDown, UsersRound, Target, FileText } from 'lucide-react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import { Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart as RechartsLineChart, Bar, BarChart as RechartsBarChart } from 'recharts';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 
 
-const FeatureCard = ({ icon: Icon, title, description }) => (
-    <div className="p-6 bg-card/30 border border-border/20 rounded-lg">
-        <Icon className="h-8 w-8 text-primary mb-4" />
-        <h3 className="text-xl font-bold font-headline">{title}</h3>
-        <p className="text-muted-foreground mt-2">{description}</p>
-    </div>
-);
+const chartData = [
+  { hour: '08:00', score: 65 },
+  { hour: '09:00', score: 68 },
+  { hour: '10:00', score: 72 },
+  { hour: '11:00', score: 78 },
+  { hour: '12:00', score: 75 },
+  { hour: '13:00', score: 81 },
+  { hour: '14:00', score: 85 },
+];
+
+const chartConfig = {
+  score: {
+    label: 'Score',
+    color: 'hsl(var(--primary))',
+  },
+};
+
+const sourceData = [
+    { name: 'Facebook', conversão: 1.8, fill: 'var(--color-facebook)' },
+    { name: 'Google', conversão: 3.2, fill: 'var(--color-google)' },
+    { name: 'Instagram', conversão: 1.2, fill: 'var(--color-instagram)' },
+    { name: 'Direto', conversão: 4.1, fill: 'var(--color-direct)' },
+]
+
+const sourceChartConfig = {
+    conversão: { label: 'Conversão (%)' },
+    facebook: { label: 'Facebook', color: '#3b5998' },
+    google: { label: 'Google', color: '#4285F4' },
+    instagram: { label: 'Instagram', color: '#E1306C' },
+    direct: { label: 'Direto', color: '#A0A0A0' },
+}
+
 
 const FeatureShowcase = ({ icon: Icon, title, description, imageUrl, imageAlt, reverse = false }) => (
     <div className={cn("grid md:grid-cols-2 gap-12 items-center", reverse && "md:grid-flow-col-dense")}>
@@ -136,17 +163,93 @@ export default function Home() {
                         <Link href="/registro">Descobrir minhas oportunidades <ArrowRight className="ml-2 h-4 w-4"/></Link>
                     </Button>
                 </div>
-                 <div className="mt-16 w-full max-w-4xl mx-auto">
-                    <Card className="shadow-2xl shadow-primary/10 border-border/20">
-                         <Image 
-                            src="https://picsum.photos/seed/dashboard-preview/1200/675"
-                            alt="Visualização do Dashboard ConvertIQ"
-                            width={1200}
-                            height={675}
-                            className="rounded-lg"
-                            data-ai-hint="dashboard analytics"
-                        />
-                    </Card>
+                 <div className="mt-16 w-full max-w-7xl mx-auto p-4 sm:p-8 border border-border/20 rounded-2xl bg-background/30 backdrop-blur-sm shadow-2xl">
+                    <div className="p-4 sm:p-0 space-y-8">
+                        <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between">
+                            <div>
+                                <h1 className="text-2xl font-bold font-headline">Dashboard de Inteligência</h1>
+                                <p className="text-muted-foreground">Visão em tempo real do comportamento dos seus visitantes.</p>
+                            </div>
+                            <div className="flex items-center gap-2 mt-4 sm:mt-0">
+                                <Button variant="outline">
+                                    <Calendar className="mr-2 h-4 w-4" />
+                                    Últimas 24 horas
+                                    <ChevronDown className="ml-2 h-4 w-4" />
+                                </Button>
+                            </div>
+                        </header>
+                        
+                        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                            <Card>
+                                <CardHeader className="pb-2">
+                                    <CardDescription>Visitantes Hoje</CardDescription>
+                                    <CardTitle className="text-4xl">2.847</CardTitle>
+                                </CardHeader>
+                            </Card>
+                            <Card>
+                                <CardHeader className="pb-2">
+                                    <CardDescription>Hot Leads Identificados</CardDescription>
+                                    <CardTitle className="text-4xl text-primary flex items-center gap-2">
+                                        <Flame /> 127
+                                    </CardTitle>
+                                </CardHeader>
+                            </Card>
+                            <Card>
+                                <CardHeader className="pb-2">
+                                    <CardDescription>Taxa de Conversão</CardDescription>
+                                    <CardTitle className="text-4xl">3.4%</CardTitle>
+                                </CardHeader>
+                            </Card>
+                             <Card>
+                                <CardHeader className="pb-2">
+                                    <CardDescription>Receita Gerada (24h)</CardDescription>
+                                    <CardTitle className="text-4xl">R$8.432</CardTitle>
+                                </CardHeader>
+                            </Card>
+                        </div>
+
+                        <div className="grid gap-8 grid-cols-1 lg:grid-cols-3">
+                            <Card className="lg:col-span-2">
+                                <CardHeader>
+                                    <CardTitle>Score Médio por Hora</CardTitle>
+                                    <CardDescription>Visualização da qualidade dos leads ao longo do dia.</CardDescription>
+                                </CardHeader>
+                                <CardContent className="pl-2">
+                                    <ChartContainer config={chartConfig} className="h-full w-full aspect-video">
+                                        <ResponsiveContainer width="100%" height={250}>
+                                            <RechartsLineChart data={chartData} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
+                                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border) / 0.5)" />
+                                                <XAxis dataKey="hour" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickLine={false} axisLine={false} />
+                                                <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickLine={false} axisLine={false} domain={[60, 90]}/>
+                                                <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="line" hideLabel />} />
+                                                <Line dataKey="score" type="natural" stroke="hsl(var(--primary))" strokeWidth={2} dot={true} />
+                                            </RechartsLineChart>
+                                        </ResponsiveContainer>
+                                    </ChartContainer>
+                                </CardContent>
+                            </Card>
+                            <Card className="lg:col-span-1">
+                                <CardHeader>
+                                    <CardTitle>Conversão por Fonte</CardTitle>
+                                    <CardDescription>Qual origem traz os melhores resultados?</CardDescription>
+                                </CardHeader>
+                                <CardContent className="pl-0">
+                                    <ChartContainer config={sourceChartConfig} className="h-full w-full aspect-[4/3]">
+                                        <ResponsiveContainer width="100%" height={250}>
+                                            <RechartsBarChart data={sourceData} layout="vertical" margin={{ left: 10, right: 20 }}>
+                                                <XAxis type="number" hide />
+                                                <YAxis dataKey="name" type="category" tickLine={false} axisLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}/>
+                                                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="hsl(var(--border) / 0.5)"/>
+                                                <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" hideLabel />} />
+                                                <Bar dataKey="conversão" radius={5} barSize={20}>
+                                                </Bar>
+                                            </RechartsBarChart>
+                                        </ResponsiveContainer>
+                                    </ChartContainer>
+                                </CardContent>
+                            </Card>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
