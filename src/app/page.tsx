@@ -6,7 +6,7 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { DynamicBackground } from '@/components/dynamic-background';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { ArrowRight, BarChart, BrainCircuit, CheckCircle, Flame, GitBranch, Sparkles, TestTube2, Video, Calendar, ChevronDown, UsersRound, Target, FileText } from 'lucide-react';
+import { ArrowRight, BarChart, BrainCircuit, CheckCircle, Flame, GitBranch, Sparkles, TestTube2, Video, Calendar, ChevronDown, UsersRound, Target, FileText, MousePointerClick, MoveVertical } from 'lucide-react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -49,7 +49,7 @@ const sourceChartConfig = {
 }
 
 
-const FeatureShowcase = ({ icon: Icon, title, description, imageUrl, imageAlt, reverse = false }) => (
+const FeatureShowcase = ({ icon: Icon, title, description, children, reverse = false }) => (
     <div className={cn("grid md:grid-cols-2 gap-12 items-center", reverse && "md:grid-flow-col-dense")}>
         <div className={cn("flex flex-col items-start text-left", reverse && "md:col-start-2")}>
             <div className="p-3 bg-primary/20 rounded-lg mb-4">
@@ -58,15 +58,8 @@ const FeatureShowcase = ({ icon: Icon, title, description, imageUrl, imageAlt, r
             <h3 className="text-3xl font-bold font-headline">{title}</h3>
             <p className="text-muted-foreground mt-4 text-lg">{description}</p>
         </div>
-        <div className={cn("w-full h-full min-h-[300px] aspect-video rounded-xl border border-border/20 flex items-center justify-center p-8 bg-muted/20", reverse && "md:col-start-1")}>
-            <Image
-                src={imageUrl}
-                alt={imageAlt}
-                width={600}
-                height={400}
-                className="rounded-lg shadow-2xl"
-                data-ai-hint={imageAlt}
-            />
+        <div className={cn("w-full h-full min-h-[300px] aspect-video rounded-xl border border-border/20 flex items-center justify-center p-4 sm:p-8 bg-muted/20", reverse && "md:col-start-1")}>
+            {children}
         </div>
     </div>
 );
@@ -264,32 +257,118 @@ export default function Home() {
                         icon={Flame}
                         title="Heatmaps em Tempo Real"
                         description="Veja exatamente onde os usuários clicam, movem o mouse e até onde rolam a página. Entenda quais elementos chamam a atenção e quais são completamente ignorados."
-                        imageUrl="https://picsum.photos/seed/feature-heatmap/600/400"
-                        imageAlt="heatmap clicks"
-                    />
+                    >
+                        <Card className="w-full h-full bg-background shadow-inner">
+                            <CardHeader>
+                                <div className="flex justify-between items-center">
+                                    <CardTitle className="text-base">Heatmap de Cliques</CardTitle>
+                                    <div className="flex items-center gap-2">
+                                        <Button variant="secondary" size="sm"><MousePointerClick className="mr-2 h-4 w-4"/> Cliques</Button>
+                                        <Button variant="ghost" size="sm"><MoveVertical className="mr-2 h-4 w-4"/> Scroll</Button>
+                                    </div>
+                                </div>
+                            </CardHeader>
+                            <CardContent className="relative aspect-video">
+                                <Image src="https://picsum.photos/seed/vsl-page-ui/600/338" layout="fill" alt="Página de Vendas" className="rounded-md" data-ai-hint="sales page" />
+                                <div className="absolute top-[45%] left-[50%] w-8 h-8 rounded-full bg-red-500/50 backdrop-blur-sm border-2 border-red-400 animate-pulse" />
+                                <div className="absolute top-[48%] left-[51%]" data-ai-hint="heatmap click visualization">
+                                    <div className="w-4 h-4 rounded-full bg-orange-500/70" />
+                                </div>
+                                <div className="absolute top-[82%] left-[48%] w-12 h-12 rounded-full bg-red-500/50 backdrop-blur-sm border-2 border-red-400" />
+                                <div className="absolute top-[85%] left-[50%]" data-ai-hint="heatmap click visualization">
+                                    <div className="w-6 h-6 rounded-full bg-yellow-400/80" />
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </FeatureShowcase>
                     <FeatureShowcase 
                         icon={Video}
                         title="Gravações de Sessão"
                         description="Assista a replays da jornada completa de cada visitante, como um filme. Veja cada clique, movimento do mouse e preenchimento de formulário para entender a experiência do usuário em primeira mão."
-                        imageUrl="https://picsum.photos/seed/feature-session/600/400"
-                        imageAlt="session recording player"
                         reverse={true}
-                    />
+                    >
+                        <Card className="w-full h-full bg-background shadow-inner flex flex-col">
+                            <CardHeader>
+                                <CardTitle className="text-base">Sessão de João C. - Score: 87</CardTitle>
+                                <CardDescription className="text-xs">São Paulo, SP - Desktop</CardDescription>
+                            </CardHeader>
+                            <CardContent className="flex-1 grid grid-cols-3 gap-4">
+                                <div className="col-span-1 bg-muted rounded-md p-2 space-y-2 overflow-y-auto text-xs text-left">
+                                    <p className="font-bold">Timeline</p>
+                                    <p>00:02 - Iniciou vídeo</p>
+                                    <p>02:15 - Scroll p/ Testemunhos</p>
+                                    <p>04:30 - Pausou vídeo</p>
+                                    <p className="text-primary font-bold">06:10 - Clicou no CTA</p>
+                                    <p>06:45 - Iniciou checkout</p>
+                                    <p className="text-destructive font-bold">08:12 - Abandonou</p>
+                                </div>
+                                <div className="col-span-2 bg-muted rounded-md flex items-center justify-center">
+                                    <p className="text-muted-foreground font-semibold">[ Replay da Tela ]</p>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </FeatureShowcase>
                     <FeatureShowcase 
                         icon={Sparkles}
                         title="IA Preditiva de Conversão"
                         description="Nossa IA analisa o comportamento em tempo real para atribuir um 'hot score' a cada visitante, prevendo quem está prestes a comprar. Receba alertas e acione automações para fechar mais vendas."
-                        imageUrl="https://picsum.photos/seed/feature-ai/600/400"
-                        imageAlt="lead score chart"
-                    />
+                    >
+                         <Card className="w-full h-full bg-background shadow-inner">
+                            <CardHeader>
+                                <CardTitle className="text-base">Lead Scoring em Tempo Real</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <div className="flex justify-around items-end h-48">
+                                    <div className="text-center">
+                                        <div className="h-16 w-16 bg-blue-500/20 rounded-lg flex items-end">
+                                             <div className="h-[40%] w-full bg-blue-500 rounded-b-lg"/>
+                                        </div>
+                                        <p className="text-xs mt-1">Visitante A</p>
+                                        <Badge variant="outline">Score: 34</Badge>
+                                    </div>
+                                    <div className="text-center">
+                                        <div className="h-32 w-16 bg-yellow-500/20 rounded-lg flex items-end">
+                                             <div className="h-[75%] w-full bg-yellow-500 rounded-b-lg"/>
+                                        </div>
+                                        <p className="text-xs mt-1">Visitante B</p>
+                                        <Badge className="bg-yellow-500/20 text-yellow-400">Warm: 68</Badge>
+                                    </div>
+                                    <div className="text-center">
+                                        <div className="h-40 w-16 bg-primary/20 rounded-lg flex items-end">
+                                             <div className="h-[92%] w-full bg-primary rounded-b-lg"/>
+                                        </div>
+                                        <p className="text-xs mt-1">Visitante C</p>
+                                        <Badge><Flame className="h-3 w-3 mr-1"/> Hot: 92</Badge>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </FeatureShowcase>
                     <FeatureShowcase 
                         icon={TestTube2}
                         title="Testes A/B Inteligentes"
                         description="Crie e gerencie testes A/B para headlines, botões e cores com facilidade. Nossa IA sugere o que testar e declara o vencedor com base em significância estatística, garantindo que você tome decisões baseadas em dados."
-                        imageUrl="https://picsum.photos/seed/feature-abtest/600/400"
-                        imageAlt="A/B test results"
                         reverse={true}
-                    />
+                    >
+                        <Card className="w-full h-full bg-background shadow-inner">
+                            <CardHeader>
+                                <CardTitle className="text-base">Teste A/B: Cor do Botão</CardTitle>
+                                <CardDescription className="text-xs">Status: Concluído (99% Confiança)</CardDescription>
+                            </CardHeader>
+                            <CardContent className="grid grid-cols-2 gap-4 text-center">
+                                <div className="p-4 bg-muted rounded-lg border border-red-500/50">
+                                    <p className="font-bold">🔴 Variante A</p>
+                                    <p className="text-2xl font-bold mt-2">1.8%</p>
+                                    <p className="text-xs text-muted-foreground">Conversão</p>
+                                </div>
+                                <div className="p-4 bg-muted rounded-lg border-2 border-green-500">
+                                    <p className="font-bold flex items-center justify-center gap-2">🟢 Variante B <Badge className="bg-green-500/20 text-green-400">Vencedor</Badge></p>
+                                    <p className="text-2xl font-bold mt-2 text-green-400">3.4%</p>
+                                    <p className="text-xs text-muted-foreground">+89% de Lift</p>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </FeatureShowcase>
                 </div>
             </div>
         </section>
