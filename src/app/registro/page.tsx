@@ -40,7 +40,6 @@ export default function RegistroPage() {
         <Card className="w-full max-w-sm border-border/20 bg-background/30 backdrop-blur-sm rounded-2xl">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-bold font-headline">Crie sua conta</CardTitle>
-            <CardDescription>Comece seu teste grátis de 7 dias. Não pedimos cartão.</CardDescription>
           </CardHeader>
           <CardContent>
             <form className="space-y-4 text-left" onSubmit={handleRegister}>
