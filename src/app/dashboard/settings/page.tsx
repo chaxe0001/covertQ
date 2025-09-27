@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Copy, CheckCircle, Smartphone, Monitor, AlertTriangle } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
-import { Badge } from '@/components/ui/badge';
 
 const InstallationGuide = () => {
     // Simulação da lógica de `validateInstallation`
@@ -177,3 +176,5 @@ export default function SettingsPage() {
         </div>
     );
 }
+
+    
