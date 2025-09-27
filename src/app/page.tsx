@@ -268,8 +268,8 @@ export default function Home() {
                                     </div>
                                 </div>
                             </CardHeader>
-                            <CardContent className="relative aspect-video">
-                                <Image src="https://picsum.photos/seed/vsl-page-ui/600/338" layout="fill" alt="Página de Vendas" className="rounded-md" data-ai-hint="sales page" />
+                            <CardContent className="relative">
+                                <Image src="https://picsum.photos/seed/vsl-page-ui/600/338" width={600} height={338} alt="Página de Vendas" className="rounded-md" data-ai-hint="sales page" />
                                 <div className="absolute top-[45%] left-[50%] w-8 h-8 rounded-full bg-red-500/50 backdrop-blur-sm border-2 border-red-400 animate-pulse" />
                                 <div className="absolute top-[48%] left-[51%]" data-ai-hint="heatmap click visualization">
                                     <div className="w-4 h-4 rounded-full bg-orange-500/70" />
