@@ -1,12 +1,13 @@
-
 // src/lib/ab-test-manager.ts
+import ConvertIQTracker from './tracking';
 
 class ABTestManager {
   private activeTests: any = {};
-  private visitorAssignments: any = {};
   private visitorId: string;
+  private tracker: ConvertIQTracker;
 
-  constructor() {
+  constructor(tracker: ConvertIQTracker) {
+    this.tracker = tracker;
     this.visitorId = this.getVisitorId();
     console.log(`[ConvertIQ-AB] Test manager initialized for visitor: ${this.visitorId}`);
   }
@@ -19,7 +20,7 @@ class ABTestManager {
     }
     return visitorId;
   }
-  
+
   private hashString(str: string): number {
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
@@ -38,6 +39,7 @@ class ABTestManager {
   
   async initializeTests() {
     // Simula o carregamento de testes ativos do servidor.
+    // Em um cenário real: await fetch('/api/ab-tests/active').then(r => r.json());
     this.activeTests = {
       'test_button_color': {
         selector: '#ab-test-target-button',
@@ -66,17 +68,17 @@ class ABTestManager {
     const assignment = this.getVariantAssignment(testId, test);
     
     if (assignment) {
-      console.log(`[ConvertIQ-AB] Visitor assigned to variant "${assignment.variant}" for test "${testId}".`);
-      this.applyVariant(test, assignment.variant);
-      this.trackTestParticipation(testId, assignment.variant);
+      console.log(`[ConvertIQ-AB] Visitor assigned to variant "${assignment}" for test "${testId}".`);
+      this.applyVariant(test, assignment);
+      this.trackTestParticipation(testId, assignment);
     }
   }
 
-  private getVariantAssignment(testId: string, test: any) {
+  private getVariantAssignment(testId: string, test: any): string {
     const storageKey = `convertiq_assignment_${testId}`;
-    let assignment = JSON.parse(localStorage.getItem(storageKey) || 'null');
+    let assignedVariant = localStorage.getItem(storageKey);
     
-    if (!assignment) {
+    if (!assignedVariant) {
       const hash = this.hashVisitorForTest(this.visitorId, testId);
       const variants = Object.keys(test.variants);
       const trafficSplit = test.traffic_split || [50, 50];
@@ -92,22 +94,20 @@ class ABTestManager {
         }
       }
       
-      assignment = {
-        variant: variants[variantIndex],
-        timestamp: Date.now()
-      };
-      
-      localStorage.setItem(storageKey, JSON.stringify(assignment));
+      assignedVariant = variants[variantIndex];
+      localStorage.setItem(storageKey, assignedVariant);
     }
     
-    return assignment;
+    return assignedVariant;
   }
 
   private applyVariant(test: any, variantKey: string) {
     const variant = test.variants[variantKey];
     
-    // Não aplica a variante de controle, assume que ela já está na página
-    if(variantKey === 'control') return;
+    if(variantKey === 'control') {
+        console.log(`[ConvertIQ-AB] Applying control variant for test ${test.selector}. No changes needed.`);
+        return;
+    }
 
     switch(test.type) {
       case 'button_color':  
@@ -133,8 +133,13 @@ class ABTestManager {
   }
 
   private trackTestParticipation(testId: string, variant: string) {
-    console.log(`[ConvertIQ-AB] Tracking participation for Test ID: ${testId}, Variant: ${variant}`);
-    // Aqui iria a lógica de envio para o backend.
+    const event = {
+        type: 'ab_test_participation',
+        testId: testId,
+        variant: variant,
+    };
+    this.tracker.addEvent(event);
+    console.log(`[ConvertIQ-AB] Tracking participation:`, event);
   }
 }
 

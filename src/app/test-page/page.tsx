@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import React, { Suspense, useState, useEffect } from 'react';
@@ -16,6 +15,7 @@ import { useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import ConvertIQTracker from '@/lib/tracking';
 import ABTestManager from '@/lib/ab-test-manager';
+import AutomationEngine from '@/lib/automation-engine';
 
 
 const DemoForm = () => (
@@ -64,24 +64,35 @@ const VisitorFeed = () => {
 
 function TestPageContent() {
   const [showExitIntent, setShowExitIntent] = useState(false);
+  const [score, setScore] = useState(0);
 
   useEffect(() => {
-    // Inicializa o tracker do ConvertIQ
     const tracker = new ConvertIQTracker("YOUR_API_KEY");
-    
-    // Inicializa o A/B Test Manager
-    const abTester = new ABTestManager();
+    const abTester = new ABTestManager(tracker);
     abTester.initializeTests();
 
-    const handleMouseOut = (e) => {
+    const automationEngine = new AutomationEngine(tracker);
+    automationEngine.loadActiveAutomations();
+
+
+    const handleMouseOut = (e: MouseEvent) => {
       if (e.clientY <= 0) {
-        setShowExitIntent(true);
+        tracker.visitorData.exit_intent_detected = true;
+        console.log('[ConvertIQ] Exit intent detected.');
+        setTimeout(() => {
+            tracker.visitorData.exit_intent_detected = false;
+        }, 500); // Reset after a short time
       }
     };
     document.addEventListener('mouseleave', handleMouseOut);
 
+    const scoreInterval = setInterval(() => {
+        setScore(tracker.visitorData.score);
+    }, 1000);
+
     return () => {
         document.removeEventListener('mouseleave', handleMouseOut);
+        clearInterval(scoreInterval);
     }
   }, []);
 
@@ -91,19 +102,7 @@ function TestPageContent() {
         <title>Curso Excel Master - Do Básico ao VBA em 30 dias</title>
       </Head>
       <div className="font-sans bg-[#0A0A0A] text-white antialiased">
-        {showExitIntent && (
-             <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center animate-fade-in-down">
-                <div className="bg-background border border-primary/50 p-8 rounded-xl max-w-lg text-center">
-                    <h2 className="text-3xl font-bold font-headline">Espera! Não vá ainda...</h2>
-                    <p className="text-muted-foreground mt-2">Você está a um passo de dominar o Excel. Deixe-nos dar um empurrão final.</p>
-                    <p className="text-4xl font-bold text-primary mt-4">20% DE DESCONTO</p>
-                    <p className="mt-1">Apenas para você, válido por 10 minutos.</p>
-                    <Button size="lg" className="mt-6 h-12 text-lg" onClick={() => setShowExitIntent(false)}>Eu Quero o Desconto!</Button>
-                    <Button variant="link" size="sm" className="block mx-auto mt-2 text-muted-foreground" onClick={() => setShowExitIntent(false)}>Não, obrigado.</Button>
-                </div>
-            </div>
-        )}
-
+        
         <VisitorFeed />
         
         {/* Hero Section */}
@@ -128,7 +127,7 @@ function TestPageContent() {
                      <Button size="icon" className="h-20 w-20 bg-white/20 backdrop-blur-sm"><PlayIcon className="h-10 w-10 text-white" /></Button>
                  </div>
                  <div className="absolute bottom-4 left-4 p-2 rounded-lg bg-background/50 backdrop-blur-sm border border-border/20 z-10">
-                    <p className="text-xs text-white flex items-center gap-2"><Flame className="text-primary h-4 w-4" /> Seu Score de Interesse: 73</p>
+                    <p className="text-xs text-white flex items-center gap-2"><Flame className="text-primary h-4 w-4" /> Seu Score de Interesse: {score}</p>
                  </div>
             </div>
           </section>

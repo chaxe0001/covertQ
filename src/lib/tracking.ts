@@ -1,26 +1,34 @@
 // src/lib/tracking.ts
 
 class ConvertIQTracker {
-  private apiKey: string;
-  private sessionId: string;
-  private startTime: number;
-  private events: any[];
+  apiKey: string;
+  sessionId: string;
+  startTime: number;
+  events: any[];
+  visitorData: any;
 
   constructor(apiKey: string) {
     this.apiKey = apiKey;
-    this.sessionId = this.generateUUID();
+    this.sessionId = this.getVisitorId('convertiq_session_id', 'session');
+    this.visitorData = {
+        score: 0,
+        time_on_page: 0,
+        scroll_depth: 0,
+        exit_intent_detected: false,
+    };
     this.startTime = Date.now();
     this.events = [];
     console.log(`[ConvertIQ] Tracking started. Session ID: ${this.sessionId}`);
     this.initTracking();
   }
 
-  private generateUUID() {
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
-      const r = (Math.random() * 16) | 0,
-        v = c === 'x' ? r : (r & 0x3) | 0x8;
-      return v.toString(16);
-    });
+  private getVisitorId(key: string, prefix: string): string {
+    let id = localStorage.getItem(key);
+    if (!id) {
+      id = `${prefix}-${Math.random().toString(36).substring(2, 15)}`;
+      localStorage.setItem(key, id);
+    }
+    return id;
   }
   
   private getElementSelector(el: HTMLElement): string {
@@ -33,30 +41,47 @@ class ConvertIQTracker {
         path.unshift(selector);
         break;
       } else {
-        let sib = el, nth = 1;
+        let sib: Element | null = el;
+        let nth = 1;
         while ((sib = sib.previousElementSibling)) {
           if (sib.nodeName.toLowerCase() == selector) nth++;
         }
         if (nth != 1) selector += ":nth-of-type("+nth+")";
       }
       path.unshift(selector);
-      el = el.parentNode as HTMLElement;
+      if (el.parentElement) {
+        el = el.parentElement;
+      } else {
+        break;
+      }
     }
     return path.join(" > ");
   }
 
-
   private initTracking() {
-    // 1. Dados básicos da sessão
     this.collectSessionData();
-    
-    // 2. Event listeners
     this.trackClicks();
     this.trackScroll();
     this.trackFormInteractions();
+    
+    // Simula atualização de dados do visitante
+    setInterval(() => {
+        this.visitorData.time_on_page = (Date.now() - this.startTime) / 1000;
+        this.visitorData.score = this.calculateScore();
+    }, 1000);
 
-    // 3. Envio periódico de dados (simulado)
+
+    // Envio periódico de dados (simulado)
     setInterval(() => this.sendBatch(), 5000);
+  }
+
+  private calculateScore(): number {
+    let score = 0;
+    score += this.visitorData.time_on_page * 0.5;
+    score += this.visitorData.scroll_depth * 0.2;
+    const clickEvents = this.events.filter(e => e.type === 'click').length;
+    score += clickEvents * 2;
+    return Math.min(100, Math.round(score));
   }
 
   private collectSessionData() {
@@ -73,7 +98,7 @@ class ConvertIQTracker {
     this.addEvent({ type: 'session_start', data: sessionData });
   }
 
-  private addEvent(event: any) {
+  public addEvent(event: any) {
     this.events.push({ ...event, timestamp: Date.now() - this.startTime });
   }
   
@@ -100,18 +125,17 @@ class ConvertIQTracker {
   }
   
   private trackScroll() {
-    let maxScroll = 0;
     document.addEventListener('scroll', () => {
       const scrollPercent = Math.round(
-        (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100
+        (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100
       );
       
-      if (scrollPercent > maxScroll) {
-        maxScroll = scrollPercent;
-        if (maxScroll % 10 === 0) { // Envia a cada 10%
+      if (scrollPercent > this.visitorData.scroll_depth) {
+        this.visitorData.scroll_depth = scrollPercent;
+        if (scrollPercent % 10 === 0) { // Envia a cada 10%
              const scrollData = {
                 type: 'scroll_depth',
-                depth: maxScroll,
+                depth: this.visitorData.scroll_depth,
             };
             this.addEvent(scrollData);
             console.log('[ConvertIQ] Scroll depth tracked:', scrollData);
