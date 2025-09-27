@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { Suspense, useState, useEffect } from 'react';
@@ -14,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import ConvertIQTracker from '@/lib/tracking';
+import ABTestManager from '@/lib/ab-test-manager';
 
 
 const DemoForm = () => (
@@ -31,7 +33,7 @@ const DemoForm = () => (
                 <Label htmlFor="preview-email" className="text-white text-sm">Seu melhor e-mail</Label>
                 <Input id="preview-email" type="email" placeholder="voce@empresa.com" className="bg-[#1F1F1F] border-[#444444] h-11 text-base text-white placeholder:text-muted-foreground" />
             </div>
-             <Button className="w-full h-12 text-base mt-4 bg-[#8B5CF6] hover:bg-[#7c4ee3] text-white shadow-lg shadow-primary/20">
+             <Button id="ab-test-target-button" className="w-full h-12 text-base mt-4 bg-[#8B5CF6] hover:bg-[#7c4ee3] text-white shadow-lg shadow-primary/20">
                Quero meu Acesso VIP
             </Button>
         </CardContent>
@@ -66,6 +68,10 @@ function TestPageContent() {
   useEffect(() => {
     // Inicializa o tracker do ConvertIQ
     const tracker = new ConvertIQTracker("YOUR_API_KEY");
+    
+    // Inicializa o A/B Test Manager
+    const abTester = new ABTestManager();
+    abTester.initializeTests();
 
     const handleMouseOut = (e) => {
       if (e.clientY <= 0) {
