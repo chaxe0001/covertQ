@@ -157,12 +157,12 @@ export default function Home() {
                         <Link href="/registro">Descobrir minhas oportunidades <ArrowRight className="ml-2 h-4 w-4"/></Link>
                     </Button>
                 </div>
-                 <div className="mt-16 w-full p-4 sm:p-8 border border-border/20 rounded-2xl bg-background/30 backdrop-blur-sm shadow-2xl">
+                <div className="mt-16 w-full p-4 sm:p-8 border border-border/20 rounded-2xl bg-background/30 backdrop-blur-sm shadow-2xl">
                     <div className="p-4 sm:p-0 space-y-8 max-w-7xl mx-auto">
                         <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between">
                             <div>
-                                <h1 className="text-2xl font-bold font-headline">Dashboard de Inteligência</h1>
-                                <p className="text-muted-foreground">Visão em tempo real do comportamento dos seus visitantes.</p>
+                                <h1 className="text-2xl font-bold font-headline text-left">Dashboard de Inteligência</h1>
+                                <p className="text-muted-foreground text-left">Visão em tempo real do comportamento dos seus visitantes.</p>
                             </div>
                             <div className="flex items-center gap-2 mt-4 sm:mt-0">
                                 <Button variant="outline">
@@ -174,28 +174,28 @@ export default function Home() {
                         </header>
                         
                         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                            <Card>
-                                <CardHeader className="pb-2">
+                             <Card className="border-border/20 bg-card/30 backdrop-blur-sm md:col-span-1 lg:col-span-1">
+                                <CardHeader className="pb-2 text-left">
                                     <CardDescription>Visitantes Hoje</CardDescription>
                                     <CardTitle className="text-4xl">2.847</CardTitle>
                                 </CardHeader>
                             </Card>
-                            <Card>
-                                <CardHeader className="pb-2">
+                            <Card className="border-border/20 bg-card/30 backdrop-blur-sm md:col-span-1 lg:col-span-1">
+                                <CardHeader className="pb-2 text-left">
                                     <CardDescription>Hot Leads Identificados</CardDescription>
                                     <CardTitle className="text-4xl text-primary flex items-center gap-2">
                                         <Flame /> 127
                                     </CardTitle>
                                 </CardHeader>
                             </Card>
-                            <Card>
-                                <CardHeader className="pb-2">
+                             <Card className="border-border/20 bg-card/30 backdrop-blur-sm md:col-span-1 lg:col-span-1">
+                                <CardHeader className="pb-2 text-left">
                                     <CardDescription>Taxa de Conversão</CardDescription>
                                     <CardTitle className="text-4xl">3.4%</CardTitle>
                                 </CardHeader>
                             </Card>
-                             <Card>
-                                <CardHeader className="pb-2">
+                             <Card className="border-border/20 bg-card/30 backdrop-blur-sm md:col-span-1 lg:col-span-1">
+                                <CardHeader className="pb-2 text-left">
                                     <CardDescription>Receita Gerada (24h)</CardDescription>
                                     <CardTitle className="text-4xl">R$8.432</CardTitle>
                                 </CardHeader>
@@ -203,8 +203,8 @@ export default function Home() {
                         </div>
 
                         <div className="grid gap-8 grid-cols-1 lg:grid-cols-3">
-                            <Card className="lg:col-span-2">
-                                <CardHeader>
+                            <Card className="lg:col-span-2 border-border/20 bg-card/30 backdrop-blur-sm">
+                                <CardHeader className="text-left">
                                     <CardTitle>Score Médio por Hora</CardTitle>
                                     <CardDescription>Visualização da qualidade dos leads ao longo do dia.</CardDescription>
                                 </CardHeader>
@@ -222,13 +222,13 @@ export default function Home() {
                                     </ChartContainer>
                                 </CardContent>
                             </Card>
-                            <Card className="lg:col-span-1">
-                                <CardHeader>
+                            <Card className="lg:col-span-1 border-border/20 bg-card/30 backdrop-blur-sm">
+                                 <CardHeader className="text-left">
                                     <CardTitle>Conversão por Fonte</CardTitle>
                                     <CardDescription>Qual origem traz os melhores resultados?</CardDescription>
                                 </CardHeader>
                                 <CardContent className="pl-0">
-                                    <ChartContainer config={sourceChartConfig} className="h-full w-full aspect-[4/3]">
+                                     <ChartContainer config={sourceChartConfig} className="h-full w-full aspect-[4/3]">
                                         <ResponsiveContainer width="100%" height={250}>
                                             <RechartsBarChart data={sourceData} layout="vertical" margin={{ left: 10, right: 20 }}>
                                                 <XAxis type="number" hide />
@@ -239,7 +239,7 @@ export default function Home() {
                                                 </RechartsBar>
                                             </RechartsBarChart>
                                         </ResponsiveContainer>
-                                    </ChartContainer>
+                                     </ChartContainer>
                                 </CardContent>
                             </Card>
                         </div>
@@ -268,15 +268,22 @@ export default function Home() {
                                     </div>
                                 </div>
                             </CardHeader>
-                            <CardContent className="relative">
-                                <Image src="https://picsum.photos/seed/vsl-page-ui/600/338" width={600} height={338} alt="Página de Vendas" className="rounded-md" data-ai-hint="sales page" />
-                                <div className="absolute top-[45%] left-[50%] w-8 h-8 rounded-full bg-red-500/50 backdrop-blur-sm border-2 border-red-400 animate-pulse" />
-                                <div className="absolute top-[48%] left-[51%]" data-ai-hint="heatmap click visualization">
-                                    <div className="w-4 h-4 rounded-full bg-orange-500/70" />
-                                </div>
-                                <div className="absolute top-[82%] left-[48%] w-12 h-12 rounded-full bg-red-500/50 backdrop-blur-sm border-2 border-red-400" />
-                                <div className="absolute top-[85%] left-[50%]" data-ai-hint="heatmap click visualization">
-                                    <div className="w-6 h-6 rounded-full bg-yellow-400/80" />
+                            <CardContent className="relative p-0">
+                                <div className="p-4 bg-muted/30 rounded-lg text-left">
+                                    <h3 className="font-bold text-lg">Domine o Excel em 30 Dias</h3>
+                                    <p className="text-sm text-muted-foreground">Transforme sua carreira com nosso curso completo.</p>
+                                    <div className="aspect-video bg-foreground/20 rounded-md mt-4 flex items-center justify-center relative">
+                                        <p className="text-muted-foreground text-sm">[Player de Vídeo]</p>
+                                        <div className="absolute top-[45%] left-[50%] w-8 h-8 rounded-full bg-red-500/30 backdrop-blur-sm border-2 border-red-400 animate-pulse" />
+                                        <div className="absolute top-[48%] left-[51%] w-4 h-4 rounded-full bg-orange-500/50" data-ai-hint="heatmap click visualization" />
+                                    </div>
+                                    <div className="mt-4">
+                                        <Button className="w-full relative">
+                                            Quero minha vaga agora
+                                            <div className="absolute top-[30%] left-[48%] w-16 h-8 rounded-full bg-red-500/40 backdrop-blur-sm border-2 border-red-400" />
+                                            <div className="absolute top-[40%] left-[50%] w-6 h-6 rounded-full bg-yellow-400/60" data-ai-hint="heatmap click visualization" />
+                                        </Button>
+                                    </div>
                                 </div>
                             </CardContent>
                         </Card>
