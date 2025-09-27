@@ -58,7 +58,7 @@ const FeatureShowcase = ({ icon: Icon, title, description, children, reverse = f
             <h3 className="text-3xl font-bold font-headline">{title}</h3>
             <p className="text-muted-foreground mt-4 text-lg">{description}</p>
         </div>
-        <div className={cn("w-full h-full min-h-[300px] aspect-video rounded-xl border border-border/20 flex items-center justify-center p-4 sm:p-8 bg-muted/20", reverse && "md:col-start-1")}>
+        <div className={cn("w-full h-full min-h-[400px] rounded-xl border border-border/20 flex items-center justify-center p-4 sm:p-8 bg-muted/20", reverse && "md:col-start-1")}>
             {children}
         </div>
     </div>
