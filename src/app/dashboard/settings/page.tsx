@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -29,7 +28,6 @@ const InstallationGuide = () => {
             message: `Script não detectado em páginas importantes: ${installationData.pages_missing.join(', ')}`
         });
     }
-
 
     return (
         <div className="w-full max-w-2xl mx-auto min-h-[150px] bg-muted/50 border border-border/20 rounded-xl shadow-inner mt-6 font-mono text-xs md:text-sm text-muted-foreground">
