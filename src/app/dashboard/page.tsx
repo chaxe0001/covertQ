@@ -69,77 +69,58 @@ export default function DashboardPage() {
                 </div>
             </header>
             
+             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                <Card className="border-border/20 bg-card/30 backdrop-blur-sm">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Visitantes</CardTitle>
+                        <Users className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">2.847</div>
+                        <p className="text-xs text-muted-foreground">+5.2% desde ontem</p>
+                    </CardContent>
+                </Card>
+                <Card className="border-border/20 bg-card/30 backdrop-blur-sm">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Conversões</CardTitle>
+                        <CheckCircle className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">97</div>
+                        <p className="text-xs text-muted-foreground">+12.1% desde ontem</p>
+                    </CardContent>
+                </Card>
+                <Card className="border-border/20 bg-card/30 backdrop-blur-sm">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Taxa de Conversão</CardTitle>
+                        <Target className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">3.4%</div>
+                        <p className="text-xs text-muted-foreground">+0.8% desde ontem</p>
+                    </CardContent>
+                </Card>
+                <Card className="border-primary/50 bg-primary/10 text-primary">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium text-primary">Hot Leads (24h)</CardTitle>
+                        <Flame className="h-4 w-4 text-primary" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">127</div>
+                        <p className="text-xs text-primary/80">Prontos para comprar</p>
+                    </CardContent>
+                </Card>
+            </div>
+
             <div className="grid gap-8 grid-cols-1 lg:grid-cols-3">
                 <div className="lg:col-span-2 space-y-8">
-                    <Card className="border-primary/50 bg-primary/10">
-                        <CardHeader>
-                            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center">
-                                <div>
-                                     <CardTitle className="text-primary flex items-center gap-2"><AlertTriangle /> 3 Oportunidades Críticas Detectadas</CardTitle>
-                                     <CardDescription className="text-primary/80">Ações recomendadas pela nossa IA para aumentar suas conversões agora.</CardDescription>
-                                </div>
-                                <Button asChild className="mt-2 sm:mt-0">
-                                    <Link href="/dashboard/analytics">Ver Análise Completa</Link>
-                                </Button>
-                            </div>
-                        </CardHeader>
-                    </Card>
-
-                    <div className="grid gap-4 md:grid-cols-2">
-                        <Card className="border-border/20 bg-card/30 backdrop-blur-sm">
-                            <CardHeader>
-                                <CardTitle>Visão Geral (24h)</CardTitle>
-                            </CardHeader>
-                            <CardContent className="grid grid-cols-2 gap-4 text-center">
-                                <div className="p-3 bg-muted/50 rounded-lg">
-                                    <p className="text-xs text-muted-foreground">Visitantes</p>
-                                    <p className="text-2xl font-bold">2.847</p>
-                                </div>
-                                 <div className="p-3 bg-muted/50 rounded-lg">
-                                    <p className="text-xs text-muted-foreground">Conversões</p>
-                                    <p className="text-2xl font-bold">97</p>
-                                </div>
-                                 <div className="p-3 bg-muted/50 rounded-lg">
-                                    <p className="text-xs text-muted-foreground">Taxa Conv.</p>
-                                    <p className="text-2xl font-bold">3.4%</p>
-                                </div>
-                                <div className="p-3 bg-primary/10 rounded-lg text-primary">
-                                    <p className="text-xs">Hot Leads</p>
-                                    <p className="text-2xl font-bold">127</p>
-                                </div>
-                            </CardContent>
-                        </Card>
-                        <Card className="border-border/20 bg-card/30 backdrop-blur-sm">
-                            <CardHeader>
-                                <CardTitle>Teste A/B Mais Impactante</CardTitle>
-                                <CardDescription>Cor do botão: Verde vs. Vermelho</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-4">
-                                <div className="flex justify-around items-center text-center">
-                                    <div>
-                                        <p className="font-bold text-2xl text-green-400">3.4%</p>
-                                        <p className="text-xs text-muted-foreground">Verde</p>
-                                    </div>
-                                    <div className="text-muted-foreground font-bold text-lg">vs</div>
-                                     <div>
-                                        <p className="font-bold text-2xl">1.8%</p>
-                                        <p className="text-xs text-muted-foreground">Vermelho</p>
-                                    </div>
-                                </div>
-                                <div className="text-center p-2 bg-primary/10 rounded-lg">
-                                    <p className="text-xs text-primary">Impacto do Vencedor: <span className="font-bold">+89% Conversões</span></p>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    </div>
-
-                    <div>
+                     <div>
                         <h2 className="text-xl font-bold font-headline mb-4 flex items-center gap-2"><Sparkles className="text-primary"/> Sugestões da IA</h2>
                         <div className="grid gap-4 md:grid-cols-2">
                              <Card className="border-border/20 bg-card/30 backdrop-blur-sm hover:border-primary/50 transition-colors">
                                 <CardHeader>
-                                    <CardTitle className="text-md font-semibold">Abandono no campo "telefone"</CardTitle>
-                                    <CardDescription className="text-xs">89% dos abandonos no checkout mobile ocorrem neste campo. Considere torná-lo opcional.</CardDescription>
+                                    <CardTitle className="text-md font-semibold flex items-center gap-2"><AlertTriangle className="text-yellow-400" /> Abandono no checkout mobile</CardTitle>
+                                    <CardDescription className="text-xs">89% dos abandonos no checkout mobile ocorrem no campo "telefone". Considere torná-lo opcional.</CardDescription>
                                 </CardHeader>
                                 <CardContent>
                                     <Button variant="link" asChild className="p-0 h-auto text-xs">
@@ -149,12 +130,12 @@ export default function DashboardPage() {
                             </Card>
                             <Card className="border-border/20 bg-card/30 backdrop-blur-sm hover:border-primary/50 transition-colors">
                                 <CardHeader>
-                                    <CardTitle className="text-md font-semibold">VSL pouco efetiva no Facebook</CardTitle>
-                                    <CardDescription className="text-xs">Visitantes do Facebook abandonam 2.3x mais no minuto 2:15. Crie uma VSL mais curta para esta fonte de tráfego.</CardDescription>
+                                    <CardTitle className="text-md font-semibold flex items-center gap-2"><GitBranch className="text-green-400" /> Teste A/B vencedor</CardTitle>
+                                    <CardDescription className="text-xs">O teste "Cor do Botão" mostra que verde converte 89% a mais. Implemente a variante vencedora para todos os visitantes.</CardDescription>
                                 </CardHeader>
                                 <CardContent>
                                      <Button variant="link" asChild className="p-0 h-auto text-xs">
-                                        <Link href="/dashboard/sessions">Ver Sessões <ArrowRight className="ml-1 h-3 w-3" /></Link>
+                                        <Link href="/dashboard/ab-tests">Ver Testes A/B <ArrowRight className="ml-1 h-3 w-3" /></Link>
                                     </Button>
                                 </CardContent>
                             </Card>
@@ -203,5 +184,7 @@ export default function DashboardPage() {
     );
 }
 
+
+    
 
     
