@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Copy, CheckCircle, Smartphone, Monitor, AlertTriangle } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
+import { cn } from '@/lib/utils';
 
 const InstallationGuide = () => {
     // Simulação da lógica de `validateInstallation`
@@ -47,7 +48,7 @@ const InstallationGuide = () => {
                             <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
                             <div>
                                <p className="font-bold">{issue.message}</p>
-                               <p className="text-xs mt-1">Para garantir 100% de cobertura, instale o script no &lt;head&gt; de todas as páginas do seu site e visite-as para validar.</p>
+                               <p className="text-xs mt-1">Para garantir 100% de cobertura, instale o script no <head> de todas as páginas do seu site e visite-as para validar.</p>
                            </div>
                         </div>
                     ))
@@ -160,14 +161,14 @@ export default function SettingsPage() {
                         <Card>
                              <CardHeader>
                                 <CardTitle className="text-base">WhatsApp Business</CardTitle>
-                                <CardDescription className="text-xs">Status: <span className="text-green-400">Conectado</span></red>
+                                <CardDescription className="text-xs">Status: <span className="text-green-400">Conectado</span></CardDescription>
                                 <Button variant="outline" size="sm" className="mt-2">Alterar Número</Button>
                             </CardHeader>
                         </Card>
                          <Card>
                              <CardHeader>
                                 <CardTitle className="text-base">Zapier</CardTitle>
-                                <CardDescription className="text-xs">Status: <span className="text-red-400">Não conectado</span></red>
+                                <CardDescription className="text-xs">Status: <span className="text-red-400">Não conectado</span></CardDescription>
                                 <Button variant="outline" size="sm" className="mt-2">Conectar Agora</Button>
                             </CardHeader>
                         </Card>
