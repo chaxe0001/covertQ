@@ -17,7 +17,7 @@ const SlackIcon = (props) => (
         <path d="M15.12 5.04c0-1.02.84-1.86 1.86-1.86h3.42c1.02 0 186.84 1.86 1.86v3.42c0 1.02-.84 1.86-1.86 1.86h-3.42V5.04Z" fill="#36C5F0" transform="rotate(90 16.98 8.46)"></path>
         <path d="M18.96 15.12c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42c1.02 0 1.86-.84 1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86h-3.42Z" fill="#ECB22E"></path>
         <path d="M8.88 6.9c1.02 0 1.86-.84 1.86-1.86V1.62c0-1.02-.84-1.86-1.86-1.86H5.46c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42Z" fill="#E01E5A" transform="rotate(90 7.02 3.48)"></path>
-        <path d="M17.1 8.88c0 1.02-.84 1.86-1.86 1.86h-3.42c-1.02 0-1.86-.84-1.86-1.86V5.46c0-1.02.84-1.86 1.86-1.86h3.42c1.02 0 1.86.84 1.86 1.86v3.42Z" fill="#2EB67D"></path>
+        <path d="M17.1 8.88c0 1.02-.84-1.86-1.86-1.86h-3.42c-1.02 0-1.86-.84-1.86-1.86V5.46c0-1.02.84-1.86 1.86-1.86h3.42c1.02 0 1.86.84 1.86 1.86v3.42Z" fill="#2EB67D"></path>
     </svg>
 );
 
@@ -148,16 +148,7 @@ export default function SettingsPage() {
                         <CardTitle>Integrações</CardTitle>
                         <CardDescription>Conecte o ConvertIQ com suas ferramentas favoritas para automatizar seu marketing.</CardDescription>
                     </CardHeader>
-                    <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <Card className="flex flex-col">
-                            <CardHeader className="flex-1">
-                                <CardTitle className="text-base">Google Analytics</CardTitle>
-                                <CardDescription className="text-xs mt-1">Sincronize eventos e audiências para uma visão unificada.</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <Button variant="outline" size="sm" className="w-full"><Badge className="mr-2 px-1 bg-red-500/80"> </Badge>Conectar</Button>
-                            </CardContent>
-                        </Card>
+                    <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <Card className="flex flex-col">
                             <CardHeader className="flex-1">
                                 <CardTitle className="text-base">Facebook Pixel</CardTitle>
@@ -174,33 +165,6 @@ export default function SettingsPage() {
                             </CardHeader>
                              <CardContent>
                                 <Button variant="outline" size="sm" className="w-full"><Badge className="mr-2 px-1 bg-green-500/80"> </Badge>Gerenciar</Button>
-                            </CardContent>
-                        </Card>
-                         <Card className="flex flex-col">
-                             <CardHeader className="flex-1">
-                                <CardTitle className="text-base flex items-center gap-2"><Zap className="h-4 w-4" /> Zapier</CardTitle>
-                                <CardDescription className="text-xs mt-1">Conecte o ConvertIQ a mais de 5.000 apps.</CardDescription>
-                            </CardHeader>
-                             <CardContent>
-                                <Button variant="outline" size="sm" className="w-full"><Badge className="mr-2 px-1 bg-red-500/80"> </Badge>Conectar</Button>
-                            </CardContent>
-                        </Card>
-                        <Card className="flex flex-col">
-                             <CardHeader className="flex-1">
-                                <CardTitle className="text-base flex items-center gap-2"><SlackIcon className="h-4 w-4" /> Slack</CardTitle>
-                                <CardDescription className="text-xs mt-1">Receba notificações de eventos importantes no seu canal.</CardDescription>
-                            </CardHeader>
-                             <CardContent>
-                                <Button variant="outline" size="sm" className="w-full"><Badge className="mr-2 px-1 bg-red-500/80"> </Badge>Conectar</Button>
-                            </CardContent>
-                        </Card>
-                         <Card className="flex flex-col">
-                             <CardHeader className="flex-1">
-                                <CardTitle className="text-base flex items-center gap-2"><Webhook className="h-4 w-4" /> Webhooks</CardTitle>
-                                <CardDescription className="text-xs mt-1">Envie dados em tempo real para qualquer sistema.</CardDescription>
-                            </CardHeader>
-                             <CardContent>
-                                <Button variant="outline" size="sm" className="w-full"><Badge className="mr-2 px-1 bg-red-500/80"> </Badge>Configurar</Button>
                             </CardContent>
                         </Card>
                     </CardContent>
