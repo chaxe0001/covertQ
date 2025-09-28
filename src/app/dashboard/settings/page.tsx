@@ -7,18 +7,22 @@ import { Copy, CheckCircle, AlertTriangle, Webhook } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import FacebookPixelSetup from '@/components/integrations/FacebookPixelSetup';
+import WhatsAppSetup from '@/components/integrations/WhatsAppSetup';
 
 const SlackIcon = (props) => (
-    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}><path d="M5.04 15.12c0 1.02.84 1.86 1.86 1.86h3.42c1.02 0 1.86-.84-1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86H5.04v5.28Z" fill="#36C5F0"></path><path d="M6.9 5.04c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42V5.04H6.9Z" fill="#2EB67D"></path><path d="M8.88 18.96c0-1.02-.84-1.86-1.86-1.86H3.6c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42v-5.28Z" fill="#ECB22E"></path><path d="M17.1 17.1c1.02 0 1.86-.84 1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86h-3.42v5.28h3.42Z" fill="#E01E5A"></path><path d="M15.12 5.04c0-1.02.84-1.86 1.86-1.86h3.42c1.02 0 186.84 1.86 1.86v3.42c0 1.02-.84 1.86-1.86 1.86h-3.42V5.04Z" fill="#36C5F0" transform="rotate(90 16.98 8.46)"></path><path d="M18.96 15.12c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42c1.02 0 1.86-.84 1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86h-3.42Z" fill="#ECB22E"></path><path d="M8.88 6.9c1.02 0 1.86-.84 1.86-1.86V1.62c0-1.02-.84-1.86-1.86-1.86H5.46c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42Z" fill="#E01E5A" transform="rotate(90 7.02 3.48)"></path><path d="M17.1 8.88c0 1.02-.84-1.86-1.86-1.86h-3.42c-1.02 0-1.86-.84-1.86-1.86V5.46c0-1.02.84-1.86 1.86-1.86h3.42c1.02 0 1.86.84 1.86 1.86v3.42Z" fill="#2EB67D"></path></svg>
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}><path d="M5.04 15.12c0 1.02.84 1.86 1.86 1.86h3.42c1.02 0 1.86-.84-1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86H5.04v5.28Z" fill="#36C5F0"></path><path d="M6.9 5.04c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42V5.04H6.9Z" fill="#2EB67D"></path><path d="M8.88 18.96c0-1.02-.84-1.86-1.86-1.86H3.6c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42v-5.28Z" fill="#ECB22E"></path><path d="M17.1 17.1c1.02 0 1.86-.84 1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86h-3.42v5.28h3.42Z" fill="#E01E5A"></path><path d="M15.12 5.04c0-1.02.84-1.86 1.86-1.86h3.42c1.02 0 186.84 1.86 1.86v3.42c0 1.02-.84 1.86-1.86-1.86h-3.42V5.04Z" fill="#36C5F0" transform="rotate(90 16.98 8.46)"></path><path d="M18.96 15.12c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42c1.02 0 1.86-.84 1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86h-3.42Z" fill="#ECB22E"></path><path d="M8.88 6.9c1.02 0 1.86-.84 1.86-1.86V1.62c0-1.02-.84-1.86-1.86-1.86H5.46c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42Z" fill="#E01E5A" transform="rotate(90 7.02 3.48)"></path><path d="M17.1 8.88c0 1.02-.84-1.86-1.86-1.86h-3.42c-1.02 0-1.86-.84-1.86-1.86V5.46c0-1.02.84-1.86 1.86-1.86h3.42c1.02 0 1.86.84 1.86 1.86v3.42Z" fill="#2EB67D"></path></svg>
 );
 
 
 export default function SettingsPage() {
     const { toast } = useToast();
     const [integrations, setIntegrations] = useState({
-        facebook: { connected: true, id: '...1234' },
-        whatsapp: { connected: false },
+        facebook: { connected: false, id: null },
+        whatsapp: { connected: false, number: null },
     });
+    const [openModal, setOpenModal] = useState<'facebook' | 'whatsapp' | null>(null);
 
     const apiKey = process.env.NEXT_PUBLIC_CONVERTIQ_API_KEY || "YOUR_API_KEY_HERE";
     const trackingScript = `<!-- ConvertIQ Behavioral Analytics -->
@@ -65,21 +69,15 @@ export default function SettingsPage() {
         });
     };
 
-    const handleToggleIntegration = (integrationName: 'facebook' | 'whatsapp') => {
-        setIntegrations(prev => {
-            const isConnected = !prev[integrationName].connected;
-            toast({
-                title: `Integração ${isConnected ? 'Conectada' : 'Desconectada'}`,
-                description: `A integração com ${integrationName === 'facebook' ? 'Facebook Pixel' : 'WhatsApp'} foi ${isConnected ? 'ativada' : 'desativada'}.`,
-            });
-            return {
-                ...prev,
-                [integrationName]: {
-                    ...prev[integrationName],
-                    connected: isConnected,
-                    id: isConnected ? '...DEMO-ID' : null
-                }
-            };
+    const handleSaveIntegration = (type: 'facebook' | 'whatsapp', data: any) => {
+        setIntegrations(prev => ({
+            ...prev,
+            [type]: { connected: true, id: data.pixel_id || data.phone_number }
+        }));
+        setOpenModal(null);
+        toast({
+            title: "Integração Salva!",
+            description: `A integração com ${type === 'facebook' ? 'Facebook Pixel' : 'WhatsApp'} foi salva com sucesso.`,
         });
     };
     
@@ -141,7 +139,9 @@ export default function SettingsPage() {
                                             <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
                                             <div>
                                                <p className="font-bold">{issue.message}</p>
-                                               <p className="text-xs mt-1">Para garantir 100% de cobertura, instale o script no <code>&lt;head&gt;</code> de todas as páginas do seu site e visite-as para validar.</p>
+                                               <p className="text-xs mt-1">
+                                                  Para garantir 100% de cobertura, instale o script no <code>&lt;head&gt;</code> de todas as páginas do seu site e visite-as para validar.
+                                               </p>
                                            </div>
                                         </div>
                                     ))
@@ -162,36 +162,63 @@ export default function SettingsPage() {
                         <CardDescription>Conecte o ConvertIQ com suas ferramentas favoritas para automatizar seu marketing.</CardDescription>
                     </CardHeader>
                     <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <Card className="flex flex-col">
-                            <CardHeader className="flex-1">
-                                <CardTitle className="text-base">Facebook Pixel</CardTitle>
-                                {integrations.facebook.connected ? (
-                                    <CardDescription className="text-xs mt-1">Status: <span className="text-green-400">Conectado (ID: {integrations.facebook.id})</span></CardDescription>
-                                ) : (
-                                    <CardDescription className="text-xs mt-1">Status: <span className="text-red-400">Não conectado</span></CardDescription>
-                                )}
-                            </CardHeader>
-                            <CardContent>
-                                <Button variant={integrations.facebook.connected ? "destructive" : "outline"} size="sm" className="w-full" onClick={() => handleToggleIntegration('facebook')}>
-                                    {integrations.facebook.connected ? 'Desconectar' : 'Conectar'}
-                                </Button>
-                            </CardContent>
-                        </Card>
-                         <Card className="flex flex-col">
-                             <CardHeader className="flex-1">
-                                <CardTitle className="text-base">WhatsApp Business</CardTitle>
-                                {integrations.whatsapp.connected ? (
-                                    <CardDescription className="text-xs mt-1">Status: <span className="text-green-400">Conectado</span></CardDescription>
-                                ) : (
-                                    <CardDescription className="text-xs mt-1">Status: <span className="text-red-400">Não conectado</span></CardDescription>
-                                )}
-                            </CardHeader>
-                             <CardContent>
-                                <Button variant={integrations.whatsapp.connected ? "destructive" : "outline"} size="sm" className="w-full" onClick={() => handleToggleIntegration('whatsapp')}>
-                                    {integrations.whatsapp.connected ? 'Desconectar' : 'Conectar'}
-                                </Button>
-                            </CardContent>
-                        </Card>
+                        <Dialog open={openModal === 'facebook'} onOpenChange={(isOpen) => !isOpen && setOpenModal(null)}>
+                            <Card className="flex flex-col">
+                                <CardHeader className="flex-1">
+                                    <CardTitle className="text-base">Facebook Pixel</CardTitle>
+                                    {integrations.facebook.connected ? (
+                                        <CardDescription className="text-xs mt-1">Status: <span className="text-green-400">Conectado (ID: {integrations.facebook.id})</span></CardDescription>
+                                    ) : (
+                                        <CardDescription className="text-xs mt-1">Status: <span className="text-red-400">Não conectado</span></CardDescription>
+                                    )}
+                                </CardHeader>
+                                <CardContent>
+                                    <DialogTrigger asChild>
+                                        <Button variant="outline" size="sm" className="w-full" onClick={() => setOpenModal('facebook')}>
+                                            {integrations.facebook.connected ? 'Configurar' : 'Conectar'}
+                                        </Button>
+                                    </DialogTrigger>
+                                </CardContent>
+                            </Card>
+                             <DialogContent className="sm:max-w-[625px]">
+                                <DialogHeader>
+                                <DialogTitle>Configurar Facebook Pixel</DialogTitle>
+                                <DialogDescription>
+                                    Conecte seu Pixel para enviar eventos de conversão e criar públicos.
+                                </DialogDescription>
+                                </DialogHeader>
+                                <FacebookPixelSetup onSave={(config) => handleSaveIntegration('facebook', config)} />
+                            </DialogContent>
+                        </Dialog>
+
+                         <Dialog open={openModal === 'whatsapp'} onOpenChange={(isOpen) => !isOpen && setOpenModal(null)}>
+                            <Card className="flex flex-col">
+                                <CardHeader className="flex-1">
+                                    <CardTitle className="text-base">WhatsApp Business</CardTitle>
+                                    {integrations.whatsapp.connected ? (
+                                        <CardDescription className="text-xs mt-1">Status: <span className="text-green-400">Conectado ({integrations.whatsapp.id})</span></CardDescription>
+                                    ) : (
+                                        <CardDescription className="text-xs mt-1">Status: <span className="text-red-400">Não conectado</span></CardDescription>
+                                    )}
+                                </CardHeader>
+                                <CardContent>
+                                     <DialogTrigger asChild>
+                                        <Button variant="outline" size="sm" className="w-full" onClick={() => setOpenModal('whatsapp')}>
+                                            {integrations.whatsapp.connected ? 'Configurar' : 'Conectar'}
+                                        </Button>
+                                    </DialogTrigger>
+                                </CardContent>
+                            </Card>
+                             <DialogContent className="sm:max-w-[625px]">
+                                <DialogHeader>
+                                <DialogTitle>Configurar WhatsApp Business</DialogTitle>
+                                <DialogDescription>
+                                    Receba alertas de leads quentes e conversões em tempo real.
+                                </DialogDescription>
+                                </DialogHeader>
+                                <WhatsAppSetup onSave={(config) => handleSaveIntegration('whatsapp', config)} />
+                            </DialogContent>
+                        </Dialog>
                     </CardContent>
                 </Card>
             </div>
