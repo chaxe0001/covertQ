@@ -80,13 +80,29 @@ const HeatmapComparison = () => (
     </Card>
 );
 
+const HeatmapOverlay = ({ type }) => {
+    if (type === 'scroll') {
+        return (
+            <div className="absolute inset-0 z-10" style={{ background: 'linear-gradient(to bottom, rgba(255,0,0,0.7) 0%, rgba(255,255,0,0.7) 25%, rgba(0,255,0,0.4) 50%, rgba(0,255,0,0) 100%)' }} data-ai-hint="scroll heatmap overlay"></div>
+        )
+    }
+    // Click heatmap
+    return (
+        <div className="absolute inset-0 z-10" data-ai-hint="click heatmap overlay">
+            {/* Hotspot on video */}
+            <div className="absolute top-[40%] left-[50%] -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full bg-red-500/50 backdrop-blur-sm border-2 border-red-400 animate-pulse"></div>
+            {/* Hotspot on CTA button */}
+            <div className="absolute bottom-[10%] left-1/2 -translate-x-1/2 w-48 h-12 rounded-full bg-red-500/60 backdrop-blur-sm border-2 border-red-300"></div>
+            <div className="absolute bottom-[10.5%] left-[51%] -translate-x-1/2 w-24 h-8 rounded-full bg-yellow-400/80"></div>
+             {/* Coldspot on testimonials */}
+            <div className="absolute bottom-[35%] left-1/2 -translate-x-1/2 w-64 h-24 rounded-lg bg-blue-500/20 border border-blue-400"></div>
+        </div>
+    )
+}
+
 export default function HeatmapsPage() {
     const [heatmapType, setHeatmapType] = useState<'click' | 'scroll'>('click');
 
-    const heatmapImageUrl = heatmapType === 'click'
-        ? "https://picsum.photos/seed/heatmap-click/1200/1800"
-        : "https://picsum.photos/seed/heatmap-scroll/1200/1800";
-    
     return (
         <div className="h-screen flex flex-col overflow-hidden">
             <header className="flex items-center justify-between p-4 border-b border-border/20 bg-background/50 backdrop-blur-sm sticky top-0 z-20 shrink-0">
@@ -173,18 +189,33 @@ export default function HeatmapsPage() {
                         </Button>
                     </div>
                     <div className="flex-1 w-full overflow-auto p-8 flex justify-center">
-                        <div className="w-full max-w-6xl">
-                             <Card className="shadow-lg">
-                                <CardContent className="p-0">
-                                   <Image 
-                                        src={heatmapImageUrl} 
-                                        alt={`Heatmap de ${heatmapType}`}
-                                        width={1200} 
-                                        height={1800} 
-                                        className="w-full h-auto"
-                                        data-ai-hint="heatmap clicks scroll"
-                                    />
+                        <div className="w-full max-w-4xl">
+                             <Card className="shadow-lg relative overflow-hidden">
+                                <CardContent className="p-4 space-y-6 bg-background">
+                                    {/* Mockup de site */}
+                                    <header className="flex justify-between items-center">
+                                        <p className="font-bold text-lg">Logo</p>
+                                        <div className="flex gap-4 text-sm"><span>Produto</span><span>Preços</span><span>Login</span></div>
+                                    </header>
+                                    <div className="text-center py-12">
+                                        <h1 className="text-4xl font-bold font-headline">Transforme sua vida em 30 dias</h1>
+                                        <p className="text-muted-foreground mt-2">O curso definitivo para você dominar uma nova habilidade.</p>
+                                        <div className="mt-8 aspect-video bg-muted rounded-xl flex items-center justify-center">
+                                            <p className="text-muted-foreground">[Vídeo de Vendas]</p>
+                                        </div>
+                                    </div>
+                                    <div className="py-8">
+                                         <h2 className="text-2xl font-bold text-center mb-6">O que nossos alunos dizem</h2>
+                                         <div className="grid grid-cols-2 gap-4">
+                                            <Card className="bg-muted/50"><CardContent className="p-4"><p>"Mudou minha carreira!"</p></CardContent></Card>
+                                            <Card className="bg-muted/50"><CardContent className="p-4"><p>"Resultados em 1 semana."</p></CardContent></Card>
+                                         </div>
+                                    </div>
+                                    <div className="text-center py-8">
+                                        <Button size="lg" className="h-12 text-lg">Quero Comprar Agora</Button>
+                                    </div>
                                 </CardContent>
+                                <HeatmapOverlay type={heatmapType} />
                             </Card>
                         </div>
                     </div>
@@ -197,3 +228,5 @@ export default function HeatmapsPage() {
         </div>
     );
 }
+
+    
