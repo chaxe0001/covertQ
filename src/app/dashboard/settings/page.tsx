@@ -11,7 +11,6 @@ import { cn } from '@/lib/utils';
 export default function SettingsPage() {
     const { toast } = useToast();
 
-    // A chave da API agora vem de uma variável de ambiente
     const apiKey = process.env.NEXT_PUBLIC_CONVERTIQ_API_KEY || "YOUR_API_KEY_HERE";
     const trackingScript = `<!-- ConvertIQ Behavioral Analytics -->
 <script>
@@ -57,10 +56,8 @@ export default function SettingsPage() {
         });
     };
     
-    // Simulação da lógica de `validateInstallation`
-    // Em um app real, isso viria de uma API call que verifica os dados do Supabase
     const installationData = {
-        isInstalled: false, // Simula que o script ainda não foi detectado
+        isInstalled: false,
         pages_detected: [],
         pages_missing: ['/vsl-produto-x', '/checkout']
     };
@@ -100,7 +97,7 @@ export default function SettingsPage() {
                                 <Copy className="h-4 w-4" />
                             </Button>
                         </div>
-                        {/* InstallationGuide component logic is now inline */}
+                        
                         <div className="w-full max-w-2xl mx-auto min-h-[150px] bg-muted/50 border border-border/20 rounded-xl shadow-inner mt-6 font-mono text-xs md:text-sm text-muted-foreground">
                             {installationData.isInstalled && (
                                 <div className="p-4 bg-black/80 rounded-t-xl">
