@@ -127,6 +127,32 @@ export default function SessionsPage() {
     const [selectedSession, setSelectedSession] = React.useState(null);
     const [isPlayerOpen, setIsPlayerOpen] = React.useState(false);
 
+    const [filters, setFilters] = React.useState({
+      behavior: {
+        bought: false,
+        abandoned: false,
+        vsl: false,
+        form: false,
+        exit: false,
+      },
+      score: {
+        hot: false,
+        warm: false,
+        cold: false,
+      }
+    });
+
+    const handleFilterChange = (category, key) => {
+        setFilters(prev => ({
+            ...prev,
+            [category]: {
+                ...prev[category],
+                [key]: !prev[category][key]
+            }
+        }));
+    };
+
+
     const handlePlay = (session) => {
         setSelectedSession(session);
         setIsPlayerOpen(true);
@@ -178,11 +204,11 @@ export default function SessionsPage() {
                              <Button variant="outline" className="w-full sm:w-auto"><Filter className="mr-2 h-4 w-4" /> Comportamento</Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent className="w-64" align="end">
-                            <DropdownMenuCheckboxItem>Compraram</DropdownMenuCheckboxItem>
-                            <DropdownMenuCheckboxItem>Abandonaram carrinho</DropdownMenuCheckboxItem>
-                            <DropdownMenuCheckboxItem>Assistiram VSL completa</DropdownMenuCheckboxItem>
-                             <DropdownMenuCheckboxItem>Preencheram formulário</DropdownMenuCheckboxItem>
-                            <DropdownMenuCheckboxItem>Saíram com exit intent</DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem checked={filters.behavior.bought} onCheckedChange={() => handleFilterChange('behavior', 'bought')}>Compraram</DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem checked={filters.behavior.abandoned} onCheckedChange={() => handleFilterChange('behavior', 'abandoned')}>Abandonaram carrinho</DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem checked={filters.behavior.vsl} onCheckedChange={() => handleFilterChange('behavior', 'vsl')}>Assistiram VSL completa</DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem checked={filters.behavior.form} onCheckedChange={() => handleFilterChange('behavior', 'form')}>Preencheram formulário</DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem checked={filters.behavior.exit} onCheckedChange={() => handleFilterChange('behavior', 'exit')}>Saíram com exit intent</DropdownMenuCheckboxItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
                     <DropdownMenu>
@@ -190,9 +216,9 @@ export default function SessionsPage() {
                              <Button variant="outline" className="w-full sm:w-auto"><Star className="mr-2 h-4 w-4" /> Score</Button>
                         </DropdownMenuTrigger>
                          <DropdownMenuContent className="w-64" align="end">
-                            <DropdownMenuCheckboxItem>Hot (80+)</DropdownMenuCheckboxItem>
-                            <DropdownMenuCheckboxItem>Warm (50-79)</DropdownMenuCheckboxItem>
-                            <DropdownMenuCheckboxItem>Cold (0-49)</DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem checked={filters.score.hot} onCheckedChange={() => handleFilterChange('score', 'hot')}>Hot (80+)</DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem checked={filters.score.warm} onCheckedChange={() => handleFilterChange('score', 'warm')}>Warm (50-79)</DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem checked={filters.score.cold} onCheckedChange={() => handleFilterChange('score', 'cold')}>Cold (0-49)</DropdownMenuCheckboxItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </div>
