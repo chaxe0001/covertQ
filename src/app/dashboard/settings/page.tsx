@@ -65,7 +65,7 @@ export default function SettingsPage() {
     const { toast } = useToast();
 
     // Simulação da lógica de `generateInstallationScript`
-    const apiKey = "ciq_user_xxxxxxxx";
+    const apiKey = process.env.NEXT_PUBLIC_CONVERTIQ_API_KEY || "YOUR_API_KEY_HERE";
     const trackingScript = `<!-- ConvertIQ Behavioral Analytics -->
 <script>
 (function() {

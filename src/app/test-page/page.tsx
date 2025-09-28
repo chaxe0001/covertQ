@@ -67,7 +67,8 @@ function TestPageContent() {
   const [score, setScore] = useState(0);
 
   useEffect(() => {
-    const tracker = new ConvertIQTracker("YOUR_API_KEY");
+    const apiKey = process.env.NEXT_PUBLIC_CONVERTIQ_API_KEY || "YOUR_API_KEY";
+    const tracker = new ConvertIQTracker(apiKey);
     const abTester = new ABTestManager(tracker);
     abTester.initializeTests();
 
