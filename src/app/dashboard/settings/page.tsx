@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -88,7 +87,7 @@ export default function SettingsPage() {
                 <Card className="border-border/20 bg-card/30 backdrop-blur-sm">
                     <CardHeader>
                         <CardTitle>Seu Código de Instalação</CardTitle>
-                        <CardDescription>Cole este script em TODAS as páginas que você quer analisar, antes de fechar a tag `&lt;/head&gt;`.</CardDescription>
+                        <CardDescription>Cole este script em TODAS as páginas que você quer analisar, antes de fechar a tag <code>&lt;/head&gt;</code>.</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div className="bg-muted/50 p-4 rounded-md font-mono text-sm relative break-all">
@@ -114,7 +113,7 @@ export default function SettingsPage() {
                                             <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
                                             <div>
                                                <p className="font-bold">{issue.message}</p>
-                                               <p className="text-xs mt-1">Para garantir 100% de cobertura, instale o script no <head> de todas as páginas do seu site e visite-as para validar.</p>
+                                               <p className="text-xs mt-1">Para garantir 100% de cobertura, instale o script no <code>&lt;head&gt;</code> de todas as páginas do seu site e visite-as para validar.</p>
                                            </div>
                                         </div>
                                     ))
