@@ -1,29 +1,24 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Copy, CheckCircle, Smartphone, Monitor, AlertTriangle, Zap,Webhook } from 'lucide-react';
+import { Copy, CheckCircle, AlertTriangle, Webhook } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 
 const SlackIcon = (props) => (
-    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-        <path d="M5.04 15.12c0 1.02.84 1.86 1.86 1.86h3.42c1.02 0 1.86-.84-1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86H5.04v5.28Z" fill="#36C5F0"></path>
-        <path d="M6.9 5.04c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42V5.04H6.9Z" fill="#2EB67D"></path>
-        <path d="M8.88 18.96c0-1.02-.84-1.86-1.86-1.86H3.6c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42v-5.28Z" fill="#ECB22E"></path>
-        <path d="M17.1 17.1c1.02 0 1.86-.84 1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86h-3.42v5.28h3.42Z" fill="#E01E5A"></path>
-        <path d="M15.12 5.04c0-1.02.84-1.86 1.86-1.86h3.42c1.02 0 186.84 1.86 1.86v3.42c0 1.02-.84 1.86-1.86 1.86h-3.42V5.04Z" fill="#36C5F0" transform="rotate(90 16.98 8.46)"></path>
-        <path d="M18.96 15.12c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42c1.02 0 1.86-.84 1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86h-3.42Z" fill="#ECB22E"></path>
-        <path d="M8.88 6.9c1.02 0 1.86-.84 1.86-1.86V1.62c0-1.02-.84-1.86-1.86-1.86H5.46c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42Z" fill="#E01E5A" transform="rotate(90 7.02 3.48)"></path>
-        <path d="M17.1 8.88c0 1.02-.84-1.86-1.86-1.86h-3.42c-1.02 0-1.86-.84-1.86-1.86V5.46c0-1.02.84-1.86 1.86-1.86h3.42c1.02 0 1.86.84 1.86 1.86v3.42Z" fill="#2EB67D"></path>
-    </svg>
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}><path d="M5.04 15.12c0 1.02.84 1.86 1.86 1.86h3.42c1.02 0 1.86-.84-1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86H5.04v5.28Z" fill="#36C5F0"></path><path d="M6.9 5.04c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42V5.04H6.9Z" fill="#2EB67D"></path><path d="M8.88 18.96c0-1.02-.84-1.86-1.86-1.86H3.6c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42v-5.28Z" fill="#ECB22E"></path><path d="M17.1 17.1c1.02 0 1.86-.84 1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86h-3.42v5.28h3.42Z" fill="#E01E5A"></path><path d="M15.12 5.04c0-1.02.84-1.86 1.86-1.86h3.42c1.02 0 186.84 1.86 1.86v3.42c0 1.02-.84 1.86-1.86 1.86h-3.42V5.04Z" fill="#36C5F0" transform="rotate(90 16.98 8.46)"></path><path d="M18.96 15.12c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42c1.02 0 1.86-.84 1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86h-3.42Z" fill="#ECB22E"></path><path d="M8.88 6.9c1.02 0 1.86-.84 1.86-1.86V1.62c0-1.02-.84-1.86-1.86-1.86H5.46c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42Z" fill="#E01E5A" transform="rotate(90 7.02 3.48)"></path><path d="M17.1 8.88c0 1.02-.84-1.86-1.86-1.86h-3.42c-1.02 0-1.86-.84-1.86-1.86V5.46c0-1.02.84-1.86 1.86-1.86h3.42c1.02 0 1.86.84 1.86 1.86v3.42Z" fill="#2EB67D"></path></svg>
 );
 
 
 export default function SettingsPage() {
     const { toast } = useToast();
+    const [integrations, setIntegrations] = useState({
+        facebook: { connected: true, id: '...1234' },
+        whatsapp: { connected: false },
+    });
 
     const apiKey = process.env.NEXT_PUBLIC_CONVERTIQ_API_KEY || "YOUR_API_KEY_HERE";
     const trackingScript = `<!-- ConvertIQ Behavioral Analytics -->
@@ -67,6 +62,24 @@ export default function SettingsPage() {
             title: "Copiado!",
             description: "O script de tracking foi copiado para a área de transferência.",
             action: <CheckCircle className="text-green-500" />,
+        });
+    };
+
+    const handleToggleIntegration = (integrationName: 'facebook' | 'whatsapp') => {
+        setIntegrations(prev => {
+            const isConnected = !prev[integrationName].connected;
+            toast({
+                title: `Integração ${isConnected ? 'Conectada' : 'Desconectada'}`,
+                description: `A integração com ${integrationName === 'facebook' ? 'Facebook Pixel' : 'WhatsApp'} foi ${isConnected ? 'ativada' : 'desativada'}.`,
+            });
+            return {
+                ...prev,
+                [integrationName]: {
+                    ...prev[integrationName],
+                    connected: isConnected,
+                    id: isConnected ? '...DEMO-ID' : null
+                }
+            };
         });
     };
     
@@ -115,7 +128,7 @@ export default function SettingsPage() {
                         <div className="w-full max-w-2xl mx-auto min-h-[150px] bg-muted/50 border border-border/20 rounded-xl shadow-inner mt-6 font-mono text-xs md:text-sm text-muted-foreground">
                             {installationData.isInstalled && (
                                 <div className="p-4 bg-black/80 rounded-t-xl">
-                                    <p className="flex items-center gap-2"><Monitor className="h-4 w-4 text-green-400" /> Script detectado em:</p>
+                                    <p className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-400" /> Script detectado em:</p>
                                     <ul className="mt-2 list-disc list-inside text-green-400">
                                         {installationData.pages_detected.map(page => <li key={page}>https://seusite.com{page}</li>)}
                                     </ul>
@@ -152,19 +165,31 @@ export default function SettingsPage() {
                         <Card className="flex flex-col">
                             <CardHeader className="flex-1">
                                 <CardTitle className="text-base">Facebook Pixel</CardTitle>
-                                <CardDescription className="text-xs mt-1">Status: <span className="text-green-400">Conectado (ID: ...1234)</span></CardDescription>
+                                {integrations.facebook.connected ? (
+                                    <CardDescription className="text-xs mt-1">Status: <span className="text-green-400">Conectado (ID: {integrations.facebook.id})</span></CardDescription>
+                                ) : (
+                                    <CardDescription className="text-xs mt-1">Status: <span className="text-red-400">Não conectado</span></CardDescription>
+                                )}
                             </CardHeader>
-                             <CardContent>
-                                <Button variant="outline" size="sm" className="w-full">Configurar</Button>
+                            <CardContent>
+                                <Button variant={integrations.facebook.connected ? "destructive" : "outline"} size="sm" className="w-full" onClick={() => handleToggleIntegration('facebook')}>
+                                    {integrations.facebook.connected ? 'Desconectar' : 'Conectar'}
+                                </Button>
                             </CardContent>
                         </Card>
                          <Card className="flex flex-col">
                              <CardHeader className="flex-1">
                                 <CardTitle className="text-base">WhatsApp Business</CardTitle>
-                                <CardDescription className="text-xs mt-1">Status: <span className="text-red-400">Não conectado</span></CardDescription>
+                                {integrations.whatsapp.connected ? (
+                                    <CardDescription className="text-xs mt-1">Status: <span className="text-green-400">Conectado</span></CardDescription>
+                                ) : (
+                                    <CardDescription className="text-xs mt-1">Status: <span className="text-red-400">Não conectado</span></CardDescription>
+                                )}
                             </CardHeader>
                              <CardContent>
-                                <Button variant="outline" size="sm" className="w-full">Conectar</Button>
+                                <Button variant={integrations.whatsapp.connected ? "destructive" : "outline"} size="sm" className="w-full" onClick={() => handleToggleIntegration('whatsapp')}>
+                                    {integrations.whatsapp.connected ? 'Desconectar' : 'Conectar'}
+                                </Button>
                             </CardContent>
                         </Card>
                     </CardContent>
