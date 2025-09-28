@@ -59,7 +59,7 @@ const sessionsData = [
     },
     { 
         id: 3,
-        user: { name: 'Maria Santos', location: 'Belo Horizonte, MG' },
+        user: { name: null, location: 'Belo Horizonte, MG' },
         device: 'Android',
         deviceType: 'mobile',
         source: 'Instagram',
@@ -77,11 +77,23 @@ const sessionsData = [
 
 const SessionPlayer = ({ session, open, onOpenChange }) => {
     if (!session) return null;
+    
+    function getVisitorDisplayName(session) {
+      if (session.user.name) {
+        return session.user.name;
+      }
+      
+      const city = session.user.location?.split(',')[0] || 'BR';
+      const uniqueId = session.id.toString().slice(-4);
+      
+      return `Visitante ${city}-${uniqueId}`;
+    }
+
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-w-4xl h-[90vh] flex flex-col p-0">
                 <DialogHeader className="p-4 border-b">
-                    <DialogTitle>Sessão de {session.user.name} - Score {session.score}</DialogTitle>
+                    <DialogTitle>Sessão de {getVisitorDisplayName(session)} - Score {session.score}</DialogTitle>
                     <DialogDescription>Replay da navegação do usuário e momentos chave.</DialogDescription>
                 </DialogHeader>
                 <div className="flex-1 grid md:grid-cols-[1fr_300px] min-h-0">
@@ -119,6 +131,17 @@ export default function SessionsPage() {
         setSelectedSession(session);
         setIsPlayerOpen(true);
     };
+    
+    function getVisitorDisplayName(session) {
+      if (session.user.name) {
+        return session.user.name;
+      }
+      
+      const city = session.user.location?.split(',')[0] || 'BR';
+      const uniqueId = session.id.toString().slice(-4);
+      
+      return `Visitante ${city}-${uniqueId}`;
+    }
 
     const getStatusBadge = (status) => {
         switch (status) {
@@ -185,7 +208,7 @@ export default function SessionsPage() {
                                     ? <Smartphone className="h-6 w-6 text-muted-foreground"/> 
                                     : <Monitor className="h-6 w-6 text-muted-foreground"/>}
                                 <div>
-                                    <p className="font-bold">{session.user.name}</p>
+                                    <p className="font-bold">{getVisitorDisplayName(session)}</p>
                                     <p className="text-sm text-muted-foreground">{session.user.location}</p>
                                 </div>
                             </div>
@@ -207,3 +230,4 @@ export default function SessionsPage() {
         </div>
     );
 }
+
