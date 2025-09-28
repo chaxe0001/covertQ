@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 
 const SlackIcon = (props) => (
     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-        <path d="M5.04 15.12c0 1.02.84 1.86 1.86 1.86h3.42c1.02 0 1.86-.84 1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86H5.04v5.28Z" fill="#36C5F0"></path>
+        <path d="M5.04 15.12c0 1.02.84 1.86 1.86 1.86h3.42c1.02 0 1.86-.84-1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86H5.04v5.28Z" fill="#36C5F0"></path>
         <path d="M6.9 5.04c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42V5.04H6.9Z" fill="#2EB67D"></path>
         <path d="M8.88 18.96c0-1.02-.84-1.86-1.86-1.86H3.6c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42v-5.28Z" fill="#ECB22E"></path>
         <path d="M17.1 17.1c1.02 0 1.86-.84 1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86h-3.42v5.28h3.42Z" fill="#E01E5A"></path>
@@ -152,19 +152,19 @@ export default function SettingsPage() {
                         <Card className="flex flex-col">
                             <CardHeader className="flex-1">
                                 <CardTitle className="text-base">Facebook Pixel</CardTitle>
-                                <CardDescription className="text-xs mt-1">Envie eventos de conversão e crie públicos personalizados.</CardDescription>
+                                <CardDescription className="text-xs mt-1">Status: <span className="text-green-400">Conectado (ID: ...1234)</span></CardDescription>
                             </CardHeader>
                              <CardContent>
-                                <Button variant="outline" size="sm" className="w-full"><Badge className="mr-2 px-1 bg-green-500/80"> </Badge>Gerenciar</Button>
+                                <Button variant="outline" size="sm" className="w-full">Configurar</Button>
                             </CardContent>
                         </Card>
                          <Card className="flex flex-col">
                              <CardHeader className="flex-1">
                                 <CardTitle className="text-base">WhatsApp Business</CardTitle>
-                                <CardDescription className="text-xs mt-1">Receba alertas de leads quentes e inicie conversas.</CardDescription>
+                                <CardDescription className="text-xs mt-1">Status: <span className="text-red-400">Não conectado</span></CardDescription>
                             </CardHeader>
                              <CardContent>
-                                <Button variant="outline" size="sm" className="w-full"><Badge className="mr-2 px-1 bg-green-500/80"> </Badge>Gerenciar</Button>
+                                <Button variant="outline" size="sm" className="w-full">Conectar</Button>
                             </CardContent>
                         </Card>
                     </CardContent>
