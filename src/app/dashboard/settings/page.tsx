@@ -155,13 +155,6 @@ export default function SettingsPage() {
                                 <Button variant="outline" size="sm" className="mt-2">Alterar Número</Button>
                             </CardHeader>
                         </Card>
-                         <Card>
-                             <CardHeader>
-                                <CardTitle className="text-base">Zapier</CardTitle>
-                                <CardDescription className="text-xs">Status: <span className="text-red-400">Não conectado</span></CardDescription>
-                                <Button variant="outline" size="sm" className="mt-2">Conectar Agora</Button>
-                            </CardHeader>
-                        </Card>
                     </CardContent>
                 </Card>
             </div>
