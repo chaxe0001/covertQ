@@ -1,4 +1,6 @@
+
 // src/lib/tracking.ts
+import { supabase } from './supabase-client';
 
 class ConvertIQTracker {
   apiKey: string;
@@ -6,9 +8,11 @@ class ConvertIQTracker {
   startTime: number;
   events: any[];
   visitorData: any;
+  userId: string; // Should be set after user logs in or is identified
 
   constructor(apiKey: string) {
     this.apiKey = apiKey;
+    this.userId = this.getUserIdFromApiKey(apiKey); // Simplified mapping
     this.sessionId = this.getVisitorId('convertiq_session_id', 'session');
     this.visitorData = {
         score: 0,
@@ -20,6 +24,14 @@ class ConvertIQTracker {
     this.events = [];
     console.log(`[ConvertIQ] Tracking started. Session ID: ${this.sessionId}`);
     this.initTracking();
+  }
+
+  // This is a simplified placeholder. In a real scenario, the API key would be
+  // validated server-side, and the user ID would be associated with it.
+  private getUserIdFromApiKey(apiKey: string): string {
+    // For demo purposes, we'll use a hardcoded user ID.
+    // Replace this with actual user identification logic.
+    return 'c8a2b5e9-3e7c-4a1d-9b0f-2e2b6e1a1b3a'; 
   }
 
   private getVisitorId(key: string, prefix: string): string {
@@ -64,14 +76,12 @@ class ConvertIQTracker {
     this.trackScroll();
     this.trackFormInteractions();
     
-    // Simula atualização de dados do visitante
     setInterval(() => {
         this.visitorData.time_on_page = (Date.now() - this.startTime) / 1000;
         this.visitorData.score = this.calculateScore();
     }, 1000);
 
 
-    // Envio periódico de dados (simulado)
     setInterval(() => this.sendBatch(), 5000);
   }
 
@@ -84,43 +94,85 @@ class ConvertIQTracker {
     return Math.min(100, Math.round(score));
   }
 
-  private collectSessionData() {
+  private async collectSessionData() {
+    const urlParams = new URLSearchParams(window.location.search);
+    
     const sessionData = {
+      user_id: this.userId,
       session_id: this.sessionId,
-      url: window.location.href,
+      entry_page: window.location.href,
       referrer: document.referrer,
-      device: /Mobi|Android/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop',
-      browser: navigator.userAgent,
+      device_type: /Mobi|Android/i.test(navigator.userAgent) ? 'mobile' : 'desktop',
+      user_agent: navigator.userAgent,
       screen_resolution: `${screen.width}x${screen.height}`,
-      viewport: `${window.innerWidth}x${window.innerHeight}`,
-      timestamp: Date.now(),
+      viewport_size: `${window.innerWidth}x${window.innerHeight}`,
+      utm_source: urlParams.get('utm_source'),
+      utm_medium: urlParams.get('utm_medium'),
+      utm_campaign: urlParams.get('utm_campaign'),
+      utm_term: urlParams.get('utm_term'),
+      utm_content: urlParams.get('utm_content'),
     };
-    this.addEvent({ type: 'session_start', data: sessionData });
+
+    const { error } = await supabase
+      .from('sessions')
+      .upsert({ ...sessionData, last_activity_at: new Date().toISOString() }, { onConflict: 'user_id, session_id' });
+      
+    if (error) {
+        console.error('[ConvertIQ] Error saving session data:', error);
+    } else {
+        console.log('[ConvertIQ] Session started/updated in Supabase.');
+    }
   }
 
   public addEvent(event: any) {
-    this.events.push({ ...event, timestamp: Date.now() - this.startTime });
+    this.events.push({ 
+        ...event, 
+        timestamp_offset: Date.now() - this.startTime,
+        user_id: this.userId,
+        session_id_text: this.sessionId, // Using a temp field before we have UUID
+        page_url: window.location.pathname,
+    });
   }
   
-  private sendBatch() {
+  private async sendBatch() {
     if (this.events.length === 0) return;
-    console.log('[ConvertIQ] Sending batch of', this.events.length, 'events:', this.events);
-    // Em uma aplicação real, aqui seria o fetch para a API
-    // fetch('/api/track', { method: 'POST', body: JSON.stringify(this.events) });
-    this.events = []; // Limpa o buffer
+
+    // In a real scenario, you'd fetch the session UUID from the database.
+    // For now, we'll send a placeholder or handle it server-side.
+    const eventsToInsert = this.events.map(e => {
+        // This is a temporary solution. The server should get the session UUID
+        // based on the user_id and session_id_text.
+        const { session_id_text, ...rest } = e;
+        return rest;
+    });
+
+    // TODO: This is a simplified version. A robust implementation would:
+    // 1. Fetch the `sessions.id` (UUID) based on the `session_id` (text).
+    // 2. Insert events with the correct foreign key `session_id`.
+    // This could be done with an RPC function in Supabase for atomicity.
+    // For this demo, we'll omit the `session_id` FK.
+
+    const { error } = await supabase.from('events').insert(eventsToInsert);
+
+    if (error) {
+        console.error('[ConvertIQ] Error sending event batch:', error);
+    } else {
+        console.log('[ConvertIQ] Sent batch of', this.events.length, 'events.');
+        this.events = []; // Clear buffer on success
+    }
   }
 
   private trackClicks() {
     document.addEventListener('click', (e) => {
         const target = e.target as HTMLElement;
         const clickData = {
-            type: 'click',
-            x: e.clientX,
-            y: e.clientY,
-            target: this.getElementSelector(target),
+            event_type: 'click',
+            x_coordinate: e.clientX,
+            y_coordinate: e.clientY,
+            element_selector: this.getElementSelector(target),
+            element_text: target.innerText?.substring(0, 50),
         };
         this.addEvent(clickData);
-        console.log('[ConvertIQ] Click tracked:', clickData);
     }, true);
   }
   
@@ -132,13 +184,12 @@ class ConvertIQTracker {
       
       if (scrollPercent > this.visitorData.scroll_depth) {
         this.visitorData.scroll_depth = scrollPercent;
-        if (scrollPercent % 10 === 0) { // Envia a cada 10%
+        if (scrollPercent % 10 === 0) {
              const scrollData = {
-                type: 'scroll_depth',
-                depth: this.visitorData.scroll_depth,
+                event_type: 'scroll',
+                event_data: { depth: this.visitorData.scroll_depth },
             };
             this.addEvent(scrollData);
-            console.log('[ConvertIQ] Scroll depth tracked:', scrollData);
         }
       }
     }, true);
@@ -151,12 +202,11 @@ class ConvertIQTracker {
          if (target.type === 'password') return;
          
          const inputData = {
-             type: 'form_input',
-             target: this.getElementSelector(target),
-             value: target.value.length > 0 ? `(filled ${target.value.length} chars)` : '(empty)' // Não gravar valores por privacidade
+             event_type: 'form_input',
+             element_selector: this.getElementSelector(target),
+             event_data: { field_name: target.name || target.id, value_length: target.value.length }
          };
          this.addEvent(inputData);
-         console.log('[ConvertIQ] Form input tracked:', inputData);
       }
     }, true);
     
@@ -164,11 +214,10 @@ class ConvertIQTracker {
         const target = e.target as HTMLElement;
         if(target.tagName === 'FORM') {
             const submitData = {
-                type: 'form_submit',
-                target: this.getElementSelector(target),
+                event_type: 'form_submit',
+                element_selector: this.getElementSelector(target),
             };
             this.addEvent(submitData);
-            console.log('[ConvertIQ] Form submit tracked:', submitData);
         }
     }, true);
   }

@@ -10,6 +10,10 @@ export function createClient() {
     );
 }
 
+// Singleton instance for client-side usage
+export const supabase = createClient();
+
+
 export function createServerSupabaseClient(cookieStore: ReadonlyRequestCookies) {
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
