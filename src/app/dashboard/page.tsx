@@ -10,15 +10,9 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
-const chartData = [
-  { hour: '08:00', score: 65 },
-  { hour: '09:00', score: 68 },
-  { hour: '10:00', score: 72 },
-  { hour: '11:00', score: 78 },
-  { hour: '12:00', score: 75 },
-  { hour: '13:00', score: 81 },
-  { hour: '14:00', score: 85 },
-];
+// Dados estáticos removidos para simular um ambiente real
+const chartData = [];
+const hotLeadsData = [];
 
 const chartConfig = {
   score: {
@@ -27,11 +21,6 @@ const chartConfig = {
   },
 };
 
-const hotLeadsData = [
-    { name: 'Ana Silva', score: 94, lastActivity: 'Finalizou compra', time: 'agora' },
-    { name: 'João Costa', score: 87, lastActivity: 'Abandonou carrinho', time: '2m' },
-    { name: 'Carlos Lima', score: 82, lastActivity: 'Assistiu 95% VSL', time: '5m' },
-];
 
 const FunnelStep = ({ icon: Icon, title, value, loss, isLast = false, rate }) => (
     <div className="relative flex items-center justify-between">
@@ -53,6 +42,14 @@ const FunnelStep = ({ icon: Icon, title, value, loss, isLast = false, rate }) =>
 
 
 export default function DashboardPage() {
+    // Estas métricas viriam de uma API (ex: useSWR ou React Query)
+    const metrics = {
+        visitors: 0,
+        conversions: 0,
+        conversionRate: 0,
+        hotLeads: 0,
+    };
+
     return (
         <div className="p-4 sm:p-8 space-y-8">
             <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between">
@@ -76,8 +73,8 @@ export default function DashboardPage() {
                         <Users className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">2.847</div>
-                        <p className="text-xs text-muted-foreground">+5.2% desde ontem</p>
+                        <div className="text-2xl font-bold">{metrics.visitors}</div>
+                        <p className="text-xs text-muted-foreground">+0.0% desde ontem</p>
                     </CardContent>
                 </Card>
                 <Card className="border-border/20 bg-card/30 backdrop-blur-sm">
@@ -86,8 +83,8 @@ export default function DashboardPage() {
                         <CheckCircle className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">97</div>
-                        <p className="text-xs text-muted-foreground">+12.1% desde ontem</p>
+                        <div className="text-2xl font-bold">{metrics.conversions}</div>
+                        <p className="text-xs text-muted-foreground">+0.0% desde ontem</p>
                     </CardContent>
                 </Card>
                 <Card className="border-border/20 bg-card/30 backdrop-blur-sm">
@@ -96,8 +93,8 @@ export default function DashboardPage() {
                         <Target className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">3.4%</div>
-                        <p className="text-xs text-muted-foreground">+0.8% desde ontem</p>
+                        <div className="text-2xl font-bold">{metrics.conversionRate.toFixed(1)}%</div>
+                        <p className="text-xs text-muted-foreground">+0.0% desde ontem</p>
                     </CardContent>
                 </Card>
                 <Card className="border-primary/50 bg-primary/10 text-primary">
@@ -106,7 +103,7 @@ export default function DashboardPage() {
                         <Flame className="h-4 w-4 text-primary" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">127</div>
+                        <div className="text-2xl font-bold">{metrics.hotLeads}</div>
                         <p className="text-xs text-primary/80">Prontos para comprar</p>
                     </CardContent>
                 </Card>
@@ -168,10 +165,10 @@ export default function DashboardPage() {
                             <CardTitle>Funil de Conversão (24h)</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            <FunnelStep icon={Users} title="Visitantes" value={2847} rate="100%" loss="-26%" />
-                            <FunnelStep icon={MousePointerClick} title="Engajaram" value={2108} rate="74%" loss="-61%" />
-                            <FunnelStep icon={ShoppingCart} title="Iniciaram Checkout" value={822} rate="29%" loss="-88%" />
-                            <FunnelStep icon={CheckCircle} title="Finalizaram Compra" value={97} rate="3.4%" isLast />
+                            <FunnelStep icon={Users} title="Visitantes" value={0} rate="100%" loss="-0%" />
+                            <FunnelStep icon={MousePointerClick} title="Engajaram" value={0} rate="0%" loss="-0%" />
+                            <FunnelStep icon={ShoppingCart} title="Iniciaram Checkout" value={0} rate="0%" loss="-0%" />
+                            <FunnelStep icon={CheckCircle} title="Finalizaram Compra" value={0} rate="0%" isLast />
                         </CardContent>
                     </Card>
 
@@ -180,7 +177,9 @@ export default function DashboardPage() {
                             <CardTitle className="flex items-center gap-2"><Flame className="text-primary" /> Leads Mais Quentes</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            {hotLeadsData.map(lead => (
+                            {hotLeadsData.length === 0 ? (
+                                <p className="text-sm text-muted-foreground text-center py-4">Nenhum lead quente nas últimas 24 horas.</p>
+                            ) : hotLeadsData.map(lead => (
                                 <div key={lead.name} className="flex items-center justify-between text-sm">
                                     <div>
                                         <p className="font-semibold">{lead.name}</p>

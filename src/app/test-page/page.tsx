@@ -6,13 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { CheckCircle, Zap, Users, Shield, ArrowRight, MessageSquare, X, Flame } from 'lucide-react';
+import { CheckCircle, Flame } from 'lucide-react';
 import Head from 'next/head';
 import Image from 'next/image';
-import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
-import { useSearchParams } from 'next/navigation';
-import { cn } from '@/lib/utils';
 import ConvertIQTracker from '@/lib/tracking';
 import ABTestManager from '@/lib/ab-test-manager';
 import AutomationEngine from '@/lib/automation-engine';
@@ -27,11 +24,11 @@ const DemoForm = () => (
         <CardContent className="space-y-4 p-0 mt-6">
             <div className="space-y-2 text-left">
                 <Label htmlFor="preview-name" className="text-white text-sm">Nome completo</Label>
-                <Input id="preview-name" placeholder="Seu nome" className="bg-[#1F1F1F] border-[#444444] h-11 text-base text-white placeholder:text-muted-foreground" />
+                <Input id="preview-name" name="nome" placeholder="Seu nome" className="bg-[#1F1F1F] border-[#444444] h-11 text-base text-white placeholder:text-muted-foreground" />
             </div>
             <div className="space-y-2 text-left">
                 <Label htmlFor="preview-email" className="text-white text-sm">Seu melhor e-mail</Label>
-                <Input id="preview-email" type="email" placeholder="voce@empresa.com" className="bg-[#1F1F1F] border-[#444444] h-11 text-base text-white placeholder:text-muted-foreground" />
+                <Input id="preview-email" type="email" name="email" placeholder="voce@empresa.com" className="bg-[#1F1F1F] border-[#444444] h-11 text-base text-white placeholder:text-muted-foreground" />
             </div>
              <Button id="ab-test-target-button" className="w-full h-12 text-base mt-4 bg-[#8B5CF6] hover:bg-[#7c4ee3] text-white shadow-lg shadow-primary/20">
                Quero meu Acesso VIP
@@ -45,15 +42,19 @@ const VisitorFeed = () => {
     
     useEffect(() => {
         const interval = setInterval(() => {
-            setVisitors(prev => [{ id: Date.now(), score: Math.floor(Math.random() * 60) + 40 }, ...prev.slice(0, 4)]);
-        }, 3000);
+            const newScore = Math.floor(Math.random() * 60) + 40;
+            // Apenas adiciona se o score for quente para a demo
+            if (newScore > 70) {
+                 setVisitors(prev => [{ id: Date.now(), score: newScore }, ...prev.slice(0, 4)]);
+            }
+        }, 5000);
         return () => clearInterval(interval);
     }, []);
 
     return (
-         <div className="absolute top-4 right-4 w-64 space-y-2 z-10">
-            {visitors.map(v => (
-                <div key={v.id} className="bg-background/50 backdrop-blur-sm border border-border/20 rounded-lg p-2 text-xs text-white animate-fade-in-down">
+         <div className="absolute top-4 right-4 w-64 space-y-2 z-20">
+            {visitors.map((v, i) => (
+                <div key={v.id} style={{ animationDelay: `${i * 100}ms` }} className="bg-background/50 backdrop-blur-sm border border-border/20 rounded-lg p-2 text-xs text-white animate-fade-in-down opacity-0">
                     <p>Novo visitante! <span className="font-bold text-primary">Score: {v.score}</span></p>
                 </div>
             ))}
@@ -63,11 +64,15 @@ const VisitorFeed = () => {
 
 
 function TestPageContent() {
-  const [showExitIntent, setShowExitIntent] = useState(false);
   const [score, setScore] = useState(0);
 
   useEffect(() => {
-    const apiKey = process.env.NEXT_PUBLIC_CONVERTIQ_API_KEY || "YOUR_API_KEY";
+    const apiKey = process.env.NEXT_PUBLIC_CONVERTIQ_API_KEY;
+    if (!apiKey) {
+      console.error("[ConvertIQ] API Key not found. Tracking disabled.");
+      return;
+    }
+
     const tracker = new ConvertIQTracker(apiKey);
     const abTester = new ABTestManager(tracker);
     abTester.initializeTests();
@@ -75,14 +80,13 @@ function TestPageContent() {
     const automationEngine = new AutomationEngine(tracker);
     automationEngine.loadActiveAutomations();
 
-
     const handleMouseOut = (e: MouseEvent) => {
       if (e.clientY <= 0) {
         tracker.visitorData.exit_intent_detected = true;
         console.log('[ConvertIQ] Exit intent detected.');
         setTimeout(() => {
-            tracker.visitorData.exit_intent_detected = false;
-        }, 500); // Reset after a short time
+            tracker.visitorData.exit_intent_detected = false; // Reset after automation engine has a chance to react
+        }, 500); 
       }
     };
     document.addEventListener('mouseleave', handleMouseOut);
@@ -94,6 +98,7 @@ function TestPageContent() {
     return () => {
         document.removeEventListener('mouseleave', handleMouseOut);
         clearInterval(scoreInterval);
+        // Idealmente, o tracker teria um método de limpeza para enviar o lote final
     }
   }, []);
 
@@ -122,7 +127,7 @@ function TestPageContent() {
                     src="https://picsum.photos/seed/excel-vsl/1200/675"
                     fill
                     alt="VSL do Curso Excel Master"
-                    className="rounded-xl"
+                    className="rounded-xl object-cover"
                 />
                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                      <Button size="icon" className="h-20 w-20 bg-white/20 backdrop-blur-sm"><PlayIcon className="h-10 w-10 text-white" /></Button>
@@ -143,7 +148,7 @@ function TestPageContent() {
                     </p>
                     <ul className="mt-6 space-y-3 text-gray-300">
                         <li className="flex items-center gap-3"><CheckCircle className="h-5 w-5 text-primary"/> Acesso vitalício ao curso e atualizações.</li>
-                        <li className="flex items-center gap-3"><CheckCircle className="h-5 w-5 text-primary"/> Certificado de conclusão reconhecido.</li>
+                        <li className="flex items-center gap-3"><CheckCircle className="h-5 w-s text-primary"/> Certificado de conclusão reconhecido.</li>
                         <li className="flex items-center gap-3"><CheckCircle className="h-5 w-5 text-primary"/> Comunidade exclusiva de alunos.</li>
                          <li className="flex items-center gap-3"><CheckCircle className="h-5 w-5 text-primary"/> Garantia incondicional de 7 dias.</li>
                     </ul>

@@ -1,42 +1,40 @@
 // src/lib/tracking.ts
 import { supabase } from './supabase-client';
+import { SupabaseClient } from '@supabase/supabase-js';
 
 class ConvertIQTracker {
   apiKey: string;
   sessionId: string;
+  visitorId: string;
   startTime: number;
   events: any[];
   visitorData: any;
-  userId: string; // Should be set after user logs in or is identified
+  supabase: SupabaseClient;
 
   constructor(apiKey: string) {
     this.apiKey = apiKey;
-    this.userId = this.getUserIdFromApiKey(apiKey); // Simplified mapping
+    this.supabase = supabase;
+    this.visitorId = this.getVisitorId('convertiq_visitor_id', 'visitor');
     this.sessionId = this.getVisitorId('convertiq_session_id', 'session');
+    
     this.visitorData = {
         score: 0,
         time_on_page: 0,
         scroll_depth: 0,
         exit_intent_detected: false,
+        name: null,
+        email: null,
     };
     this.startTime = Date.now();
     this.events = [];
-    console.log(`[ConvertIQ] Tracking started. Session ID: ${this.sessionId}`);
+    console.log(`[ConvertIQ] Tracking started. Visitor ID: ${this.visitorId}, Session ID: ${this.sessionId}`);
     this.initTracking();
-  }
-
-  // This is a simplified placeholder. In a real scenario, the API key would be
-  // validated server-side, and the user ID would be associated with it.
-  private getUserIdFromApiKey(apiKey: string): string {
-    // This is a placeholder. For RLS to work, this ID must exist in your `users` table.
-    // Replace this with actual user identification logic.
-    return 'c8a2b5e9-3e7c-4a1d-9b0f-2e2b6e1a1b3a'; 
   }
 
   private getVisitorId(key: string, prefix: string): string {
     let id = localStorage.getItem(key);
     if (!id) {
-      id = `${prefix}-${Math.random().toString(36).substring(2, 15)}`;
+      id = `${prefix}-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
       localStorage.setItem(key, id);
     }
     return id;
@@ -44,7 +42,7 @@ class ConvertIQTracker {
   
   private getElementSelector(el: HTMLElement): string {
     if (!(el instanceof Element)) return '';
-    const path = [];
+    let path = [];
     while (el.nodeType === Node.ELEMENT_NODE) {
       let selector = el.nodeName.toLowerCase();
       if (el.id) {
@@ -55,9 +53,9 @@ class ConvertIQTracker {
         let sib: Element | null = el;
         let nth = 1;
         while ((sib = sib.previousElementSibling)) {
-          if (sib.nodeName.toLowerCase() == selector) nth++;
+          if (sib.nodeName.toLowerCase() === selector) nth++;
         }
-        if (nth != 1) selector += ":nth-of-type("+nth+")";
+        if (nth !== 1) selector += `:nth-of-type(${nth})`;
       }
       path.unshift(selector);
       if (el.parentElement) {
@@ -69,8 +67,8 @@ class ConvertIQTracker {
     return path.join(" > ");
   }
 
-  private initTracking() {
-    this.collectSessionData();
+  private async initTracking() {
+    await this.collectSessionData();
     this.trackClicks();
     this.trackScroll();
     this.trackFormInteractions();
@@ -78,10 +76,10 @@ class ConvertIQTracker {
     setInterval(() => {
         this.visitorData.time_on_page = (Date.now() - this.startTime) / 1000;
         this.visitorData.score = this.calculateScore();
-    }, 1000);
+        this.updateSession();
+    }, 5000); // Update score and time every 5s
 
-
-    setInterval(() => this.sendBatch(), 5000);
+    setInterval(() => this.sendBatch(), 10000); // Send events every 10s
   }
 
   private calculateScore(): number {
@@ -90,6 +88,7 @@ class ConvertIQTracker {
     score += this.visitorData.scroll_depth * 0.2;
     const clickEvents = this.events.filter(e => e.type === 'click').length;
     score += clickEvents * 2;
+    if (this.visitorData.name || this.visitorData.email) score += 15;
     return Math.min(100, Math.round(score));
   }
 
@@ -97,7 +96,7 @@ class ConvertIQTracker {
     const urlParams = new URLSearchParams(window.location.search);
     
     const sessionData = {
-      user_id: this.userId,
+      api_key: this.apiKey, // Pass API key for server-side user lookup
       session_id: this.sessionId,
       entry_page: window.location.href,
       referrer: document.referrer,
@@ -110,11 +109,13 @@ class ConvertIQTracker {
       utm_campaign: urlParams.get('utm_campaign'),
       utm_term: urlParams.get('utm_term'),
       utm_content: urlParams.get('utm_content'),
+      visitor_name: this.visitorData.name,
+      visitor_email: this.visitorData.email,
     };
 
-    const { error } = await supabase
+    const { error } = await this.supabase
       .from('sessions')
-      .upsert({ ...sessionData, last_activity_at: new Date().toISOString() }, { onConflict: 'user_id, session_id' });
+      .upsert({ ...sessionData, last_activity_at: new Date().toISOString() }, { onConflict: 'session_id, api_key' });
       
     if (error) {
         console.error('[ConvertIQ] Error saving session data:', error);
@@ -123,14 +124,28 @@ class ConvertIQTracker {
     }
   }
 
+  private async updateSession() {
+    const { error } = await this.supabase
+      .from('sessions')
+      .update({ 
+        last_activity_at: new Date().toISOString(),
+        session_duration: Math.round(this.visitorData.time_on_page),
+        visitor_score: this.visitorData.score,
+        current_page: window.location.pathname,
+       })
+      .eq('session_id', this.sessionId);
+    
+    if (error) {
+      console.error('[ConvertIQ] Error updating session:', error);
+    }
+  }
+
   public addEvent(event: any) {
     this.events.push({ 
         ...event, 
         timestamp_offset: Date.now() - this.startTime,
-        user_id: this.userId,
-        // We will look up the session_id UUID on the server or via an RPC call before insert.
-        // For now, we pass the text-based session_id to identify the parent session.
-        session_id_text: this.sessionId,
+        api_key: this.apiKey,
+        session_id: this.sessionId,
         page_url: window.location.pathname,
     });
   }
@@ -138,26 +153,26 @@ class ConvertIQTracker {
   private async sendBatch() {
     if (this.events.length === 0) return;
 
-    // A robust implementation would use an RPC function to resolve session_id_text to the actual UUID FK
-    // For this demo, we assume RLS on the server or a dedicated API route handles this logic.
-    // The provided SQL schema for `events` table doesn't have `session_id_text`
-    // It has `session_id` as a UUID referencing `sessions.id`.
-    // This client-side code cannot know the UUID of the session without a round-trip.
-    // The most robust solution is an RPC function. Let's simulate that by omitting the FK for now.
-    
-    const eventsToInsert = this.events.map(e => {
-        const { session_id_text, ...rest } = e; // Exclude the temporary text field
-        return rest;
-    });
+    const eventsToInsert = this.events.map(e => ({
+      api_key: e.api_key,
+      session_id: e.session_id,
+      event_type: e.event_type,
+      event_data: e.event_data,
+      page_url: e.page_url,
+      element_selector: e.event_data.selector,
+      element_text: e.event_data.text,
+      x_coordinate: e.event_data.x,
+      y_coordinate: e.event_data.y,
+      timestamp_offset: e.timestamp_offset
+    }));
 
-    const { error } = await supabase.from('events').insert(eventsToInsert);
+    const { error } = await this.supabase.from('events').insert(eventsToInsert);
 
     if (error) {
         console.error('[ConvertIQ] Error sending event batch:', error);
-        // Do not clear buffer if there's an error
     } else {
         console.log('[ConvertIQ] Sent batch of', this.events.length, 'events.');
-        this.events = []; // Clear buffer on success
+        this.events = [];
     }
   }
 
@@ -196,11 +211,36 @@ class ConvertIQTracker {
     }, true);
   }
   
+  public updateVisitorData(data: { name?: string, email?: string }) {
+    if (data.name) this.visitorData.name = data.name;
+    if (data.email) this.visitorData.email = data.email;
+    
+    this.supabase
+      .from('sessions')
+      .update({ visitor_name: this.visitorData.name, visitor_email: this.visitorData.email })
+      .eq('session_id', this.sessionId)
+      .then(({ error }) => {
+        if (error) console.error('[ConvertIQ] Error updating visitor name/email:', error);
+        else console.log('[ConvertIQ] Visitor data updated.');
+      });
+  }
+
   private trackFormInteractions() {
      document.addEventListener('input', (e) => {
       const target = e.target as HTMLInputElement;
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') {
          if (target.type === 'password') return;
+
+         const namePatterns = ['name', 'nome'];
+         const emailPatterns = ['email', 'e-mail'];
+         const fieldName = (target.name || target.id || '').toLowerCase();
+
+         if (namePatterns.some(p => fieldName.includes(p)) && target.value.length > 2) {
+           this.updateVisitorData({ name: target.value });
+         }
+         if (emailPatterns.some(p => fieldName.includes(p)) && /(.+)@(.+){2,}\.(.+){2,}/.test(target.value)) {
+           this.updateVisitorData({ email: target.value });
+         }
          
          const inputData = {
              event_type: 'form_input',

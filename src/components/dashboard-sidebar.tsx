@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Settings, LayoutGrid, Flame, Video, GitBranch, Zap, BarChart2, Gem, LogOut } from 'lucide-react';
+import { Settings, LayoutGrid, Flame, Video, GitBranch, Zap, BarChart2, Gem, LogOut, TestTube } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { 
@@ -23,8 +23,9 @@ const navItems = [
     { href: '/dashboard/heatmaps', icon: Flame, label: 'Heatmaps' },
     { href: '/dashboard/sessions', icon: Video, label: 'Sessões' },
     { href: '/dashboard/ab-tests', icon: GitBranch, label: 'Testes A/B' },
-    { href: '/dashboard/automations', icon: Zap, label: 'Automações' },
-    { href: '/dashboard/analytics', icon: BarChart2, label: 'Analytics' },
+    // { href: '/dashboard/automations', icon: Zap, label: 'Automações' },
+    // { href: '/dashboard/analytics', icon: BarChart2, label: 'Analytics' },
+    { href: '/test-page', icon: TestTube, label: 'Página de Teste' },
     { href: '/dashboard/settings', icon: Settings, label: 'Configurações' },
     { href: '/dashboard/plan', icon: Gem, label: 'Meu Plano' },
 ];

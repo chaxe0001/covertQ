@@ -1,7 +1,8 @@
 
+
 'use client';
 
-import { Search, ChevronDown, PlayCircle, Smartphone, Monitor, User, Info, Calendar, Clock, ShoppingCart, AlertTriangle, Star, Filter } from 'lucide-react';
+import { Search, ChevronDown, PlayCircle, Smartphone, Monitor, User, Info, Calendar, Clock, ShoppingCart, AlertTriangle, Star, Filter, PackageOpen } from 'lucide-react';
 import * as React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -17,63 +18,10 @@ import {
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import Link from 'next/link';
 
-const sessionsData = [
-    { 
-        id: 1,
-        user: { name: 'Ana Silva', location: 'São Paulo, SP' },
-        device: 'iPhone 12',
-        deviceType: 'mobile',
-        source: 'Facebook',
-        score: 94,
-        status: 'comprou',
-        duration: '6m 33s',
-        timestamp: 'Hoje, 14:32',
-        timeline: [
-            { time: '00:00', text: 'Entrou na página via Facebook Ads.' },
-            { time: '00:15', text: 'Iniciou a VSL.' },
-            { time: '05:20', text: 'Assistiu 80% da VSL.' },
-            { time: '05:45', text: 'Clicou em "Comprar Agora".' },
-            { time: '06:33', text: 'Finalizou a compra.', critical: true },
-        ]
-    },
-    { 
-        id: 2,
-        user: { name: 'João Costa', location: 'Rio de Janeiro, RJ' },
-        device: 'Chrome Desktop',
-        deviceType: 'desktop',
-        source: 'Google',
-        score: 87,
-        status: 'abandonou',
-        duration: '8m 12s',
-        timestamp: 'Hoje, 14:15',
-        timeline: [
-            { time: '00:00', text: 'Entrou na página via Google Ads.' },
-            { time: '01:23', text: 'Clicou play no vídeo.' },
-            { time: '04:45', text: 'Pausou para ler FAQ.' },
-            { time: '06:33', text: 'Clicou "Comprar Agora".' },
-            { time: '07:18', text: 'Preencheu dados pessoais.' },
-            { time: '08:01', text: 'Parou no campo "Telefone".', critical: true },
-            { time: '08:48', text: 'Saiu da página (exit intent).', critical: true },
-        ]
-    },
-    { 
-        id: 3,
-        user: { name: null, location: 'Belo Horizonte, MG' },
-        device: 'Android',
-        deviceType: 'mobile',
-        source: 'Instagram',
-        score: 23,
-        status: 'saiu',
-        duration: '47s',
-        timestamp: 'Hoje, 14:02',
-        timeline: [
-            { time: '00:00', text: 'Entrou na página via Instagram.' },
-            { time: '00:10', text: 'Deu scroll até 30% da página.' },
-            { time: '00:47', text: 'Saiu da página.', critical: true },
-        ]
-    },
-];
+// Os dados estáticos foram removidos para simular um ambiente real
+const sessionsData = [];
 
 const SessionPlayer = ({ session, open, onOpenChange }) => {
     if (!session) return null;
@@ -122,10 +70,27 @@ const SessionPlayer = ({ session, open, onOpenChange }) => {
     );
 };
 
+const EmptyState = () => (
+    <div className="text-center py-24 px-4 rounded-lg border-2 border-dashed border-border/30 bg-muted/20">
+        <div className="flex justify-center mb-4">
+            <PackageOpen className="h-16 w-16 text-muted-foreground" />
+        </div>
+        <h2 className="text-2xl font-semibold">Nenhuma sessão gravada ainda</h2>
+        <p className="text-muted-foreground mt-2 max-w-lg mx-auto">Assim que os visitantes começarem a navegar no seu site, as gravações das sessões aparecerão aqui.</p>
+        <p className="text-sm text-muted-foreground mt-2">Certifique-se de que seu script de tracking está instalado.</p>
+        <Button asChild className="mt-6">
+          <Link href="/dashboard/settings">
+            Verificar Instalação
+          </Link>
+        </Button>
+    </div>
+);
+
 
 export default function SessionsPage() {
     const [selectedSession, setSelectedSession] = React.useState(null);
     const [isPlayerOpen, setIsPlayerOpen] = React.useState(false);
+    const hasSessions = sessionsData.length > 0;
 
     const [filters, setFilters] = React.useState({
       behavior: {
@@ -225,35 +190,42 @@ export default function SessionsPage() {
             </div>
 
             <div className="space-y-4">
-                <h3 className="text-lg font-semibold">Sessões Relevantes (23 encontradas)</h3>
-                {sessionsData.map(session => (
-                    <Card key={session.id} className="border-border/20 bg-card/30 backdrop-blur-sm">
-                        <CardContent className="p-4 grid grid-cols-[auto_1fr_auto] items-center gap-4">
-                            <div className="flex items-center gap-4">
-                                {session.deviceType === 'mobile' 
-                                    ? <Smartphone className="h-6 w-6 text-muted-foreground"/> 
-                                    : <Monitor className="h-6 w-6 text-muted-foreground"/>}
-                                <div>
-                                    <p className="font-bold">{getVisitorDisplayName(session)}</p>
-                                    <p className="text-sm text-muted-foreground">{session.user.location}</p>
-                                </div>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                                <div><Badge variant="outline">{session.source}</Badge></div>
-                                <div>{getScoreBadge(session.score)}</div>
-                                <div>{getStatusBadge(session.status)}</div>
-                                <div className="flex items-center gap-1"><Clock className="h-4 w-4" /> {session.duration}</div>
-                            </div>
-                            <Button size="lg" onClick={() => handlePlay(session)}>
-                                <PlayCircle className="mr-2 h-5 w-5" /> Play
-                            </Button>
-                        </CardContent>
-                    </Card>
-                ))}
+                 {hasSessions ? (
+                    <>
+                        <h3 className="text-lg font-semibold">Sessões Relevantes (23 encontradas)</h3>
+                        {sessionsData.map(session => (
+                            <Card key={session.id} className="border-border/20 bg-card/30 backdrop-blur-sm">
+                                <CardContent className="p-4 grid grid-cols-[auto_1fr_auto] items-center gap-4">
+                                    <div className="flex items-center gap-4">
+                                        {session.deviceType === 'mobile' 
+                                            ? <Smartphone className="h-6 w-6 text-muted-foreground"/> 
+                                            : <Monitor className="h-6 w-6 text-muted-foreground"/>}
+                                        <div>
+                                            <p className="font-bold">{getVisitorDisplayName(session)}</p>
+                                            <p className="text-sm text-muted-foreground">{session.user.location}</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                                        <div><Badge variant="outline">{session.source}</Badge></div>
+                                        <div>{getScoreBadge(session.score)}</div>
+                                        <div>{getStatusBadge(session.status)}</div>
+                                        <div className="flex items-center gap-1"><Clock className="h-4 w-4" /> {session.duration}</div>
+                                    </div>
+                                    <Button size="lg" onClick={() => handlePlay(session)}>
+                                        <PlayCircle className="mr-2 h-5 w-5" /> Play
+                                    </Button>
+                                </CardContent>
+                            </Card>
+                        ))}
+                    </>
+                 ) : (
+                    <EmptyState />
+                 )}
             </div>
             
             <SessionPlayer session={selectedSession} open={isPlayerOpen} onOpenChange={setIsPlayerOpen} />
         </div>
     );
 }
+
 

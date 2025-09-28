@@ -3,47 +3,15 @@
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { GitBranch, PlusCircle, CheckCircle } from 'lucide-react';
+import { GitBranch, PlusCircle, CheckCircle, PackageOpen } from 'lucide-react';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 
-const testData = [
-    {
-        id: 1,
-        name: 'Cor do Botão Principal',
-        status: 'Rodando',
-        confidence: 94,
-        impact: '+89% conversões',
-        winner: 'Verde',
-        variants: [
-            { name: '🔴 Vermelho', visitors: 1247, conversions: 23, rate: 1.8 },
-            { name: '🟢 Verde', visitors: 1189, conversions: 41, rate: 3.4 },
-        ]
-    },
-    {
-        id: 2,
-        name: 'Posição da Garantia',
-        status: 'Rodando',
-        confidence: 67,
-        impact: 'Calculando...',
-        winner: null,
-        variants: [
-            { name: '⬆️ Após vídeo', visitors: 456, conversions: 12, rate: 2.6 },
-            { name: '⬇️ Antes do preço', visitors: 434, conversions: 15, rate: 3.5 },
-        ]
-    },
-    {
-        id: 3,
-        name: 'Headline da VSL',
-        status: 'Concluído',
-        confidence: 99,
-        impact: '+23% cliques',
-        winner: 'Focada em Dor',
-        variants: [
-            { name: 'Curta', visitors: 2012, conversions: 103, rate: 5.1 },
-            { name: 'Focada em Dor', visitors: 1988, conversions: 127, rate: 6.4 },
-        ]
-    }
-];
+// Os dados estáticos foram removidos. A API seria chamada aqui.
+// Ex: const [testData, setTestData] = useState([]);
+// useEffect(() => { fetch('/api/ab-tests').then(res => res.json()).then(setTestData); }, []);
+
+const testData = []; // Removido para simular um ambiente real
 
 const TestCard = ({ test }) => {
     const winnerVariant = test.variants.reduce((prev, current) => (prev.rate > current.rate) ? prev : current);
@@ -82,7 +50,28 @@ const TestCard = ({ test }) => {
     )
 }
 
+const EmptyState = () => (
+    <div className="text-center py-16 px-4 rounded-lg border-2 border-dashed border-border/30 bg-muted/20">
+        <div className="flex justify-center mb-4">
+            <PackageOpen className="h-12 w-12 text-muted-foreground" />
+        </div>
+        <h2 className="text-xl font-semibold">Nenhum teste A/B encontrado</h2>
+        <p className="text-muted-foreground mt-2">Crie seu primeiro experimento para começar a otimizar suas conversões.</p>
+        <Button asChild className="mt-6">
+          <Link href="/dashboard/formulario">
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Criar Primeiro Teste A/B
+          </Link>
+        </Button>
+    </div>
+);
+
+
 export default function ABTestsPage() {
+
+  const runningTests = testData.filter(t => t.status === 'Rodando');
+  const completedTests = testData.filter(t => t.status === 'Concluído');
+
   return (
     <div className="p-4 sm:p-8">
       <header className="flex items-center justify-between pb-4 border-b border-border/20">
@@ -97,22 +86,29 @@ export default function ABTestsPage() {
           </Link>
         </Button>
       </header>
-
-      <div className="mt-6">
-        <h2 className="text-xl font-bold font-headline mb-4">Experimentos Rodando</h2>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {testData.filter(t => t.status === 'Rodando').map(test => <TestCard key={test.id} test={test} />)}
-        </div>
-      </div>
       
-       <div className="mt-10">
-        <h2 className="text-xl font-bold font-headline mb-4">Experimentos Concluídos</h2>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {testData.filter(t => t.status === 'Concluído').map(test => <TestCard key={test.id} test={test} />)}
+      {testData.length === 0 ? (
+        <div className="mt-6">
+            <EmptyState />
         </div>
-      </div>
+      ) : (
+        <>
+            <div className="mt-6">
+                <h2 className="text-xl font-bold font-headline mb-4">Experimentos Rodando</h2>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {runningTests.map(test => <TestCard key={test.id} test={test} />)}
+                </div>
+            </div>
+            
+            <div className="mt-10">
+                <h2 className="text-xl font-bold font-headline mb-4">Experimentos Concluídos</h2>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {completedTests.map(test => <TestCard key={test.id} test={test} />)}
+                </div>
+            </div>
+        </>
+      )}
+
     </div>
   );
 }
-
-    

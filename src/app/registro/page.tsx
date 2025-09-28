@@ -12,6 +12,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useRouter } from 'next/navigation';
 import { Separator } from '@/components/ui/separator';
+import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 const GoogleIcon = (props) => (
     <svg viewBox="0 0 48 48" {...props}>
@@ -24,10 +26,26 @@ const GoogleIcon = (props) => (
 
 export default function RegistroPage() {
   const router = useRouter();
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsLoading(true);
+
+    // Em uma implementação real, aqui você chamaria a API de autenticação do Supabase
+    // await supabase.auth.signUp(...)
+    
+    // Simulação de registro
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    
+    toast({
+      title: "Conta criada com sucesso!",
+      description: "Bem-vindo ao ConvertIQ. Redirecionando...",
+    });
+
     router.push('/dashboard');
+    setIsLoading(false);
   }
 
   return (
@@ -55,19 +73,19 @@ export default function RegistroPage() {
             <form className="space-y-4 text-left" onSubmit={handleRegister}>
               <div className="space-y-2">
                 <Label htmlFor="name">Nome</Label>
-                <Input id="name" type="text" placeholder="Seu nome completo" required />
+                <Input id="name" type="text" placeholder="Seu nome completo" required disabled={isLoading} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="seu@email.com" required />
+                <Input id="email" type="email" placeholder="seu@email.com" required disabled={isLoading} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password">Senha</Label>
-                <Input id="password" type="password" required />
+                <Input id="password" type="password" required disabled={isLoading} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="business-type">Que tipo de negócio você tem?</Label>
-                <Select>
+                <Select disabled={isLoading}>
                     <SelectTrigger id="business-type">
                         <SelectValue placeholder="Selecione..." />
                     </SelectTrigger>
@@ -79,9 +97,13 @@ export default function RegistroPage() {
                     </SelectContent>
                 </Select>
               </div>
-              <Button type="submit" className="w-full h-11 mt-2 glow-effect">
-                <UserPlus className="mr-2 h-4 w-4"/>
-                Criar conta
+              <Button type="submit" className="w-full h-11 mt-2 glow-effect" disabled={isLoading}>
+                {isLoading ? 'Criando conta...' : (
+                    <>
+                        <UserPlus className="mr-2 h-4 w-4"/>
+                        Criar conta
+                    </>
+                )}
               </Button>
             </form>
             <div className="relative my-6">
@@ -90,7 +112,7 @@ export default function RegistroPage() {
                 <span className="bg-card px-2 text-xs text-muted-foreground mx-auto">OU</span>
               </div>
             </div>
-            <Button variant="outline" className="w-full h-11">
+            <Button variant="outline" className="w-full h-11" disabled={isLoading}>
               <GoogleIcon className="mr-2 h-5 w-5" />
               Continuar com Google
             </Button>

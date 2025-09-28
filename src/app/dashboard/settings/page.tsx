@@ -9,21 +9,20 @@ import { useToast } from "@/hooks/use-toast";
 
 const InstallationGuide = () => {
     // Simulação da lógica de `validateInstallation`
+    // Em um app real, isso viria de uma API call que verifica os dados do Supabase
     const installationData = {
-        isInstalled: true,
-        script_version: '2.1.0',
-        pages_detected: ['/vsl-produto-x', '/pagina-de-vendas'],
-        pages_missing: ['/checkout']
+        isInstalled: false, // Simula que o script ainda não foi detectado
+        pages_detected: [],
+        pages_missing: ['/vsl-produto-x', '/checkout']
     };
 
     const issues = [];
     if (!installationData.isInstalled) {
         issues.push({
             type: 'critical',
-            message: 'Script de tracking não detectado em nenhuma página.'
+            message: 'Script de tracking ainda não detectado em nenhuma página.'
         });
-    }
-     if (installationData.pages_missing.length > 0) {
+    } else if (installationData.pages_missing.length > 0) {
         issues.push({
             type: 'warning',
             message: `Script não detectado em páginas importantes: ${installationData.pages_missing.join(', ')}`
@@ -32,21 +31,23 @@ const InstallationGuide = () => {
 
 
     return (
-        <div className="w-full max-w-2xl mx-auto min-h-[200px] bg-muted/50 border border-border/20 rounded-xl shadow-inner mt-6 font-mono text-xs md:text-sm text-muted-foreground">
-            <div className="p-4 bg-black/80 rounded-t-xl">
-                <p className="flex items-center gap-2"><Monitor className="h-4 w-4 text-green-400" /> Script detectado em:</p>
-                <ul className="mt-2 list-disc list-inside text-green-400">
-                    {installationData.pages_detected.map(page => <li key={page}>https://seusite.com{page}</li>)}
-                </ul>
-            </div>
+        <div className="w-full max-w-2xl mx-auto min-h-[150px] bg-muted/50 border border-border/20 rounded-xl shadow-inner mt-6 font-mono text-xs md:text-sm text-muted-foreground">
+            {installationData.isInstalled && (
+                <div className="p-4 bg-black/80 rounded-t-xl">
+                    <p className="flex items-center gap-2"><Monitor className="h-4 w-4 text-green-400" /> Script detectado em:</p>
+                    <ul className="mt-2 list-disc list-inside text-green-400">
+                        {installationData.pages_detected.map(page => <li key={page}>https://seusite.com{page}</li>)}
+                    </ul>
+                </div>
+            )}
             <div className="p-4 border-t border-border/20">
                 {issues.length > 0 ? (
                     issues.map((issue, index) => (
-                         <div key={index} className="flex items-center gap-2 text-yellow-400">
-                            <AlertTriangle className="h-4 w-4" />
+                         <div key={index} className={cn("flex items-start gap-3", issue.type === 'critical' ? 'text-red-400' : 'text-yellow-400')}>
+                            <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
                             <div>
                                <p className="font-bold">{issue.message}</p>
-                               <p className="text-xs">Para garantir 100% de cobertura, instale o script no &lt;head&gt; de todas as páginas.</p>
+                               <p className="text-xs mt-1">Para garantir 100% de cobertura, instale o script no &lt;head&gt; de todas as páginas do seu site e visite-as para validar.</p>
                            </div>
                         </div>
                     ))
@@ -64,7 +65,7 @@ const InstallationGuide = () => {
 export default function SettingsPage() {
     const { toast } = useToast();
 
-    // Simulação da lógica de `generateInstallationScript`
+    // A chave da API agora vem de uma variável de ambiente
     const apiKey = process.env.NEXT_PUBLIC_CONVERTIQ_API_KEY || "YOUR_API_KEY_HERE";
     const trackingScript = `<!-- ConvertIQ Behavioral Analytics -->
 <script>
