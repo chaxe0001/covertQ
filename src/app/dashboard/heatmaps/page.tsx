@@ -102,6 +102,11 @@ const HeatmapOverlay = ({ type }) => {
 
 export default function HeatmapsPage() {
     const [heatmapType, setHeatmapType] = useState<'click' | 'scroll'>('click');
+    const [activePage, setActivePage] = useState('https://seusite.com/vsl-produto-x');
+    const [source, setSource] = useState('all');
+    const [device, setDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
+    const [period, setPeriod] = useState('7d');
+    const [leadScore, setLeadScore] = useState('all');
 
     return (
         <div className="h-screen flex flex-col overflow-hidden">
@@ -113,7 +118,7 @@ export default function HeatmapsPage() {
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
-                     <Select defaultValue="https://seusite.com/vsl-produto-x">
+                     <Select value={activePage} onValueChange={setActivePage}>
                         <SelectTrigger className="w-auto min-w-64 hidden md:flex">
                             <SelectValue />
                         </SelectTrigger>
@@ -132,7 +137,7 @@ export default function HeatmapsPage() {
                             <DropdownMenuSeparator />
                             <div className="p-2 space-y-4">
                                 <HeatmapFilter label="Origem">
-                                    <Select>
+                                    <Select value={source} onValueChange={setSource}>
                                         <SelectTrigger><SelectValue placeholder="Todas as origens" /></SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="all">Todas as origens</SelectItem>
@@ -144,13 +149,13 @@ export default function HeatmapsPage() {
                                 </HeatmapFilter>
                                  <HeatmapFilter label="Dispositivo">
                                     <div className="flex gap-1 p-1 bg-muted rounded-md">
-                                        <Button variant="ghost" size="icon" className="h-8 w-8 flex-1 data-[active=true]:bg-background"><Monitor className="h-4 w-4" data-active={true}/></Button>
-                                        <Button variant="ghost" size="icon" className="h-8 w-8 flex-1"><Tablet className="h-4 w-4"/></Button>
-                                        <Button variant="ghost" size="icon" className="h-8 w-8 flex-1"><Smartphone className="h-4 w-4"/></Button>
+                                        <Button variant={device === 'desktop' ? 'secondary' : 'ghost'} size="icon" className="h-8 w-8 flex-1" onClick={() => setDevice('desktop')}><Monitor className="h-4 w-4" /></Button>
+                                        <Button variant={device === 'tablet' ? 'secondary' : 'ghost'} size="icon" className="h-8 w-8 flex-1" onClick={() => setDevice('tablet')}><Tablet className="h-4 w-4"/></Button>
+                                        <Button variant={device === 'mobile' ? 'secondary' : 'ghost'} size="icon" className="h-8 w-8 flex-1" onClick={() => setDevice('mobile')}><Smartphone className="h-4 w-4"/></Button>
                                     </div>
                                 </HeatmapFilter>
                                 <HeatmapFilter label="Período">
-                                     <Select>
+                                     <Select value={period} onValueChange={setPeriod}>
                                         <SelectTrigger><SelectValue placeholder="Últimos 7 dias" /></SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="7d">Últimos 7 dias</SelectItem>
@@ -160,7 +165,7 @@ export default function HeatmapsPage() {
                                     </Select>
                                 </HeatmapFilter>
                                 <HeatmapFilter label="Score do Lead">
-                                     <Select>
+                                     <Select value={leadScore} onValueChange={setLeadScore}>
                                         <SelectTrigger><SelectValue placeholder="Qualquer score" /></SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="all">Qualquer score</SelectItem>
@@ -228,5 +233,3 @@ export default function HeatmapsPage() {
         </div>
     );
 }
-
-    
