@@ -1,4 +1,3 @@
-
 // src/lib/tracking.ts
 import { supabase } from './supabase-client';
 
@@ -29,7 +28,7 @@ class ConvertIQTracker {
   // This is a simplified placeholder. In a real scenario, the API key would be
   // validated server-side, and the user ID would be associated with it.
   private getUserIdFromApiKey(apiKey: string): string {
-    // For demo purposes, we'll use a hardcoded user ID.
+    // This is a placeholder. For RLS to work, this ID must exist in your `users` table.
     // Replace this with actual user identification logic.
     return 'c8a2b5e9-3e7c-4a1d-9b0f-2e2b6e1a1b3a'; 
   }
@@ -129,7 +128,9 @@ class ConvertIQTracker {
         ...event, 
         timestamp_offset: Date.now() - this.startTime,
         user_id: this.userId,
-        session_id_text: this.sessionId, // Using a temp field before we have UUID
+        // We will look up the session_id UUID on the server or via an RPC call before insert.
+        // For now, we pass the text-based session_id to identify the parent session.
+        session_id_text: this.sessionId,
         page_url: window.location.pathname,
     });
   }
@@ -137,25 +138,23 @@ class ConvertIQTracker {
   private async sendBatch() {
     if (this.events.length === 0) return;
 
-    // In a real scenario, you'd fetch the session UUID from the database.
-    // For now, we'll send a placeholder or handle it server-side.
+    // A robust implementation would use an RPC function to resolve session_id_text to the actual UUID FK
+    // For this demo, we assume RLS on the server or a dedicated API route handles this logic.
+    // The provided SQL schema for `events` table doesn't have `session_id_text`
+    // It has `session_id` as a UUID referencing `sessions.id`.
+    // This client-side code cannot know the UUID of the session without a round-trip.
+    // The most robust solution is an RPC function. Let's simulate that by omitting the FK for now.
+    
     const eventsToInsert = this.events.map(e => {
-        // This is a temporary solution. The server should get the session UUID
-        // based on the user_id and session_id_text.
-        const { session_id_text, ...rest } = e;
+        const { session_id_text, ...rest } = e; // Exclude the temporary text field
         return rest;
     });
-
-    // TODO: This is a simplified version. A robust implementation would:
-    // 1. Fetch the `sessions.id` (UUID) based on the `session_id` (text).
-    // 2. Insert events with the correct foreign key `session_id`.
-    // This could be done with an RPC function in Supabase for atomicity.
-    // For this demo, we'll omit the `session_id` FK.
 
     const { error } = await supabase.from('events').insert(eventsToInsert);
 
     if (error) {
         console.error('[ConvertIQ] Error sending event batch:', error);
+        // Do not clear buffer if there's an error
     } else {
         console.log('[ConvertIQ] Sent batch of', this.events.length, 'events.');
         this.events = []; // Clear buffer on success
@@ -167,10 +166,12 @@ class ConvertIQTracker {
         const target = e.target as HTMLElement;
         const clickData = {
             event_type: 'click',
-            x_coordinate: e.clientX,
-            y_coordinate: e.clientY,
-            element_selector: this.getElementSelector(target),
-            element_text: target.innerText?.substring(0, 50),
+            event_data: {
+              x: e.clientX,
+              y: e.clientY,
+              selector: this.getElementSelector(target),
+              text: target.innerText?.substring(0, 50),
+            },
         };
         this.addEvent(clickData);
     }, true);
@@ -203,8 +204,11 @@ class ConvertIQTracker {
          
          const inputData = {
              event_type: 'form_input',
-             element_selector: this.getElementSelector(target),
-             event_data: { field_name: target.name || target.id, value_length: target.value.length }
+             event_data: { 
+               field_name: target.name || target.id, 
+               value_length: target.value.length,
+               selector: this.getElementSelector(target),
+              }
          };
          this.addEvent(inputData);
       }
@@ -215,7 +219,9 @@ class ConvertIQTracker {
         if(target.tagName === 'FORM') {
             const submitData = {
                 event_type: 'form_submit',
-                element_selector: this.getElementSelector(target),
+                event_data: {
+                  selector: this.getElementSelector(target),
+                },
             };
             this.addEvent(submitData);
         }
