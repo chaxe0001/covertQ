@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, Flame, CheckCircle, Eye, TestTube2, GitBranch, Zap, Cpu, BrainCircuit, BarChart, Database } from 'lucide-react';
+import { ArrowLeft, Flame, CheckCircle, Eye, TestTube2, GitBranch, Zap, Cpu, BrainCircuit, BarChart, Database, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { DynamicBackground } from '@/components/dynamic-background';
@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
+import { createCheckoutSession } from '@/app/actions/stripe';
 
 const PlanCard = ({ plan, isPopular, onSelectPlan }) => (
   <Card
@@ -50,9 +51,21 @@ const PlanCard = ({ plan, isPopular, onSelectPlan }) => (
 export default function PlansPage() {
   const router = useRouter();
 
-  const handleSelectPlan = (planName: string) => {
+  const handleSelectPlan = async (planName: 'Starter' | 'Pro' | 'Agency') => {
     console.log(`${planName} selecionado`);
-    router.push('/registro');
+    // Em um cenário real, você obteria o e-mail do usuário logado.
+    const userEmail = 'demo-user@convertiq.com'; 
+    
+    if (planName === 'Agency') {
+        router.push('/contact-sales');
+    } else {
+        try {
+            await createCheckoutSession(planName, userEmail);
+        } catch (error) {
+            console.error("Stripe checkout error:", error);
+            // Poderia mostrar uma notificação de erro para o usuário aqui
+        }
+    }
   };
 
   const plans = [
@@ -87,9 +100,9 @@ export default function PlansPage() {
         description: 'Para agências e empresas com múltiplos clientes e alto tráfego.',
         cta: 'Falar com Vendas',
         features: [
+            { icon: User, text: 'Múltiplos Clientes' },
             { icon: Eye, text: 'Pageviews Ilimitados' },
             { icon: BarChart, text: 'Heatmaps (White Label)' },
-            { icon: Database, text: 'Sessões (Multi-cliente)' },
             { icon: Cpu, text: 'Acesso completo à API' },
             { icon: Zap, text: 'Consultoria Mensal' },
         ],
@@ -124,5 +137,3 @@ export default function PlansPage() {
     </div>
   );
 }
-
-    
