@@ -114,6 +114,25 @@ export default function DashboardPage() {
 
             <div className="grid gap-8 grid-cols-1 lg:grid-cols-3">
                 <div className="lg:col-span-2 space-y-8">
+                     <Card className="border-border/20 bg-card/30 backdrop-blur-sm">
+                        <CardHeader>
+                            <CardTitle>Score Médio por Hora</CardTitle>
+                            <CardDescription>Visualização da qualidade dos leads ao longo do dia.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="pl-2">
+                             <ChartContainer config={chartConfig} className="h-full w-full aspect-video min-h-[250px]">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <RechartsLineChart data={chartData} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
+                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border) / 0.5)" />
+                                        <XAxis dataKey="hour" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickLine={false} axisLine={false} />
+                                        <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickLine={false} axisLine={false} domain={[60, 90]}/>
+                                        <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="line" hideLabel />} />
+                                        <Line dataKey="score" type="natural" stroke="hsl(var(--primary))" strokeWidth={2} dot={true} />
+                                    </RechartsLineChart>
+                                </ResponsiveContainer>
+                            </ChartContainer>
+                        </CardContent>
+                    </Card>
                      <div>
                         <h2 className="text-xl font-bold font-headline mb-4 flex items-center gap-2"><Sparkles className="text-primary"/> Sugestões da IA</h2>
                         <div className="grid gap-4 md:grid-cols-2">
@@ -183,8 +202,3 @@ export default function DashboardPage() {
         </div>
     );
 }
-
-
-    
-
-    
