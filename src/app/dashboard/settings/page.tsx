@@ -3,9 +3,24 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Copy, CheckCircle, Smartphone, Monitor, AlertTriangle } from 'lucide-react';
+import { Copy, CheckCircle, Smartphone, Monitor, AlertTriangle, Zap,Webhook } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
+
+const SlackIcon = (props) => (
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+        <path d="M5.04 15.12c0 1.02.84 1.86 1.86 1.86h3.42c1.02 0 1.86-.84 1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86H5.04v5.28Z" fill="#36C5F0"></path>
+        <path d="M6.9 5.04c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42V5.04H6.9Z" fill="#2EB67D"></path>
+        <path d="M8.88 18.96c0-1.02-.84-1.86-1.86-1.86H3.6c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42v-5.28Z" fill="#ECB22E"></path>
+        <path d="M17.1 17.1c1.02 0 1.86-.84 1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86h-3.42v5.28h3.42Z" fill="#E01E5A"></path>
+        <path d="M15.12 5.04c0-1.02.84-1.86 1.86-1.86h3.42c1.02 0 186.84 1.86 1.86v3.42c0 1.02-.84 1.86-1.86 1.86h-3.42V5.04Z" fill="#36C5F0" transform="rotate(90 16.98 8.46)"></path>
+        <path d="M18.96 15.12c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42c1.02 0 1.86-.84 1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86h-3.42Z" fill="#ECB22E"></path>
+        <path d="M8.88 6.9c1.02 0 1.86-.84 1.86-1.86V1.62c0-1.02-.84-1.86-1.86-1.86H5.46c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42Z" fill="#E01E5A" transform="rotate(90 7.02 3.48)"></path>
+        <path d="M17.1 8.88c0 1.02-.84 1.86-1.86 1.86h-3.42c-1.02 0-1.86-.84-1.86-1.86V5.46c0-1.02.84-1.86 1.86-1.86h3.42c1.02 0 1.86.84 1.86 1.86v3.42Z" fill="#2EB67D"></path>
+    </svg>
+);
+
 
 export default function SettingsPage() {
     const { toast } = useToast();
@@ -131,29 +146,62 @@ export default function SettingsPage() {
                 <Card className="border-border/20 bg-card/30 backdrop-blur-sm">
                     <CardHeader>
                         <CardTitle>Integrações</CardTitle>
-                        <CardDescription>Conecte o ConvertIQ com suas ferramentas favoritas.</CardDescription>
+                        <CardDescription>Conecte o ConvertIQ com suas ferramentas favoritas para automatizar seu marketing.</CardDescription>
                     </CardHeader>
-                    <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <Card>
-                            <CardHeader>
+                    <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <Card className="flex flex-col">
+                            <CardHeader className="flex-1">
                                 <CardTitle className="text-base">Google Analytics</CardTitle>
-                                <CardDescription className="text-xs">Status: <span className="text-red-400">Não conectado</span></CardDescription>
-                                <Button variant="outline" size="sm" className="mt-2">Conectar Agora</Button>
+                                <CardDescription className="text-xs mt-1">Sincronize eventos e audiências para uma visão unificada.</CardDescription>
                             </CardHeader>
+                            <CardContent>
+                                <Button variant="outline" size="sm" className="w-full"><Badge className="mr-2 px-1 bg-red-500/80"> </Badge>Conectar</Button>
+                            </CardContent>
                         </Card>
-                        <Card>
-                            <CardHeader>
+                        <Card className="flex flex-col">
+                            <CardHeader className="flex-1">
                                 <CardTitle className="text-base">Facebook Pixel</CardTitle>
-                                <CardDescription className="text-xs">Status: <span className="text-green-400">Conectado (ID: ...7890)</span></CardDescription>
-                                <Button variant="outline" size="sm" className="mt-2">Reconfigurar</Button>
+                                <CardDescription className="text-xs mt-1">Envie eventos de conversão e crie públicos personalizados.</CardDescription>
                             </CardHeader>
+                             <CardContent>
+                                <Button variant="outline" size="sm" className="w-full"><Badge className="mr-2 px-1 bg-green-500/80"> </Badge>Gerenciar</Button>
+                            </CardContent>
                         </Card>
-                        <Card>
-                             <CardHeader>
+                         <Card className="flex flex-col">
+                             <CardHeader className="flex-1">
                                 <CardTitle className="text-base">WhatsApp Business</CardTitle>
-                                <CardDescription className="text-xs">Status: <span className="text-green-400">Conectado</span></CardDescription>
-                                <Button variant="outline" size="sm" className="mt-2">Alterar Número</Button>
+                                <CardDescription className="text-xs mt-1">Receba alertas de leads quentes e inicie conversas.</CardDescription>
                             </CardHeader>
+                             <CardContent>
+                                <Button variant="outline" size="sm" className="w-full"><Badge className="mr-2 px-1 bg-green-500/80"> </Badge>Gerenciar</Button>
+                            </CardContent>
+                        </Card>
+                         <Card className="flex flex-col">
+                             <CardHeader className="flex-1">
+                                <CardTitle className="text-base flex items-center gap-2"><Zap className="h-4 w-4" /> Zapier</CardTitle>
+                                <CardDescription className="text-xs mt-1">Conecte o ConvertIQ a mais de 5.000 apps.</CardDescription>
+                            </CardHeader>
+                             <CardContent>
+                                <Button variant="outline" size="sm" className="w-full"><Badge className="mr-2 px-1 bg-red-500/80"> </Badge>Conectar</Button>
+                            </CardContent>
+                        </Card>
+                        <Card className="flex flex-col">
+                             <CardHeader className="flex-1">
+                                <CardTitle className="text-base flex items-center gap-2"><SlackIcon className="h-4 w-4" /> Slack</CardTitle>
+                                <CardDescription className="text-xs mt-1">Receba notificações de eventos importantes no seu canal.</CardDescription>
+                            </CardHeader>
+                             <CardContent>
+                                <Button variant="outline" size="sm" className="w-full"><Badge className="mr-2 px-1 bg-red-500/80"> </Badge>Conectar</Button>
+                            </CardContent>
+                        </Card>
+                         <Card className="flex flex-col">
+                             <CardHeader className="flex-1">
+                                <CardTitle className="text-base flex items-center gap-2"><Webhook className="h-4 w-4" /> Webhooks</CardTitle>
+                                <CardDescription className="text-xs mt-1">Envie dados em tempo real para qualquer sistema.</CardDescription>
+                            </CardHeader>
+                             <CardContent>
+                                <Button variant="outline" size="sm" className="w-full"><Badge className="mr-2 px-1 bg-red-500/80"> </Badge>Configurar</Button>
+                            </CardContent>
                         </Card>
                     </CardContent>
                 </Card>
