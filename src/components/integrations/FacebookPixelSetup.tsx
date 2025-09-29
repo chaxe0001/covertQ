@@ -89,7 +89,7 @@ export default function FacebookPixelSetup({ onSave }: FacebookPixelSetupProps) 
             <ul className="text-sm space-y-2 text-primary/80">
                 <li className="flex items-start gap-2"><span>✅</span><span>Rastreamento server-side preciso (+40% de dados)</span></li>
                 <li className="flex items-start gap-2"><span>✅</span><span>Facebook otimiza anúncios para conversão real.</span></li>
-                <li className="flex items-start gap-2"><span>✅</span><span>Crie públicos personalizados de hot leads (score > 85).</span></li>
+                <li className="flex items-start gap-2"><span>✅</span><span>Crie públicos personalizados de leads quentes (score > 85).</span></li>
                 <li className="flex items-start gap-2"><span>✅</span><span>Melhore o ROI das suas campanhas com dados confiáveis.</span></li>
             </ul>
         </div>

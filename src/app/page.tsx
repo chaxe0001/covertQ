@@ -103,7 +103,7 @@ const PlanCard = ({ plan, isPopular }) => (
 export default function Home() {
     const plans = [
         {
-            name: 'Starter',
+            name: 'Iniciante',
             price: '197',
             cta: 'Começar agora',
             features: [ '50.000 Pageviews/mês', 'Heatmaps Ilimitados', '1.000 Gravações de Sessão/mês', '1 Teste A/B ativo' ],
@@ -115,7 +115,7 @@ export default function Home() {
             features: [ '100.000 Pageviews/mês', 'Sessões Ilimitadas', 'Testes A/B Ilimitados', 'Automações e Alertas', 'Sugestões da IA' ],
         },
         {
-            name: 'Agency',
+            name: 'Agência',
             price: '997',
             cta: 'Falar com Vendas',
             features: [ 'Pageviews Ilimitados', 'White Label Completo', 'Multi-clientes', 'Acesso à API', 'Consultoria Mensal' ],
@@ -182,7 +182,7 @@ export default function Home() {
                             </Card>
                             <Card className="border-border/20 bg-card/30 backdrop-blur-sm md:col-span-1 lg:col-span-1">
                                 <CardHeader className="pb-2 text-left">
-                                    <CardDescription>Hot Leads Identificados</CardDescription>
+                                    <CardDescription>Leads Quentes Identificados</CardDescription>
                                     <CardTitle className="text-4xl text-primary flex items-center gap-2">
                                         <Flame /> 127
                                     </CardTitle>
@@ -264,7 +264,7 @@ export default function Home() {
                                     <CardTitle className="text-base">Heatmap de Cliques</CardTitle>
                                     <div className="flex items-center gap-2">
                                         <Button variant="secondary" size="sm"><MousePointerClick className="mr-2 h-4 w-4"/> Cliques</Button>
-                                        <Button variant="ghost" size="sm"><MoveVertical className="mr-2 h-4 w-4"/> Scroll</Button>
+                                        <Button variant="ghost" size="sm"><MoveVertical className="mr-2 h-4 w-4"/> Rolagem</Button>
                                     </div>
                                 </div>
                             </CardHeader>
@@ -303,7 +303,7 @@ export default function Home() {
                                 <div className="col-span-1 bg-muted rounded-md p-2 space-y-2 overflow-y-auto text-xs text-left">
                                     <p className="font-bold">Timeline</p>
                                     <p>00:02 - Iniciou vídeo</p>
-                                    <p>02:15 - Scroll p/ Testemunhos</p>
+                                    <p>02:15 - Rolou p/ Depoimentos</p>
                                     <p>04:30 - Pausou vídeo</p>
                                     <p className="text-primary font-bold">06:10 - Clicou no CTA</p>
                                     <p>06:45 - Iniciou checkout</p>
@@ -338,14 +338,14 @@ export default function Home() {
                                              <div className="h-[75%] w-full bg-yellow-500 rounded-b-lg"/>
                                         </div>
                                         <p className="text-xs mt-1">Visitante B</p>
-                                        <Badge className="bg-yellow-500/20 text-yellow-400">Warm: 68</Badge>
+                                        <Badge className="bg-yellow-500/20 text-yellow-400">Morno: 68</Badge>
                                     </div>
                                     <div className="text-center">
                                         <div className="h-40 w-16 bg-primary/20 rounded-lg flex items-end">
                                              <div className="h-[92%] w-full bg-primary rounded-b-lg"/>
                                         </div>
                                         <p className="text-xs mt-1">Visitante C</p>
-                                        <Badge><Flame className="h-3 w-3 mr-1"/> Hot: 92</Badge>
+                                        <Badge><Flame className="h-3 w-3 mr-1"/> Quente: 92</Badge>
                                     </div>
                                 </div>
                             </CardContent>
@@ -371,7 +371,7 @@ export default function Home() {
                                 <div className="p-4 bg-muted rounded-lg border-2 border-green-500">
                                     <p className="font-bold flex items-center justify-center gap-2">🟢 Variante B <Badge className="bg-green-500/20 text-green-400">Vencedor</Badge></p>
                                     <p className="text-2xl font-bold mt-2 text-green-400">3.4%</p>
-                                    <p className="text-xs text-muted-foreground">+89% de Lift</p>
+                                    <p className="text-xs text-muted-foreground">+89% de Aumento</p>
                                 </div>
                             </CardContent>
                         </Card>
@@ -421,5 +421,3 @@ export default function Home() {
     </div>
   );
 }
-
-    

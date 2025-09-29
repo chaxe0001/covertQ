@@ -33,7 +33,7 @@ export default function SettingsPage() {
     });
     const [openModal, setOpenModal] = useState<'facebook' | 'telegram' | null>(null);
 
-    const apiKey = process.env.NEXT_PUBLIC_CONVERTIQ_API_KEY || "YOUR_API_KEY_HERE";
+    const apiKey = process.env.NEXT_PUBLIC_CONVERTIQ_API_KEY || "SUA_CHAVE_DE_API_AQUI";
     const trackingScript = `<!-- ConvertIQ Behavioral Analytics -->
 <script>
 (function() {

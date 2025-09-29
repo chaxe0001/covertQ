@@ -99,7 +99,7 @@ export default function DashboardPage() {
                 </Card>
                 <Card className="border-primary/50 bg-primary/10 text-primary">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium text-primary">Hot Leads (24h)</CardTitle>
+                        <CardTitle className="text-sm font-medium text-primary">Leads Quentes (24h)</CardTitle>
                         <Flame className="h-4 w-4 text-primary" />
                     </CardHeader>
                     <CardContent>

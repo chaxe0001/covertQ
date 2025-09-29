@@ -51,12 +51,12 @@ const PlanCard = ({ plan, isPopular, onSelectPlan }) => (
 export default function PlansPage() {
   const router = useRouter();
 
-  const handleSelectPlan = async (planName: 'Starter' | 'Pro' | 'Agency') => {
+  const handleSelectPlan = async (planName: 'Iniciante' | 'Pro' | 'Agência') => {
     console.log(`${planName} selecionado`);
     // Em um cenário real, você obteria o e-mail do usuário logado.
     const userEmail = 'demo-user@convertiq.com'; 
     
-    if (planName === 'Agency') {
+    if (planName === 'Agência') {
         router.push('/contact-sales');
     } else {
         try {
@@ -70,7 +70,7 @@ export default function PlansPage() {
 
   const plans = [
     {
-        name: 'Starter',
+        name: 'Iniciante',
         price: '197',
         description: 'Para quem está começando a analisar o comportamento dos usuários.',
         cta: 'Começar agora',
@@ -95,7 +95,7 @@ export default function PlansPage() {
         ],
     },
     {
-        name: 'Agency',
+        name: 'Agência',
         price: '997',
         description: 'Para agências e empresas com múltiplos clientes e alto tráfego.',
         cta: 'Falar com Vendas',

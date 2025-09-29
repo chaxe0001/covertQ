@@ -144,9 +144,9 @@ export default function SessionsPage() {
     };
     
     const getScoreBadge = (score) => {
-        if (score > 80) return <Badge className="bg-primary/20 text-primary border-primary/30"><Star className="h-3 w-3 mr-1" /> Hot</Badge>
-        if (score > 50) return <Badge className="bg-yellow-500/20 text-yellow-400 border-yellow-500/30">Warm</Badge>
-        return <Badge variant="secondary">Cold</Badge>
+        if (score > 80) return <Badge className="bg-primary/20 text-primary border-primary/30"><Star className="h-3 w-3 mr-1" /> Quente</Badge>
+        if (score > 50) return <Badge className="bg-yellow-500/20 text-yellow-400 border-yellow-500/30">Morno</Badge>
+        return <Badge variant="secondary">Frio</Badge>
     }
 
     return (
@@ -181,9 +181,9 @@ export default function SessionsPage() {
                              <Button variant="outline" className="w-full sm:w-auto"><Star className="mr-2 h-4 w-4" /> Score</Button>
                         </DropdownMenuTrigger>
                          <DropdownMenuContent className="w-64" align="end">
-                            <DropdownMenuCheckboxItem checked={filters.score.hot} onCheckedChange={() => handleFilterChange('score', 'hot')}>Hot (80+)</DropdownMenuCheckboxItem>
-                            <DropdownMenuCheckboxItem checked={filters.score.warm} onCheckedChange={() => handleFilterChange('score', 'warm')}>Warm (50-79)</DropdownMenuCheckboxItem>
-                            <DropdownMenuCheckboxItem checked={filters.score.cold} onCheckedChange={() => handleFilterChange('score', 'cold')}>Cold (0-49)</DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem checked={filters.score.hot} onCheckedChange={() => handleFilterChange('score', 'hot')}>Quente (80+)</DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem checked={filters.score.warm} onCheckedChange={() => handleFilterChange('score', 'warm')}>Morno (50-79)</DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem checked={filters.score.cold} onCheckedChange={() => handleFilterChange('score', 'cold')}>Frio (0-49)</DropdownMenuCheckboxItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </div>
@@ -212,7 +212,7 @@ export default function SessionsPage() {
                                         <div className="flex items-center gap-1"><Clock className="h-4 w-4" /> {session.duration}</div>
                                     </div>
                                     <Button size="lg" onClick={() => handlePlay(session)}>
-                                        <PlayCircle className="mr-2 h-5 w-5" /> Play
+                                        <PlayCircle className="mr-2 h-5 w-5" /> Assistir
                                     </Button>
                                 </CardContent>
                             </Card>

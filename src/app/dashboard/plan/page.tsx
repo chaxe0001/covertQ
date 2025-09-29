@@ -54,7 +54,7 @@ export default function PlanPage() {
 
     const plans = [
         {
-            name: 'Starter',
+            name: 'Iniciante',
             price: '197',
             description: 'Para quem está começando a analisar o comportamento dos usuários.',
             cta: 'Começar agora',
@@ -75,15 +75,15 @@ export default function PlanPage() {
                 { icon: BarChart, text: 'Heatmaps Ilimitados' },
                 { icon: Database, text: 'Gravações de Sessão Ilimitadas' },
                 { icon: TestTube2, text: 'Testes A/B Ilimitados' },
-                { icon: Zap, text: 'Automações (10 ativas)' },
+                { icon: Zap, text: 'Automações' },
                 { icon: BrainCircuit, text: 'Sugestões da IA' },
             ],
         },
         {
-            name: 'Agency',
+            name: 'Agência',
             price: '997',
             description: 'Para agências e empresas com múltiplos clientes e alto tráfego.',
-            cta: 'Selecionar Plano Agency',
+            cta: 'Selecionar Plano Agência',
             features: [
                 { icon: Eye, text: 'Pageviews Ilimitados' },
                 { icon: BarChart, text: 'Heatmaps Ilimitados (White Label)' },
@@ -141,5 +141,3 @@ export default function PlanPage() {
     </div>
   );
 }
-
-    
