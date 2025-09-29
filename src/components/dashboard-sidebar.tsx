@@ -25,7 +25,6 @@ const navItems = [
     { href: '/dashboard/ab-tests', icon: GitBranch, label: 'Testes A/B' },
     // { href: '/dashboard/automations', icon: Zap, label: 'Automações' },
     // { href: '/dashboard/analytics', icon: BarChart2, label: 'Analytics' },
-    { href: '/test-page', icon: TestTube, label: 'Página de Teste' },
     { href: '/dashboard/settings', icon: Settings, label: 'Configurações' },
     { href: '/dashboard/plan', icon: Gem, label: 'Meu Plano' },
 ];
