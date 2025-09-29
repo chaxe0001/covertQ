@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -106,16 +105,6 @@ export default function RegistroPage() {
                 )}
               </Button>
             </form>
-            <div className="relative my-6">
-              <Separator />
-              <div className="absolute inset-0 flex items-center">
-                <span className="bg-card px-2 text-xs text-muted-foreground mx-auto">OU</span>
-              </div>
-            </div>
-            <Button variant="outline" className="w-full h-11" disabled={isLoading}>
-              <GoogleIcon className="mr-2 h-5 w-5" />
-              Continuar com Google
-            </Button>
              <div className="mt-6 text-center text-sm">
               <Link href="/login" className="text-muted-foreground hover:text-primary transition-colors">
                 Já tem uma conta? Faça login
