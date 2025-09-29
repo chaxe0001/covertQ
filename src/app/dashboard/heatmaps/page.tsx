@@ -1,16 +1,12 @@
-
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ArrowLeft, BrainCircuit, ChevronDown, Facebook, Filter, GitBranch, Globe, Lightbulb, MousePointerClick, MoveVertical, Smartphone, Tablet, Monitor, Sparkles } from 'lucide-react';
+import { Monitor, Smartphone, Tablet, GitBranch, Filter, Sparkles, MoveVertical, MousePointerClick } from 'lucide-react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { cn } from '@/lib/utils';
-import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 
 const HeatmapFilter = ({ label, children }: { label: string, children: React.ReactNode }) => (
@@ -47,66 +43,72 @@ const HeatmapSuggestions = () => (
     </Card>
 );
 
-const HeatmapComparison = () => (
-    <Card>
-        <CardHeader>
-            <CardTitle className="text-lg">Comparação por Fonte</CardTitle>
-            <CardDescription>Entenda como o comportamento varia entre Facebook e Google Ads.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-            <div>
-                <h3 className="font-semibold flex items-center gap-2"><Facebook className="h-4 w-4 text-blue-500" /> Facebook Ads</h3>
-                <ul className="mt-2 text-sm text-muted-foreground list-disc list-inside space-y-1">
-                    <li>Foco em vídeo: <span className="text-foreground font-medium">+234% cliques no player</span></li>
-                    <li>Scroll médio: <span className="text-foreground font-medium">45% da página</span></li>
-                    <li>Ponto de abandono: <span className="text-foreground font-medium">Minuto 2:15 da VSL</span></li>
-                    <li className="text-red-400">Taxa de Conversão: <span className="text-foreground font-bold">1.8%</span></li>
-                </ul>
-            </div>
-             <div>
-                <h3 className="font-semibold flex items-center gap-2"><Globe className="h-4 w-4 text-green-500" /> Google Ads</h3>
-                <ul className="mt-2 text-sm text-muted-foreground list-disc list-inside space-y-1">
-                    <li>Foco em texto: <span className="text-foreground font-medium">+156% de leitura</span></li>
-                    <li>Scroll médio: <span className="text-foreground font-medium">73% da página</span></li>
-                    <li>Áreas de interesse: <span className="text-foreground font-medium">FAQ e Garantia</span></li>
-                    <li className="text-green-400">Taxa de Conversão: <span className="text-foreground font-bold">3.2%</span></li>
-                </ul>
-            </div>
-            <div className="p-3 bg-primary/10 rounded-lg text-center">
-                 <p className="font-semibold text-sm text-primary">Insight Chave</p>
-                 <p className="text-xs text-primary/80">Crie uma VSL específica para cada fonte para maximizar a conversão.</p>
-            </div>
-        </CardContent>
-    </Card>
-);
-
-const HeatmapOverlay = ({ type }) => {
+const HeatmapOverlay = ({ type, data }) => {
     if (type === 'scroll') {
         return (
             <div className="absolute inset-0 z-10" style={{ background: 'linear-gradient(to bottom, rgba(255,0,0,0.7) 0%, rgba(255,255,0,0.7) 25%, rgba(0,255,0,0.4) 50%, rgba(0,255,0,0) 100%)' }} data-ai-hint="scroll heatmap overlay"></div>
-        )
+        );
     }
-    // Click heatmap
+
+    const getHeatColor = (intensity) => {
+        if (intensity > 80) return 'rgba(255, 0, 0, 0.5)';
+        if (intensity > 50) return 'rgba(255, 165, 0, 0.5)';
+        if (intensity > 20) return 'rgba(255, 255, 0, 0.5)';
+        return 'rgba(0, 100, 255, 0.5)';
+    };
+
     return (
-        <div className="absolute inset-0 z-10" data-ai-hint="click heatmap overlay">
-            {/* Hotspot on video */}
-            <div className="absolute top-[40%] left-[50%] -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full bg-red-500/50 backdrop-blur-sm border-2 border-red-400 animate-pulse"></div>
-            {/* Hotspot on CTA button */}
-            <div className="absolute bottom-[10%] left-1/2 -translate-x-1/2 w-48 h-12 rounded-full bg-red-500/60 backdrop-blur-sm border-2 border-red-300"></div>
-            <div className="absolute bottom-[10.5%] left-[51%] -translate-x-1/2 w-24 h-8 rounded-full bg-yellow-400/80"></div>
-             {/* Coldspot on testimonials */}
-            <div className="absolute bottom-[35%] left-1/2 -translate-x-1/2 w-64 h-24 rounded-lg bg-blue-500/20 border border-blue-400"></div>
+        <div className="absolute inset-0 z-10 pointer-events-none" data-ai-hint="click heatmap overlay">
+            {data && data.map((point, index) => (
+                <div
+                    key={index}
+                    className="absolute rounded-full"
+                    style={{
+                        left: `${point.x}px`,
+                        top: `${point.y}px`,
+                        width: '40px',
+                        height: '40px',
+                        transform: 'translate(-50%, -50%)',
+                        background: `radial-gradient(circle, ${getHeatColor(point.intensity)} 10%, transparent 70%)`,
+                    }}
+                />
+            ))}
         </div>
-    )
-}
+    );
+};
+
 
 export default function HeatmapsPage() {
     const [heatmapType, setHeatmapType] = useState<'click' | 'scroll'>('click');
     const [activePage, setActivePage] = useState('https://seusite.com/vsl-produto-x');
-    const [source, setSource] = useState('all');
-    const [device, setDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
-    const [period, setPeriod] = useState('7d');
-    const [leadScore, setLeadScore] = useState('all');
+    const [filters, setFilters] = useState({
+        source: 'all',
+        device: 'desktop',
+        period: '7d',
+        leadScore: 'all',
+    });
+    const [heatmapData, setHeatmapData] = useState([]);
+    const [isLoading, setIsLoading] = useState(false);
+    
+    // Simula carregamento de dados quando filtros mudam
+    useEffect(() => {
+        setIsLoading(true);
+        console.log("Fetching data for filters:", filters, "and page:", activePage);
+        // Simulação de chamada de API
+        setTimeout(() => {
+            const mockData = Array.from({ length: 15 }).map(() => ({
+                x: Math.random() * 800,
+                y: Math.random() * 600,
+                intensity: Math.random() * 100,
+            }));
+            setHeatmapData(mockData);
+            setIsLoading(false);
+        }, 1000);
+    }, [filters, activePage]);
+
+    const handleFilterChange = (key, value) => {
+        setFilters(prev => ({ ...prev, [key]: value }));
+    };
 
     return (
         <div className="h-screen flex flex-col overflow-hidden">
@@ -128,56 +130,29 @@ export default function HeatmapsPage() {
                             <SelectItem value="https://seusite.com/checkout">https://seusite.com/checkout</SelectItem>
                         </SelectContent>
                     </Select>
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                             <Button variant="outline"><Filter className="mr-2 h-4 w-4" /> Filtros</Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent className="w-72" align="end">
-                            <DropdownMenuLabel>Filtros Avançados</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            <div className="p-2 space-y-4">
-                                <HeatmapFilter label="Origem">
-                                    <Select value={source} onValueChange={setSource}>
-                                        <SelectTrigger><SelectValue placeholder="Todas as origens" /></SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="all">Todas as origens</SelectItem>
-                                            <SelectItem value="facebook">Facebook</SelectItem>
-                                            <SelectItem value="google">Google</SelectItem>
-                                            <SelectItem value="instagram">Instagram</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </HeatmapFilter>
-                                 <HeatmapFilter label="Dispositivo">
-                                    <div className="flex gap-1 p-1 bg-muted rounded-md">
-                                        <Button variant={device === 'desktop' ? 'secondary' : 'ghost'} size="icon" className="h-8 w-8 flex-1" onClick={() => setDevice('desktop')}><Monitor className="h-4 w-4" /></Button>
-                                        <Button variant={device === 'tablet' ? 'secondary' : 'ghost'} size="icon" className="h-8 w-8 flex-1" onClick={() => setDevice('tablet')}><Tablet className="h-4 w-4"/></Button>
-                                        <Button variant={device === 'mobile' ? 'secondary' : 'ghost'} size="icon" className="h-8 w-8 flex-1" onClick={() => setDevice('mobile')}><Smartphone className="h-4 w-4"/></Button>
-                                    </div>
-                                </HeatmapFilter>
-                                <HeatmapFilter label="Período">
-                                     <Select value={period} onValueChange={setPeriod}>
-                                        <SelectTrigger><SelectValue placeholder="Últimos 7 dias" /></SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="7d">Últimos 7 dias</SelectItem>
-                                            <SelectItem value="30d">Últimos 30 dias</SelectItem>
-                                            <SelectItem value="90d">Últimos 90 dias</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </HeatmapFilter>
-                                <HeatmapFilter label="Score do Lead">
-                                     <Select value={leadScore} onValueChange={setLeadScore}>
-                                        <SelectTrigger><SelectValue placeholder="Qualquer score" /></SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="all">Qualquer score</SelectItem>
-                                            <SelectItem value="hot">Hot (80+)</SelectItem>
-                                            <SelectItem value="warm">Warm (50-79)</SelectItem>
-                                            <SelectItem value="cold">Cold (0-49)</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </HeatmapFilter>
+                    
+                    {/* Filtros Dropdown */}
+                    <div className="flex items-center gap-2">
+                        <HeatmapFilter label="Origem">
+                            <Select value={filters.source} onValueChange={(v) => handleFilterChange('source', v)}>
+                                <SelectTrigger className="w-[120px]"><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">Todas</SelectItem>
+                                    <SelectItem value="facebook">Facebook</SelectItem>
+                                    <SelectItem value="google">Google</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </HeatmapFilter>
+
+                        <HeatmapFilter label="Dispositivo">
+                            <div className="flex gap-1 p-1 bg-muted rounded-md">
+                                <Button variant={filters.device === 'desktop' ? 'secondary' : 'ghost'} size="icon" className="h-8 w-8" onClick={() => handleFilterChange('device', 'desktop')}><Monitor className="h-4 w-4" /></Button>
+                                <Button variant={filters.device === 'tablet' ? 'secondary' : 'ghost'} size="icon" className="h-8 w-8" onClick={() => handleFilterChange('device', 'tablet')}><Tablet className="h-4 w-4"/></Button>
+                                <Button variant={filters.device === 'mobile' ? 'secondary' : 'ghost'} size="icon" className="h-8 w-8" onClick={() => handleFilterChange('device', 'mobile')}><Smartphone className="h-4 w-4"/></Button>
                             </div>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                        </HeatmapFilter>
+                    </div>
+
                     <Link href="/dashboard/ab-tests">
                         <Button variant="default"><GitBranch className="mr-2 h-4 w-4" /> Criar Teste A/B</Button>
                     </Link>
@@ -220,14 +195,19 @@ export default function HeatmapsPage() {
                                         <Button size="lg" className="h-12 text-lg">Quero Comprar Agora</Button>
                                     </div>
                                 </CardContent>
-                                <HeatmapOverlay type={heatmapType} />
+                                <HeatmapOverlay type={heatmapType} data={isLoading ? [] : heatmapData} />
+                                {isLoading && (
+                                     <div className="absolute inset-0 bg-background/50 flex items-center justify-center z-20">
+                                         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+                                     </div>
+                                )}
                             </Card>
                         </div>
                     </div>
                 </main>
                  <aside className="hidden md:flex flex-col gap-6 p-6 border-l border-border/20 bg-card overflow-y-auto">
                     <HeatmapSuggestions />
-                    <HeatmapComparison />
+                    {/* Componente de comparação removido para simplicidade, pode ser adicionado depois */}
                 </aside>
             </div>
         </div>
