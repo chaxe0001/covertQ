@@ -9,6 +9,8 @@ import { Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineCh
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useState } from 'react';
 
 // Dados estáticos removidos para simular um ambiente real
 const chartData: any[] = [];
@@ -42,6 +44,7 @@ const FunnelStep = ({ icon: Icon, title, value, loss, isLast = false, rate }: { 
 
 
 export default function DashboardPage() {
+    const [timeRange, setTimeRange] = useState('Últimas 24 horas');
     // Estas métricas viriam de uma API (ex: useSWR ou React Query)
     const metrics = {
         visitors: 0,
@@ -58,11 +61,22 @@ export default function DashboardPage() {
                     <p className="text-muted-foreground">Seu centro de comando para inteligência comportamental.</p>
                 </div>
                 <div className="flex items-center gap-2 mt-4 sm:mt-0">
-                    <Button variant="outline">
-                        <Calendar className="mr-2 h-4 w-4" />
-                        Últimas 24 horas
-                        <ChevronDown className="ml-2 h-4 w-4" />
-                    </Button>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline">
+                                <Calendar className="mr-2 h-4 w-4" />
+                                {timeRange}
+                                <ChevronDown className="ml-2 h-4 w-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                            <DropdownMenuItem onSelect={() => setTimeRange('Últimas 24 horas')}>Últimas 24 horas</DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => setTimeRange('Últimos 7 dias')}>Últimos 7 dias</DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => setTimeRange('Últimos 30 dias')}>Últimos 30 dias</DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => setTimeRange('Este mês')}>Este mês</DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => setTimeRange('Mês passado')}>Mês passado</DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </div>
             </header>
             
@@ -201,3 +215,5 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    
