@@ -8,13 +8,10 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 // Os dados estáticos foram removidos. A API seria chamada aqui.
-// Ex: const [testData, setTestData] = useState([]);
-// useEffect(() => { fetch('/api/ab-tests').then(res => res.json()).then(setTestData); }, []);
+const testData: any[] = []; // Removido para simular um ambiente real
 
-const testData = []; // Removido para simular um ambiente real
-
-const TestCard = ({ test }) => {
-    const winnerVariant = test.variants.reduce((prev, current) => (prev.rate > current.rate) ? prev : current);
+const TestCard = ({ test }: { test: any }) => {
+    const winnerVariant = test.variants.reduce((prev: any, current: any) => (prev.rate > current.rate) ? prev : current);
 
     return (
         <Card className="border-border/20 bg-card/30 backdrop-blur-sm">
@@ -32,7 +29,7 @@ const TestCard = ({ test }) => {
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4 text-center">
-                    {test.variants.map(v => (
+                    {test.variants.map((v: any) => (
                         <div key={v.name} className="p-3 bg-muted/50 rounded-lg">
                             <p className="font-semibold">{v.name}</p>
                             <p className="text-xl font-bold">{v.rate}%</p>
@@ -96,14 +93,14 @@ export default function ABTestsPage() {
             <div className="mt-6">
                 <h2 className="text-xl font-bold font-headline mb-4">Experimentos Rodando</h2>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {runningTests.map(test => <TestCard key={test.id} test={test} />)}
+                    {runningTests.map((test: any) => <TestCard key={test.id} test={test} />)}
                 </div>
             </div>
             
             <div className="mt-10">
                 <h2 className="text-xl font-bold font-headline mb-4">Experimentos Concluídos</h2>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {completedTests.map(test => <TestCard key={test.id} test={test} />)}
+                    {completedTests.map((test: any) => <TestCard key={test.id} test={test} />)}
                 </div>
             </div>
         </>

@@ -7,9 +7,9 @@ import { Zap, PlusCircle, Edit, Play, Pause, History, Radio, Sparkles, PackageOp
 import Link from 'next/link';
 
 // Os dados estáticos foram removidos para simular um ambiente real
-const automationsData = []; 
+const automationsData: any[] = []; 
 
-const AutomationCard = ({ automation }) => (
+const AutomationCard = ({ automation }: { automation: any }) => (
     <Card className="border-border/20 bg-card/30 backdrop-blur-sm">
         <CardHeader>
             <CardTitle className="flex justify-between items-center">
@@ -47,7 +47,7 @@ const AutomationCard = ({ automation }) => (
     </Card>
 );
 
-const AISuggestionCard = ({ title, description, trigger, action, impact }) => (
+const AISuggestionCard = ({ title, description, trigger, action, impact }: { title: string, description: string, trigger: string, action: string, impact: string }) => (
     <Card className="border-primary/30 bg-primary/10">
         <CardHeader>
             <CardTitle className="text-primary text-lg">{title}</CardTitle>
@@ -125,7 +125,7 @@ export default function AutomationsPage() {
             <div className="mt-10">
                 <h2 className="text-xl font-bold font-headline mb-4">Automações Ativas</h2>
                 <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-                    {automationsData.map(automation => (
+                    {automationsData.map((automation: any) => (
                         <AutomationCard key={automation.id} automation={automation} />
                     ))}
                 </div>

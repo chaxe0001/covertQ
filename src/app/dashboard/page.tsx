@@ -11,8 +11,8 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 // Dados estáticos removidos para simular um ambiente real
-const chartData = [];
-const hotLeadsData = [];
+const chartData: any[] = [];
+const hotLeadsData: any[] = [];
 
 const chartConfig = {
   score: {
@@ -22,7 +22,7 @@ const chartConfig = {
 };
 
 
-const FunnelStep = ({ icon: Icon, title, value, loss, isLast = false, rate }) => (
+const FunnelStep = ({ icon: Icon, title, value, loss, isLast = false, rate }: { icon: React.ElementType, title: string, value: number, loss: string, isLast?: boolean, rate: string }) => (
     <div className="relative flex items-center justify-between">
         <div className="flex items-center gap-3">
             <div className="p-2 bg-muted rounded-full">
@@ -73,7 +73,7 @@ export default function DashboardPage() {
                         <Users className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{metrics.visitors}</div>
+                        <div className="text-2xl font-bold">{metrics.visitors.toLocaleString('pt-BR')}</div>
                         <p className="text-xs text-muted-foreground">+0.0% desde ontem</p>
                     </CardContent>
                 </Card>
@@ -83,7 +83,7 @@ export default function DashboardPage() {
                         <CheckCircle className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{metrics.conversions}</div>
+                        <div className="text-2xl font-bold">{metrics.conversions.toLocaleString('pt-BR')}</div>
                         <p className="text-xs text-muted-foreground">+0.0% desde ontem</p>
                     </CardContent>
                 </Card>
@@ -103,7 +103,7 @@ export default function DashboardPage() {
                         <Flame className="h-4 w-4 text-primary" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{metrics.hotLeads}</div>
+                        <div className="text-2xl font-bold">{metrics.hotLeads.toLocaleString('pt-BR')}</div>
                         <p className="text-xs text-primary/80">Prontos para comprar</p>
                     </CardContent>
                 </Card>
