@@ -89,7 +89,6 @@ export default function PlanPage() {
                 { icon: BarChart, text: 'Heatmaps Ilimitados (White Label)' },
                 { icon: Database, text: 'Sessões Ilimitadas (Multi-cliente)' },
                 { icon: TestTube2, text: 'Testes A/B Ilimitados' },
-                { icon: Zap, text: 'Automações Ilimitadas' },
                 { icon: Cpu, text: 'Acesso completo à API' },
             ],
         },
