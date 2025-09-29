@@ -1,18 +1,27 @@
+
 'use client';
 
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Copy, CheckCircle, AlertTriangle, Webhook } from 'lucide-react';
+import { Copy, CheckCircle, AlertTriangle, MessageSquare, Bot } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { cn } from '@/lib/utils';
-import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import FacebookPixelSetup from '@/components/integrations/FacebookPixelSetup';
-import WhatsAppSetup from '@/components/integrations/WhatsAppSetup';
+import TelegramSetup from '@/components/integrations/TelegramSetup';
 
-const SlackIcon = (props) => (
-    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}><path d="M5.04 15.12c0 1.02.84 1.86 1.86 1.86h3.42c1.02 0 1.86-.84-1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86H5.04v5.28Z" fill="#36C5F0"></path><path d="M6.9 5.04c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42V5.04H6.9Z" fill="#2EB67D"></path><path d="M8.88 18.96c0-1.02-.84-1.86-1.86-1.86H3.6c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42v-5.28Z" fill="#ECB22E"></path><path d="M17.1 17.1c1.02 0 1.86-.84 1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86h-3.42v5.28h3.42Z" fill="#E01E5A"></path><path d="M15.12 5.04c0-1.02.84-1.86 1.86-1.86h3.42c1.02 0 186.84 1.86 1.86v3.42c0 1.02-.84 1.86-1.86-1.86h-3.42V5.04Z" fill="#36C5F0" transform="rotate(90 16.98 8.46)"></path><path d="M18.96 15.12c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42c1.02 0 1.86-.84 1.86-1.86v-3.42c0-1.02-.84-1.86-1.86-1.86h-3.42Z" fill="#ECB22E"></path><path d="M8.88 6.9c1.02 0 1.86-.84 1.86-1.86V1.62c0-1.02-.84-1.86-1.86-1.86H5.46c-1.02 0-1.86.84-1.86 1.86v3.42c0 1.02.84 1.86 1.86 1.86h3.42Z" fill="#E01E5A" transform="rotate(90 7.02 3.48)"></path><path d="M17.1 8.88c0 1.02-.84-1.86-1.86-1.86h-3.42c-1.02 0-1.86-.84-1.86-1.86V5.46c0-1.02.84-1.86 1.86-1.86h3.42c1.02 0 1.86.84 1.86 1.86v3.42Z" fill="#2EB67D"></path></svg>
+const FacebookIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+  </svg>
+);
+
+const TelegramIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+        <path d="M22 2 11 13" />
+        <path d="m22 2-7 20-4-9-9-4 20-7z" />
+    </svg>
 );
 
 
@@ -20,9 +29,9 @@ export default function SettingsPage() {
     const { toast } = useToast();
     const [integrations, setIntegrations] = useState({
         facebook: { connected: false, id: null },
-        whatsapp: { connected: false, number: null },
+        telegram: { connected: false, id: null },
     });
-    const [openModal, setOpenModal] = useState<'facebook' | 'whatsapp' | null>(null);
+    const [openModal, setOpenModal] = useState<'facebook' | 'telegram' | null>(null);
 
     const apiKey = process.env.NEXT_PUBLIC_CONVERTIQ_API_KEY || "YOUR_API_KEY_HERE";
     const trackingScript = `<!-- ConvertIQ Behavioral Analytics -->
@@ -69,15 +78,15 @@ export default function SettingsPage() {
         });
     };
 
-    const handleSaveIntegration = (type: 'facebook' | 'whatsapp', data: any) => {
+    const handleSaveIntegration = (type: 'facebook' | 'telegram', data: any) => {
         setIntegrations(prev => ({
             ...prev,
-            [type]: { connected: true, id: data.pixel_id || data.phone_number }
+            [type]: { connected: true, id: data.pixel_id || data.bot_username }
         }));
         setOpenModal(null);
         toast({
             title: "Integração Salva!",
-            description: `A integração com ${type === 'facebook' ? 'Facebook Pixel' : 'WhatsApp'} foi salva com sucesso.`,
+            description: `A integração com ${type === 'facebook' ? 'Facebook Pixel' : 'Telegram'} foi salva com sucesso.`,
         });
     };
     
@@ -104,8 +113,8 @@ export default function SettingsPage() {
         <div className="p-4 sm:p-8">
             <header className="flex items-center justify-between pb-4 border-b border-border/20">
                 <div className="flex-1">
-                    <h1 className="text-xl sm:text-2xl font-bold font-headline">Configurações</h1>
-                    <p className="text-sm sm:text-base text-muted-foreground">Instale seu script e gerencie integrações.</p>
+                    <h1 className="text-xl sm:text-2xl font-bold font-headline">Configurações e Integrações</h1>
+                    <p className="text-sm sm:text-base text-muted-foreground">Instale seu script e conecte suas ferramentas.</p>
                 </div>
             </header>
 
@@ -165,11 +174,14 @@ export default function SettingsPage() {
                         <Dialog open={openModal === 'facebook'} onOpenChange={(isOpen) => !isOpen && setOpenModal(null)}>
                             <Card className="flex flex-col">
                                 <CardHeader className="flex-1">
-                                    <CardTitle className="text-base">Facebook Pixel</CardTitle>
+                                    <CardTitle className="text-base flex items-center gap-2">
+                                        <FacebookIcon className="h-5 w-5 text-[#1877F2]" />
+                                        Facebook Pixel
+                                    </CardTitle>
                                     {integrations.facebook.connected ? (
                                         <CardDescription className="text-xs mt-1">Status: <span className="text-green-400">Conectado (ID: {integrations.facebook.id})</span></CardDescription>
                                     ) : (
-                                        <CardDescription className="text-xs mt-1">Status: <span className="text-red-400">Não conectado</span></CardDescription>
+                                        <CardDescription className="text-xs mt-1">Envie eventos server-side para o Facebook.</CardDescription>
                                     )}
                                 </CardHeader>
                                 <CardContent>
@@ -181,42 +193,33 @@ export default function SettingsPage() {
                                 </CardContent>
                             </Card>
                              <DialogContent className="sm:max-w-[625px]">
-                                <DialogHeader>
-                                <DialogTitle>Configurar Facebook Pixel</DialogTitle>
-                                <DialogDescription>
-                                    Conecte seu Pixel para enviar eventos de conversão e criar públicos.
-                                </DialogDescription>
-                                </DialogHeader>
                                 <FacebookPixelSetup onSave={(config) => handleSaveIntegration('facebook', config)} />
                             </DialogContent>
                         </Dialog>
 
-                         <Dialog open={openModal === 'whatsapp'} onOpenChange={(isOpen) => !isOpen && setOpenModal(null)}>
+                         <Dialog open={openModal === 'telegram'} onOpenChange={(isOpen) => !isOpen && setOpenModal(null)}>
                             <Card className="flex flex-col">
                                 <CardHeader className="flex-1">
-                                    <CardTitle className="text-base">WhatsApp Business</CardTitle>
-                                    {integrations.whatsapp.connected ? (
-                                        <CardDescription className="text-xs mt-1">Status: <span className="text-green-400">Conectado ({integrations.whatsapp.id})</span></CardDescription>
+                                    <CardTitle className="text-base flex items-center gap-2">
+                                        <TelegramIcon className="h-5 w-5 text-[#0088cc]" />
+                                        Telegram
+                                    </CardTitle>
+                                    {integrations.telegram.connected ? (
+                                        <CardDescription className="text-xs mt-1">Status: <span className="text-green-400">Conectado (@{integrations.telegram.id})</span></CardDescription>
                                     ) : (
-                                        <CardDescription className="text-xs mt-1">Status: <span className="text-red-400">Não conectado</span></CardDescription>
+                                        <CardDescription className="text-xs mt-1">Receba alertas de leads e vendas em tempo real.</CardDescription>
                                     )}
                                 </CardHeader>
                                 <CardContent>
                                      <DialogTrigger asChild>
-                                        <Button variant="outline" size="sm" className="w-full" onClick={() => setOpenModal('whatsapp')}>
-                                            {integrations.whatsapp.connected ? 'Configurar' : 'Conectar'}
+                                        <Button variant="outline" size="sm" className="w-full" onClick={() => setOpenModal('telegram')}>
+                                            {integrations.telegram.connected ? 'Configurar' : 'Conectar'}
                                         </Button>
                                     </DialogTrigger>
                                 </CardContent>
                             </Card>
                              <DialogContent className="sm:max-w-[625px]">
-                                <DialogHeader>
-                                <DialogTitle>Configurar WhatsApp Business</DialogTitle>
-                                <DialogDescription>
-                                    Receba alertas de leads quentes e conversões em tempo real.
-                                </DialogDescription>
-                                </DialogHeader>
-                                <WhatsAppSetup onSave={(config) => handleSaveIntegration('whatsapp', config)} />
+                                <TelegramSetup onSave={(config) => handleSaveIntegration('telegram', config)} />
                             </DialogContent>
                         </Dialog>
                     </CardContent>

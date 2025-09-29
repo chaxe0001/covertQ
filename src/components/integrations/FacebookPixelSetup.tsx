@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { CheckCircle, Info } from 'lucide-react';
 
 interface FacebookPixelSetupProps {
   onSave: (config: FacebookPixelConfig) => void;
@@ -23,7 +24,7 @@ export default function FacebookPixelSetup({ onSave }: FacebookPixelSetupProps) 
     test_event_code: ''
   });
   const [isLoading, setIsLoading] = useState(false);
-  const [testResult, setTestResult] = useState<string | null>(null);
+  const [testResult, setTestResult] = useState<{success: boolean; message: string} | null>(null);
   const { toast } = useToast();
 
   const handleTest = async () => {
@@ -39,18 +40,26 @@ export default function FacebookPixelSetup({ onSave }: FacebookPixelSetupProps) 
       const result = await response.json();
       
       if (response.ok && result.success) {
-        setTestResult('✅ Conexão testada com sucesso!');
+        setTestResult({ success: true, message: `✅ Conexão bem-sucedida com o Pixel "${result.pixel_name}".`});
         toast({ title: "Sucesso", description: "Evento de teste enviado ao Facebook." });
       } else {
-        setTestResult(`❌ Erro: ${result.error || 'Falha ao testar a conexão.'}`);
+        setTestResult({ success: false, message: `❌ Erro: ${result.error || 'Falha ao testar a conexão.'}`});
       }
     } catch (error) {
-      setTestResult('❌ Erro de rede ao tentar conectar.');
+      setTestResult({ success: false, message: '❌ Erro de rede ao tentar conectar.'});
     }
     setIsLoading(false);
   };
 
   const handleSave = async () => {
+    if (!testResult?.success) {
+        toast({
+            title: "Teste a conexão primeiro",
+            description: "Por favor, teste a conexão com sucesso antes de salvar.",
+            variant: "destructive"
+        });
+        return;
+    }
     setIsLoading(true);
     try {
       const response = await fetch('/api/integrations/facebook-pixel/connect', {
@@ -75,6 +84,15 @@ export default function FacebookPixelSetup({ onSave }: FacebookPixelSetupProps) 
 
   return (
     <div className="py-4">
+        <div className="p-4 bg-primary/10 rounded-lg mb-6 border border-primary/20">
+            <h4 className="font-semibold mb-2 flex items-center gap-2"><Info className="h-4 w-4"/>Por que conectar?</h4>
+            <ul className="text-sm space-y-2 text-primary/80">
+                <li className="flex items-start gap-2"><span>✅</span><span>Rastreamento server-side preciso (+40% de dados)</span></li>
+                <li className="flex items-start gap-2"><span>✅</span><span>Facebook otimiza anúncios para conversão real.</span></li>
+                <li className="flex items-start gap-2"><span>✅</span><span>Crie públicos personalizados de hot leads (score > 85).</span></li>
+                <li className="flex items-start gap-2"><span>✅</span><span>Melhore o ROI das suas campanhas com dados confiáveis.</span></li>
+            </ul>
+        </div>
       <div className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="pixel-id">Pixel ID</Label>
@@ -85,9 +103,6 @@ export default function FacebookPixelSetup({ onSave }: FacebookPixelSetupProps) 
             value={config.pixel_id}
             onChange={(e) => setConfig({...config, pixel_id: e.target.value})}
           />
-          <p className="text-sm text-muted-foreground">
-            Encontre no Gerenciador de Eventos do Facebook.
-          </p>
         </div>
 
         <div className="space-y-2">
@@ -117,9 +132,9 @@ export default function FacebookPixelSetup({ onSave }: FacebookPixelSetupProps) 
 
         {testResult && (
           <div className={`p-3 rounded-lg text-sm ${
-            testResult.includes('✅') ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'
+            testResult.success ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'
           }`}>
-            {testResult}
+            {testResult.message}
           </div>
         )}
 
@@ -141,7 +156,7 @@ export default function FacebookPixelSetup({ onSave }: FacebookPixelSetupProps) 
         </div>
       </div>
 
-      <div className="mt-6 p-4 bg-muted/50 rounded-lg text-sm">
+       <div className="mt-6 p-4 bg-muted/50 rounded-lg text-sm">
         <h4 className="font-medium mb-2">Como obter as credenciais:</h4>
         <ol className="list-decimal list-inside space-y-1 text-muted-foreground">
           <li>Acesse o <a href="https://business.facebook.com/events_manager" target="_blank" rel="noopener noreferrer" className="text-primary underline">Gerenciador de Eventos</a>.</li>

@@ -66,6 +66,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ 
       success: true, 
       message: 'Pixel conectado e evento de teste enviado com sucesso.',
+      pixel_name: testData.name
     });
 
   } catch (error: any) {
