@@ -119,13 +119,6 @@ export default function PlanPage() {
                         </div>
                         <Progress value={(47834/100000)*100} />
                     </div>
-                     <div>
-                        <div className="flex justify-between items-center mb-2">
-                           <span className="text-sm font-medium">Automações Ativas</span>
-                           <span className="text-sm text-muted-foreground">3 / 10</span>
-                        </div>
-                        <Progress value={(3/10)*100} />
-                    </div>
                 </div>
                 <div className="text-xs text-muted-foreground">
                     Seu ciclo de faturamento renova em 21 dias.
