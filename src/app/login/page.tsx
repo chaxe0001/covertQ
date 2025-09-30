@@ -12,29 +12,39 @@ import { Label } from '@/components/ui/label';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/lib/supabase-client';
 
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [email, setEmail] = useState('demo@convertiq.com');
+  const [password, setPassword] = useState('password');
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
-    // Em uma implementação real, aqui você chamaria a API de autenticação do Supabase
-    // await supabase.auth.signInWithPassword(...)
-    
-    // Simulação de login
-    await new Promise(resolve => setTimeout(resolve, 1000));
-
-    toast({
-      title: "Login bem-sucedido!",
-      description: "Redirecionando para o dashboard...",
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
     });
-    
-    router.push('/dashboard');
+
     setIsLoading(false);
+
+    if (error) {
+      toast({
+        title: "Erro no login",
+        description: error.message || "Verifique as suas credenciais e tente novamente.",
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "Login bem-sucedido!",
+        description: "A redirecionar para o dashboard...",
+      });
+      router.push('/dashboard');
+    }
   }
 
   return (
@@ -55,24 +65,24 @@ export default function LoginPage() {
       <main className="flex flex-1 flex-col items-center justify-center p-4 text-center z-0">
         <Card className="w-full max-w-sm border-border/20 bg-background/30 backdrop-blur-sm rounded-2xl">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-bold font-headline">Acesse sua conta</CardTitle>
+            <CardTitle className="text-2xl font-bold font-headline">Aceda à sua conta</CardTitle>
             <CardDescription>Bem-vindo de volta ao ConvertIQ.</CardDescription>
           </CardHeader>
           <CardContent>
             <form className="space-y-4 text-left" onSubmit={handleLogin}>
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="seu@email.com" required defaultValue="demo@convertiq.com" disabled={isLoading} />
+                <Input id="email" type="email" placeholder="seu@email.com" required value={email} onChange={(e) => setEmail(e.target.value)} disabled={isLoading} />
               </div>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                     <Label htmlFor="password">Senha</Label>
-                    <Link href="#" className="text-xs text-muted-foreground hover:text-primary">Esqueceu a senha?</Link>
+                    <Link href="#" className="text-xs text-muted-foreground hover:text-primary">Esqueceu-se da senha?</Link>
                 </div>
-                <Input id="password" type="password" required defaultValue="password" disabled={isLoading} />
+                <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} disabled={isLoading} />
               </div>
               <Button type="submit" className="w-full h-11 mt-4 glow-effect" disabled={isLoading}>
-                {isLoading ? 'Entrando...' : (
+                {isLoading ? 'A entrar...' : (
                   <>
                     <LogIn className="mr-2 h-4 w-4"/>
                     Entrar
