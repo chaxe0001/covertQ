@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { Search, ChevronDown, PlayCircle, Smartphone, Monitor, User, Info, Calendar, Clock, ShoppingCart, AlertTriangle, Star, Filter, PackageOpen } from 'lucide-react';
@@ -19,29 +18,24 @@ import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import Link from 'next/link';
+import { supabase } from '@/lib/supabase-client';
+import { formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
-// Os dados estáticos foram removidos para simular um ambiente real
-const sessionsData = [];
-
-const SessionPlayer = ({ session, open, onOpenChange }) => {
+const SessionPlayer = ({ session, open, onOpenChange }: { session: any, open: boolean, onOpenChange: (open: boolean) => void }) => {
     if (!session) return null;
     
-    function getVisitorDisplayName(session) {
-      if (session.user.name) {
-        return session.user.name;
-      }
-      
-      const city = session.user.location?.split(',')[0] || 'BR';
-      const uniqueId = session.id.toString().slice(-4);
-      
-      return `Visitante ${city}-${uniqueId}`;
+    function getVisitorDisplayName(session: any) {
+      if (session.visitor_name) return session.visitor_name;
+      const uniqueId = session.session_id.toString().slice(-4);
+      return `Visitante Anônimo #${uniqueId}`;
     }
-
+    
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-w-4xl h-[90vh] flex flex-col p-0">
                 <DialogHeader className="p-4 border-b">
-                    <DialogTitle>Sessão de {getVisitorDisplayName(session)} - Score {session.score}</DialogTitle>
+                    <DialogTitle>Sessão de {getVisitorDisplayName(session)} - Score {session.visitor_score}</DialogTitle>
                     <DialogDescription>Replay da navegação do usuário e momentos chave.</DialogDescription>
                 </DialogHeader>
                 <div className="flex-1 grid md:grid-cols-[1fr_300px] min-h-0">
@@ -51,17 +45,11 @@ const SessionPlayer = ({ session, open, onOpenChange }) => {
                        </div>
                     </div>
                     <div className="border-l overflow-y-auto p-4 space-y-4">
-                        <h3 className="font-bold">Timeline de Eventos</h3>
-                        {session.timeline.map(event => (
-                            <div key={event.time} className="flex items-start gap-3 text-xs">
-                                <span className="font-mono text-muted-foreground">{event.time}</span>
-                                <div className={cn("flex-1", event.critical && "text-primary font-semibold")}>{event.text}</div>
-                            </div>
-                        ))}
+                        <h3 className="font-bold">Linha do Tempo de Eventos</h3>
+                        {/* A timeline de eventos precisaria ser carregada sob demanda */}
                          <div className="p-3 bg-destructive/10 rounded-lg text-destructive border border-destructive/20">
                             <p className="font-bold text-sm flex items-center gap-2"><AlertTriangle className="h-4 w-4" /> Momento Crítico</p>
-                            <p className="text-xs mt-1">Hesitação de 47s no campo "Telefone".</p>
-                            <p className="font-semibold text-xs mt-2">Ação: Tornar o campo opcional ou explicar o uso.</p>
+                            <p className="text-xs mt-1">Exemplo: Hesitação de 47s no campo "Telefone".</p>
                         </div>
                     </div>
                 </div>
@@ -88,17 +76,15 @@ const EmptyState = () => (
 
 
 export default function SessionsPage() {
+    const [sessionsData, setSessionsData] = React.useState<any[]>([]);
     const [selectedSession, setSelectedSession] = React.useState(null);
     const [isPlayerOpen, setIsPlayerOpen] = React.useState(false);
-    const hasSessions = sessionsData.length > 0;
+    const [isLoading, setIsLoading] = React.useState(true);
 
     const [filters, setFilters] = React.useState({
       behavior: {
         bought: false,
         abandoned: false,
-        vsl: false,
-        form: false,
-        exit: false,
       },
       score: {
         hot: false,
@@ -107,43 +93,64 @@ export default function SessionsPage() {
       }
     });
 
-    const handleFilterChange = (category, key) => {
+    React.useEffect(() => {
+        const fetchSessions = async () => {
+            setIsLoading(true);
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) {
+                setIsLoading(false);
+                return;
+            };
+
+            let query = supabase.from('sessions').select('*').eq('api_key', user.id).order('created_at', { ascending: false });
+
+            // Score filters
+            if (filters.score.hot) query = query.gte('visitor_score', 80);
+            if (filters.score.warm) query = query.gte('visitor_score', 50).lte('visitor_score', 79);
+            if (filters.score.cold) query = query.lte('visitor_score', 49);
+
+            const { data, error } = await query;
+            
+            if (error) {
+                console.error("Error fetching sessions:", error);
+                setSessionsData([]);
+            } else {
+                setSessionsData(data || []);
+            }
+            setIsLoading(false);
+        };
+        fetchSessions();
+    }, [filters]);
+
+
+    const handleFilterChange = (category: 'behavior' | 'score', key: string) => {
         setFilters(prev => ({
             ...prev,
             [category]: {
-                ...prev[category],
-                [key]: !prev[category][key]
+                ...(prev as any)[category],
+                [key]: !(prev as any)[category][key]
             }
         }));
     };
 
 
-    const handlePlay = (session) => {
+    const handlePlay = (session: any) => {
         setSelectedSession(session);
         setIsPlayerOpen(true);
     };
     
-    function getVisitorDisplayName(session) {
-      if (session.user.name) {
-        return session.user.name;
-      }
-      
-      const city = session.user.location?.split(',')[0] || 'BR';
-      const uniqueId = session.id.toString().slice(-4);
-      
-      return `Visitante ${city}-${uniqueId}`;
+    function getVisitorDisplayName(session: any) {
+        if (session.visitor_name) return session.visitor_name;
+        const uniqueId = session.session_id.toString().slice(-4);
+        return `Visitante Anônimo #${uniqueId}`;
     }
 
-    const getStatusBadge = (status) => {
-        switch (status) {
-            case 'comprou': return <Badge variant="default" className="bg-green-500/20 text-green-400 border-green-500/30">Comprou ✅</Badge>;
-            case 'abandonou': return <Badge variant="destructive">Abandonou ❌</Badge>;
-            case 'saiu': return <Badge variant="secondary">Saiu Rápido 💨</Badge>;
-            default: return <Badge variant="outline">{status}</Badge>;
-        }
+    const getStatusBadge = (session: any) => {
+        // Esta lógica precisa ser movida para o backend ou derivada de eventos
+        return <Badge variant="outline">{session.current_page || 'Navegando'}</Badge>;
     };
     
-    const getScoreBadge = (score) => {
+    const getScoreBadge = (score: number) => {
         if (score > 80) return <Badge className="bg-primary/20 text-primary border-primary/30"><Star className="h-3 w-3 mr-1" /> Quente</Badge>
         if (score > 50) return <Badge className="bg-yellow-500/20 text-yellow-400 border-yellow-500/30">Morno</Badge>
         return <Badge variant="secondary">Frio</Badge>
@@ -169,11 +176,8 @@ export default function SessionsPage() {
                              <Button variant="outline" className="w-full sm:w-auto"><Filter className="mr-2 h-4 w-4" /> Comportamento</Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent className="w-64" align="end">
-                            <DropdownMenuCheckboxItem checked={filters.behavior.bought} onCheckedChange={() => handleFilterChange('behavior', 'bought')}>Compraram</DropdownMenuCheckboxItem>
-                            <DropdownMenuCheckboxItem checked={filters.behavior.abandoned} onCheckedChange={() => handleFilterChange('behavior', 'abandoned')}>Abandonaram carrinho</DropdownMenuCheckboxItem>
-                            <DropdownMenuCheckboxItem checked={filters.behavior.vsl} onCheckedChange={() => handleFilterChange('behavior', 'vsl')}>Assistiram VSL completa</DropdownMenuCheckboxItem>
-                            <DropdownMenuCheckboxItem checked={filters.behavior.form} onCheckedChange={() => handleFilterChange('behavior', 'form')}>Preencheram formulário</DropdownMenuCheckboxItem>
-                            <DropdownMenuCheckboxItem checked={filters.behavior.exit} onCheckedChange={() => handleFilterChange('behavior', 'exit')}>Saíram com exit intent</DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem disabled checked={filters.behavior.bought} onCheckedChange={() => handleFilterChange('behavior', 'bought')}>Compraram</DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem disabled checked={filters.behavior.abandoned} onCheckedChange={() => handleFilterChange('behavior', 'abandoned')}>Abandonaram carrinho</DropdownMenuCheckboxItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
                     <DropdownMenu>
@@ -190,26 +194,28 @@ export default function SessionsPage() {
             </div>
 
             <div className="space-y-4">
-                 {hasSessions ? (
+                 {isLoading ? (
+                    <p>A carregar sessões...</p>
+                 ) : sessionsData.length > 0 ? (
                     <>
-                        <h3 className="text-lg font-semibold">Sessões Relevantes (23 encontradas)</h3>
+                        <h3 className="text-lg font-semibold">Sessões Relevantes ({sessionsData.length} encontradas)</h3>
                         {sessionsData.map(session => (
-                            <Card key={session.id} className="border-border/20 bg-card/30 backdrop-blur-sm">
+                            <Card key={session.session_id} className="border-border/20 bg-card/30 backdrop-blur-sm">
                                 <CardContent className="p-4 grid grid-cols-[auto_1fr_auto] items-center gap-4">
                                     <div className="flex items-center gap-4">
-                                        {session.deviceType === 'mobile' 
+                                        {session.device_type === 'mobile' 
                                             ? <Smartphone className="h-6 w-6 text-muted-foreground"/> 
                                             : <Monitor className="h-6 w-6 text-muted-foreground"/>}
                                         <div>
                                             <p className="font-bold">{getVisitorDisplayName(session)}</p>
-                                            <p className="text-sm text-muted-foreground">{session.user.location}</p>
+                                            <p className="text-sm text-muted-foreground">{formatDistanceToNow(new Date(session.created_at), { addSuffix: true, locale: ptBR })}</p>
                                         </div>
                                     </div>
                                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                                        <div><Badge variant="outline">{session.source}</Badge></div>
-                                        <div>{getScoreBadge(session.score)}</div>
-                                        <div>{getStatusBadge(session.status)}</div>
-                                        <div className="flex items-center gap-1"><Clock className="h-4 w-4" /> {session.duration}</div>
+                                        {session.utm_source && <div><Badge variant="outline">{session.utm_source}</Badge></div>}
+                                        <div>{getScoreBadge(session.visitor_score)}</div>
+                                        <div>{getStatusBadge(session)}</div>
+                                        <div className="flex items-center gap-1"><Clock className="h-4 w-4" /> {Math.round(session.session_duration / 60)} min</div>
                                     </div>
                                     <Button size="lg" onClick={() => handlePlay(session)}>
                                         <PlayCircle className="mr-2 h-5 w-5" /> Assistir
@@ -229,3 +235,4 @@ export default function SessionsPage() {
 }
 
 
+    

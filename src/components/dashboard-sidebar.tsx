@@ -27,6 +27,7 @@ const navItems = [
     // { href: '/dashboard/analytics', icon: BarChart2, label: 'Analytics' },
     { href: '/dashboard/settings', icon: Settings, label: 'Configurações' },
     { href: '/dashboard/plan', icon: Gem, label: 'Meu Plano' },
+    { href: '/test-page', icon: TestTube, label: 'Página de Teste' }, // Adicionado
 ];
 
 export function DashboardSidebar() {
@@ -100,3 +101,5 @@ export function DashboardSidebar() {
         </Sidebar>
     );
 }
+
+    

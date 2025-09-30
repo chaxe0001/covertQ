@@ -10,11 +10,10 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { supabase } from '@/lib/supabase-client';
+import { sub, format, startOfHour } from 'date-fns';
 
-// Os dados estáticos foram removidos. A API seria chamada aqui.
-const chartData: any[] = [];
-const hotLeadsData: any[] = [];
 
 const chartConfig = {
   score: {
@@ -24,7 +23,7 @@ const chartConfig = {
 };
 
 
-const FunnelStep = ({ icon: Icon, title, value, loss, isLast = false, rate }: { icon: React.ElementType, title: string, value: number, loss: string, isLast?: boolean, rate: string }) => (
+const FunnelStep = ({ icon: Icon, title, value, loss, isLast = false, rate }: { icon: React.ElementType, title: string, value: number, isLast?: boolean, rate: string, loss?: string }) => (
     <div className="relative flex items-center justify-between">
         <div className="flex items-center gap-3">
             <div className="p-2 bg-muted rounded-full">
@@ -42,16 +41,141 @@ const FunnelStep = ({ icon: Icon, title, value, loss, isLast = false, rate }: { 
     </div>
 );
 
+const getDateFilter = (range: string) => {
+    const now = new Date();
+    switch (range) {
+        case 'Últimas 24 horas':
+            return sub(now, { days: 1 });
+        case 'Últimos 7 dias':
+            return sub(now, { days: 7 });
+        case 'Últimos 30 dias':
+            return sub(now, { days: 30 });
+        case 'Este mês':
+            return new Date(now.getFullYear(), now.getMonth(), 1);
+        case 'Mês passado':
+            const lastMonth = sub(now, { months: 1 });
+            return new Date(lastMonth.getFullYear(), lastMonth.getMonth(), 1);
+        default:
+            return sub(now, { days: 1 });
+    }
+}
+
 
 export default function DashboardPage() {
     const [timeRange, setTimeRange] = useState('Últimas 24 horas');
-    // Estas métricas viriam de uma API (ex: useSWR ou React Query)
-    const metrics = {
+    const [metrics, setMetrics] = useState({
         visitors: 0,
         conversions: 0,
         conversionRate: 0,
         hotLeads: 0,
+    });
+    const [chartData, setChartData] = useState<any[]>([]);
+    const [hotLeadsData, setHotLeadsData] = useState<any[]>([]);
+    const [funnelData, setFunnelData] = useState({
+        visitors: 0,
+        engaged: 0,
+        checkout: 0,
+        purchased: 0,
+    });
+
+    useEffect(() => {
+        const fetchData = async () => {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) return;
+
+            const fromDate = getDateFilter(timeRange).toISOString();
+            
+            // Fetch sessions
+            const { data: sessions, error: sessionError } = await supabase
+                .from('sessions')
+                .select('session_id, visitor_score, utm_source, visitor_name')
+                .eq('api_key', user.id)
+                .gte('created_at', fromDate);
+
+            if (sessionError) console.error("Error fetching sessions:", sessionError);
+
+            // Fetch events
+            const { data: events, error: eventsError } = await supabase
+                .from('events')
+                .select('session_id, event_type, created_at')
+                .eq('api_key', user.id)
+                .gte('created_at', fromDate);
+            
+            if (eventsError) console.error("Error fetching events:", eventsError);
+
+
+            if (sessions && events) {
+                const uniqueVisitors = new Set(sessions.map(s => s.session_id)).size;
+                const conversions = events.filter(e => e.event_type === 'form_submit').length;
+                const hotLeads = sessions.filter(s => s.visitor_score >= 85).length;
+                
+                setMetrics({
+                    visitors: uniqueVisitors,
+                    conversions: conversions,
+                    conversionRate: uniqueVisitors > 0 ? (conversions / uniqueVisitors) * 100 : 0,
+                    hotLeads: hotLeads,
+                });
+                
+                // Process chart data
+                const hourlyScores: { [key: string]: { total: number, count: number } } = {};
+                sessions.forEach(s => {
+                    const hour = format(startOfHour(new Date(s.created_at)), 'HH:00');
+                    if (!hourlyScores[hour]) hourlyScores[hour] = { total: 0, count: 0 };
+                    hourlyScores[hour].total += s.visitor_score;
+                    hourlyScores[hour].count++;
+                });
+
+                const formattedChartData = Object.entries(hourlyScores).map(([hour, data]) => ({
+                    hour,
+                    score: Math.round(data.total / data.count)
+                })).sort((a, b) => a.hour.localeCompare(b.hour));
+                setChartData(formattedChartData);
+                
+                // Process hot leads data
+                const sortedHotLeads = sessions
+                    .filter(s => s.visitor_score >= 85)
+                    .sort((a, b) => b.visitor_score - a.visitor_score)
+                    .slice(0, 5)
+                    .map(lead => ({
+                        name: lead.visitor_name || `Visitante Anônimo`,
+                        lastActivity: lead.utm_source ? `Origem: ${lead.utm_source}` : 'Origem desconhecida',
+                        score: lead.visitor_score,
+                        time: format(new Date(lead.created_at), 'p'),
+                    }));
+                setHotLeadsData(sortedHotLeads);
+                
+                // Funnel Data
+                const engagedSessions = new Set(events.filter(e => e.event_type === 'click' || e.event_type === 'scroll').map(e => e.session_id));
+                const checkoutSessions = new Set(events.filter(e => e.page_url?.includes('checkout')).map(e => e.session_id));
+                const purchasedSessions = new Set(events.filter(e => e.event_type === 'form_submit').map(e => e.session_id));
+                setFunnelData({
+                    visitors: uniqueVisitors,
+                    engaged: engagedSessions.size,
+                    checkout: checkoutSessions.size,
+                    purchased: purchasedSessions.size,
+                });
+            }
+        };
+
+        fetchData();
+        
+    }, [timeRange]);
+
+    const getFunnelRates = () => {
+        const { visitors, engaged, checkout, purchased } = funnelData;
+        const engagedRate = visitors > 0 ? (engaged / visitors) * 100 : 0;
+        const checkoutRate = engaged > 0 ? (checkout / engaged) * 100 : 0;
+        const purchaseRate = checkout > 0 ? (purchased / checkout) * 100 : 0;
+
+        return {
+            visitorsToEngaged: `${engagedRate.toFixed(1)}%`,
+            engagedToCheckout: `${checkoutRate.toFixed(1)}%`,
+            checkoutToPurchase: `${purchaseRate.toFixed(1)}%`,
+            totalConversion: visitors > 0 ? `${((purchased / visitors) * 100).toFixed(1)}%` : '0.0%',
+        };
     };
+    const funnelRates = getFunnelRates();
+
 
     return (
         <div className="p-4 sm:p-8 space-y-8">
@@ -113,7 +237,7 @@ export default function DashboardPage() {
                 </Card>
                 <Card className="border-primary/50 bg-primary/10 text-primary">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium text-primary">Leads Quentes (24h)</CardTitle>
+                        <CardTitle className="text-sm font-medium text-primary">Leads Quentes ({timeRange})</CardTitle>
                         <Flame className="h-4 w-4 text-primary" />
                     </CardHeader>
                     <CardContent>
@@ -149,13 +273,13 @@ export default function DashboardPage() {
                 <div className="lg:col-span-1 space-y-8">
                      <Card className="border-border/20 bg-card/30 backdrop-blur-sm">
                         <CardHeader>
-                            <CardTitle>Funil de Conversão (24h)</CardTitle>
+                            <CardTitle>Funil de Conversão ({timeRange})</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            <FunnelStep icon={Users} title="Visitantes" value={0} rate="100%" loss="-0%" />
-                            <FunnelStep icon={MousePointerClick} title="Engajaram" value={0} rate="0%" loss="-0%" />
-                            <FunnelStep icon={ShoppingCart} title="Iniciaram Checkout" value={0} rate="0%" loss="-0%" />
-                            <FunnelStep icon={CheckCircle} title="Finalizaram Compra" value={0} rate="0%" isLast />
+                            <FunnelStep icon={Users} title="Visitantes" value={funnelData.visitors} rate="100%" loss={`-${(100 - parseFloat(funnelRates.visitorsToEngaged)).toFixed(1)}%`} />
+                            <FunnelStep icon={MousePointerClick} title="Engajaram" value={funnelData.engaged} rate={funnelRates.visitorsToEngaged} loss={`-${(100 - parseFloat(funnelRates.engagedToCheckout)).toFixed(1)}%`} />
+                            <FunnelStep icon={ShoppingCart} title="Iniciaram Checkout" value={funnelData.checkout} rate={funnelRates.engagedToCheckout} loss={`-${(100 - parseFloat(funnelRates.checkoutToPurchase)).toFixed(1)}%`} />
+                            <FunnelStep icon={CheckCircle} title="Finalizaram Compra" value={funnelData.purchased} rate={funnelRates.checkoutToPurchase} isLast />
                         </CardContent>
                     </Card>
 
@@ -165,9 +289,9 @@ export default function DashboardPage() {
                         </CardHeader>
                         <CardContent className="space-y-4">
                             {hotLeadsData.length === 0 ? (
-                                <p className="text-sm text-muted-foreground text-center py-4">Nenhum lead quente nas últimas 24 horas.</p>
-                            ) : hotLeadsData.map(lead => (
-                                <div key={lead.name} className="flex items-center justify-between text-sm">
+                                <p className="text-sm text-muted-foreground text-center py-4">Nenhum lead quente no período.</p>
+                            ) : hotLeadsData.map((lead, index) => (
+                                <div key={index} className="flex items-center justify-between text-sm">
                                     <div>
                                         <p className="font-semibold">{lead.name}</p>
                                         <p className="text-xs text-muted-foreground">{lead.lastActivity}</p>
