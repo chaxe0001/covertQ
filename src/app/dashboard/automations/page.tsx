@@ -102,26 +102,6 @@ export default function AutomationsPage() {
 
       {hasAutomations ? (
         <>
-            <div className="mt-8">
-                <h2 className="text-xl font-bold font-headline mb-4 flex items-center gap-2"><Sparkles className="text-primary"/> Sugestões da IA</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <AISuggestionCard 
-                        title="Recuperar Abandono no Celular"
-                        description="Detectamos que 89% dos abandonos no checkout mobile ocorrem no campo 'Telefone'."
-                        trigger='Foco no campo "Telefone" por > 15s (Mobile)'
-                        action='Exibir tooltip "Fique tranquilo, não enviamos spam!"'
-                        impact="+23% preenchimento do formulário"
-                    />
-                    <AISuggestionCard 
-                        title="Engajar Visitantes Indecisos"
-                        description="Visitantes que assistem mais de 70% da VSL mas não clicam no CTA tendem a sair."
-                        trigger="VSL > 70% E Tentativa de Saída"
-                        action='Popup "Vimos que gostou! Última chance com 15% OFF."'
-                        impact="+12% conversões de visitantes engajados"
-                    />
-                </div>
-            </div>
-
             <div className="mt-10">
                 <h2 className="text-xl font-bold font-headline mb-4">Automações Ativas</h2>
                 <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">

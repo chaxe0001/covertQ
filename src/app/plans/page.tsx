@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import { createCheckoutSession } from '@/app/actions/stripe';
 
-const PlanCard = ({ plan, isPopular, onSelectPlan }) => (
+const PlanCard = ({ plan, isPopular, onSelectPlan }: {plan: any, isPopular: boolean, onSelectPlan: (planName: any) => void}) => (
   <Card
     className={cn(
       "w-full max-w-sm border-border/20 bg-background/30 backdrop-blur-sm rounded-2xl transition-all duration-300 hover:border-primary/50 hover:shadow-2xl hover:-translate-y-2 relative overflow-hidden",
@@ -37,7 +37,7 @@ const PlanCard = ({ plan, isPopular, onSelectPlan }) => (
         {plan.cta}
       </Button>
       <ul className="mt-8 space-y-4 text-left">
-        {plan.features.map((feature, index) => (
+        {plan.features.map((feature: any, index: number) => (
           <li key={index} className="flex items-start gap-3">
             <feature.icon className="h-5 w-5 text-primary mt-0.5 shrink-0" />
             <span>{feature.text}</span>
@@ -52,7 +52,6 @@ export default function PlansPage() {
   const router = useRouter();
 
   const handleSelectPlan = async (planName: 'Iniciante' | 'Pro' | 'Agência') => {
-    console.log(`${planName} selecionado`);
     // Em um cenário real, você obteria o e-mail do usuário logado.
     const userEmail = 'demo-user@convertiq.com'; 
     
@@ -88,9 +87,9 @@ export default function PlansPage() {
         cta: 'Selecionar Plano Pro',
         features: [
             { icon: Eye, text: '100.000 Pageviews/mês' },
-            { icon: Database, text: 'Sessões Ilimitadas' },
+            { icon: Database, text: 'Gravações de Sessão Ilimitadas' },
             { icon: TestTube2, text: 'Testes A/B Ilimitados' },
-            { icon: Zap, text: 'Automações e Alertas' },
+            { icon: Zap, text: 'Automações' },
             { icon: BrainCircuit, text: 'Sugestões da IA' },
         ],
     },
@@ -100,7 +99,7 @@ export default function PlansPage() {
         description: 'Para agências e empresas com múltiplos clientes e alto tráfego.',
         cta: 'Falar com Vendas',
         features: [
-            { icon: User, text: 'Múltiplos Clientes' },
+            { icon: User, text: 'Múltiplos Projetos' },
             { icon: Eye, text: 'Pageviews Ilimitados' },
             { icon: BarChart, text: 'Heatmaps (White Label)' },
             { icon: Cpu, text: 'Acesso completo à API' },
@@ -118,7 +117,7 @@ export default function PlansPage() {
                 <ArrowLeft className="h-5 w-5" />
             </Button>
           </Link>
-          <h2 className="text-2xl font-bold font-headline tracking-tight">PLANOS</h2>
+          <h2 className="text-2xl font-bold font-headline tracking-tight">Planos</h2>
         </div>
         <div className="animate-fade-in-down opacity-0 [animation-delay:0.2s] [animation-fill-mode:forwards]">
           <ThemeToggle />

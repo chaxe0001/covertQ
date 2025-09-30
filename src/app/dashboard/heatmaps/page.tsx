@@ -3,8 +3,9 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Monitor, Smartphone, Tablet, GitBranch, Filter, Sparkles, MoveVertical, MousePointerClick } from 'lucide-react';
+import { Monitor, Smartphone, Tablet, GitBranch, Filter, Sparkles, MoveVertical, MousePointerClick, PackageOpen } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
@@ -43,14 +44,14 @@ const HeatmapSuggestions = () => (
     </Card>
 );
 
-const HeatmapOverlay = ({ type, data }) => {
+const HeatmapOverlay = ({ type, data }: { type: 'click' | 'scroll', data: any[] }) => {
     if (type === 'scroll') {
         return (
             <div className="absolute inset-0 z-10" style={{ background: 'linear-gradient(to bottom, rgba(255,0,0,0.7) 0%, rgba(255,255,0,0.7) 25%, rgba(0,255,0,0.4) 50%, rgba(0,255,0,0) 100%)' }} data-ai-hint="scroll heatmap overlay"></div>
         );
     }
 
-    const getHeatColor = (intensity) => {
+    const getHeatColor = (intensity: number) => {
         if (intensity > 80) return 'rgba(255, 0, 0, 0.5)';
         if (intensity > 50) return 'rgba(255, 165, 0, 0.5)';
         if (intensity > 20) return 'rgba(255, 255, 0, 0.5)';
@@ -77,36 +78,82 @@ const HeatmapOverlay = ({ type, data }) => {
     );
 };
 
+const EmptyState = () => (
+    <div className="flex flex-col items-center justify-center h-full min-h-[60vh] bg-muted/20 rounded-lg border-2 border-dashed border-border/30">
+        <PackageOpen className="h-16 w-16 text-muted-foreground mb-4" />
+        <h2 className="text-xl font-semibold">Nenhum dado de Heatmap</h2>
+        <p className="text-muted-foreground mt-2">Selecione uma página e aplique filtros para começar a visualizar os dados.</p>
+    </div>
+);
+
 
 export default function HeatmapsPage() {
     const [heatmapType, setHeatmapType] = useState<'click' | 'scroll'>('click');
-    const [activePage, setActivePage] = useState('https://seusite.com/vsl-produto-x');
+    
+    const [filterOptions, setFilterOptions] = useState<{ pages: string[], sources: string[] }>({ pages: [], sources: [] });
     const [filters, setFilters] = useState({
-        source: 'all',
+        page_url: '',
+        utm_source: 'all',
         device: 'desktop',
-        period: '7d',
-        leadScore: 'all',
+        date_range: 'last_7_days',
+        score_range: 'all',
     });
-    const [heatmapData, setHeatmapData] = useState([]);
+    
+    const [heatmapData, setHeatmapData] = useState<any | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     
-    // Simula carregamento de dados quando filtros mudam
     useEffect(() => {
-        setIsLoading(true);
-        console.log("Fetching data for filters:", filters, "and page:", activePage);
-        // Simulação de chamada de API
-        setTimeout(() => {
-            const mockData = Array.from({ length: 15 }).map(() => ({
-                x: Math.random() * 800,
-                y: Math.random() * 600,
-                intensity: Math.random() * 100,
-            }));
-            setHeatmapData(mockData);
-            setIsLoading(false);
-        }, 1000);
-    }, [filters, activePage]);
+        const fetchFilterOptions = async () => {
+            try {
+                const response = await fetch('/api/heatmaps/filter-options');
+                if (response.ok) {
+                    const data = await response.json();
+                    setFilterOptions(data);
+                    if (data.pages && data.pages.length > 0) {
+                        handleFilterChange('page_url', data.pages[0]);
+                    }
+                }
+            } catch (error) {
+                console.error("Failed to fetch filter options", error);
+            }
+        };
+        fetchFilterOptions();
+    }, []);
+    
+    useEffect(() => {
+        const fetchHeatmapData = async () => {
+            if (!filters.page_url) return;
+            
+            setIsLoading(true);
+            setHeatmapData(null);
+            
+            const queryParams = new URLSearchParams();
+            queryParams.append('page_url', filters.page_url);
+            if (filters.utm_source !== 'all') queryParams.append('utm_source', filters.utm_source);
+            if (filters.device) queryParams.append('device_type', filters.device);
+            if (filters.date_range) queryParams.append('date_range', filters.date_range);
+            if (filters.score_range !== 'all') queryParams.append('score_range', filters.score_range);
 
-    const handleFilterChange = (key, value) => {
+            try {
+                const response = await fetch(`/api/heatmaps/data?${queryParams.toString()}`);
+                 if (response.ok) {
+                    const data = await response.json();
+                    setHeatmapData(data);
+                } else {
+                    setHeatmapData(null);
+                }
+            } catch (error) {
+                console.error("Failed to fetch heatmap data", error);
+                setHeatmapData(null);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchHeatmapData();
+    }, [filters]);
+
+    const handleFilterChange = (key: keyof typeof filters, value: string) => {
         setFilters(prev => ({ ...prev, [key]: value }));
     };
 
@@ -120,37 +167,69 @@ export default function HeatmapsPage() {
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
-                     <Select value={activePage} onValueChange={setActivePage}>
-                        <SelectTrigger className="w-auto min-w-64 hidden md:flex">
-                            <SelectValue />
+                     <Select value={filters.page_url} onValueChange={(v) => handleFilterChange('page_url', v)}>
+                        <SelectTrigger className="w-auto min-w-48 md:min-w-64">
+                            <SelectValue placeholder="Selecione uma página..." />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="https://seusite.com/vsl-produto-x">https://seusite.com/vsl-produto-x</SelectItem>
-                            <SelectItem value="https://seusite.com/pagina-de-vendas">https://seusite.com/pagina-de-vendas</SelectItem>
-                            <SelectItem value="https://seusite.com/checkout">https://seusite.com/checkout</SelectItem>
+                            {filterOptions.pages.map(page => (
+                                <SelectItem key={page} value={page}>{page}</SelectItem>
+                            ))}
                         </SelectContent>
                     </Select>
                     
-                    {/* Filtros Dropdown */}
-                    <div className="flex items-center gap-2">
-                        <HeatmapFilter label="Origem">
-                            <Select value={filters.source} onValueChange={(v) => handleFilterChange('source', v)}>
-                                <SelectTrigger className="w-[120px]"><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">Todas</SelectItem>
-                                    <SelectItem value="facebook">Facebook</SelectItem>
-                                    <SelectItem value="google">Google</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </HeatmapFilter>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline"><Filter className="mr-2 h-4 w-4" /> Filtros</Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className="w-72" align="end">
+                             <DropdownMenuLabel>Filtros Avançados</DropdownMenuLabel>
+                             <DropdownMenuSeparator />
+                             <div className="p-2 space-y-4">
+                                <HeatmapFilter label="Origem">
+                                    <Select value={filters.utm_source} onValueChange={(v) => handleFilterChange('utm_source', v)}>
+                                        <SelectTrigger><SelectValue /></SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="all">Todas as origens</SelectItem>
+                                            {filterOptions.sources.map(source => (
+                                                <SelectItem key={source} value={source}>{source}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </HeatmapFilter>
 
-                        <HeatmapFilter label="Dispositivo">
-                            <div className="flex gap-1 p-1 bg-muted rounded-md">
-                                <Button variant={filters.device === 'desktop' ? 'secondary' : 'ghost'} size="icon" className="h-8 w-8" onClick={() => handleFilterChange('device', 'desktop')}><Monitor className="h-4 w-4" /></Button>
-                                <Button variant={filters.device === 'tablet' ? 'secondary' : 'ghost'} size="icon" className="h-8 w-8" onClick={() => handleFilterChange('device', 'tablet')}><Tablet className="h-4 w-4"/></Button>
-                                <Button variant={filters.device === 'mobile' ? 'secondary' : 'ghost'} size="icon" className="h-8 w-8" onClick={() => handleFilterChange('device', 'mobile')}><Smartphone className="h-4 w-4"/></Button>
-                            </div>
-                        </HeatmapFilter>
+                                <HeatmapFilter label="Período">
+                                    <Select value={filters.date_range} onValueChange={(v) => handleFilterChange('date_range', v)}>
+                                        <SelectTrigger><SelectValue /></SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="today">Hoje</SelectItem>
+                                            <SelectItem value="yesterday">Ontem</SelectItem>
+                                            <SelectItem value="last_7_days">Últimos 7 dias</SelectItem>
+                                            <SelectItem value="last_30_days">Últimos 30 dias</SelectItem>
+                                            <SelectItem value="last_90_days">Últimos 90 dias</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </HeatmapFilter>
+
+                                <HeatmapFilter label="Score do Lead">
+                                     <Select value={filters.score_range} onValueChange={(v) => handleFilterChange('score_range', v)}>
+                                        <SelectTrigger><SelectValue /></SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="all">Qualquer score</SelectItem>
+                                            <SelectItem value="hot">🔥 Quente (80+)</SelectItem>
+                                            <SelectItem value="warm">🟡 Morno (50-79)</SelectItem>
+                                            <SelectItem value="cold">❄️ Frio (0-49)</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </HeatmapFilter>
+                             </div>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+
+                    <div className="flex items-center gap-1 p-1 bg-muted rounded-md">
+                        <Button variant={filters.device === 'desktop' ? 'secondary' : 'ghost'} size="icon" className="h-8 w-8" onClick={() => handleFilterChange('device', 'desktop')}><Monitor className="h-4 w-4" /></Button>
+                        <Button variant={filters.device === 'tablet' ? 'secondary' : 'ghost'} size="icon" className="h-8 w-8" onClick={() => handleFilterChange('device', 'tablet')}><Tablet className="h-4 w-4"/></Button>
+                        <Button variant={filters.device === 'mobile' ? 'secondary' : 'ghost'} size="icon" className="h-8 w-8" onClick={() => handleFilterChange('device', 'mobile')}><Smartphone className="h-4 w-4"/></Button>
                     </div>
 
                     <Link href="/dashboard/ab-tests">
@@ -170,44 +249,23 @@ export default function HeatmapsPage() {
                     </div>
                     <div className="flex-1 w-full overflow-auto p-8 flex justify-center">
                         <div className="w-full max-w-4xl">
-                             <Card className="shadow-lg relative overflow-hidden">
-                                <CardContent className="p-4 space-y-6 bg-background">
-                                    {/* Mockup de site */}
-                                    <header className="flex justify-between items-center">
-                                        <p className="font-bold text-lg">Logo</p>
-                                        <div className="flex gap-4 text-sm"><span>Produto</span><span>Preços</span><span>Login</span></div>
-                                    </header>
-                                    <div className="text-center py-12">
-                                        <h1 className="text-4xl font-bold font-headline">Transforme sua vida em 30 dias</h1>
-                                        <p className="text-muted-foreground mt-2">O curso definitivo para você dominar uma nova habilidade.</p>
-                                        <div className="mt-8 aspect-video bg-muted rounded-xl flex items-center justify-center">
-                                            <p className="text-muted-foreground">[Vídeo de Vendas]</p>
-                                        </div>
-                                    </div>
-                                    <div className="py-8">
-                                         <h2 className="text-2xl font-bold text-center mb-6">O que nossos alunos dizem</h2>
-                                         <div className="grid grid-cols-2 gap-4">
-                                            <Card className="bg-muted/50"><CardContent className="p-4"><p>"Mudou minha carreira!"</p></CardContent></Card>
-                                            <Card className="bg-muted/50"><CardContent className="p-4"><p>"Resultados em 1 semana."</p></CardContent></Card>
-                                         </div>
-                                    </div>
-                                    <div className="text-center py-8">
-                                        <Button size="lg" className="h-12 text-lg">Quero Comprar Agora</Button>
-                                    </div>
-                                </CardContent>
-                                <HeatmapOverlay type={heatmapType} data={isLoading ? [] : heatmapData} />
-                                {isLoading && (
-                                     <div className="absolute inset-0 bg-background/50 flex items-center justify-center z-20">
-                                         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-                                     </div>
-                                )}
-                            </Card>
+                            {isLoading ? (
+                                <div className="absolute inset-0 bg-background/50 flex items-center justify-center z-20">
+                                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+                                </div>
+                            ) : heatmapData && heatmapData.heatmap_data ? (
+                                <Card className="shadow-lg relative overflow-hidden">
+                                    <img src={heatmapData.screenshot_url} alt="Screenshot da página" className="w-full h-auto" />
+                                    <HeatmapOverlay type={heatmapType} data={heatmapData.heatmap_data} />
+                                </Card>
+                            ) : (
+                               <EmptyState />
+                            )}
                         </div>
                     </div>
                 </main>
                  <aside className="hidden md:flex flex-col gap-6 p-6 border-l border-border/20 bg-card overflow-y-auto">
                     <HeatmapSuggestions />
-                    {/* Componente de comparação removido para simplicidade, pode ser adicionado depois */}
                 </aside>
             </div>
         </div>

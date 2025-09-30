@@ -51,11 +51,13 @@ export default function RegistroPage() {
       });
     } else if (data.user) {
       if (data.user.identities?.length === 0) {
-        toast({
-          title: "Erro de configuração",
-          description: "Ocorreu um erro inesperado. Contacte o suporte.",
-          variant: "destructive",
+        // This case handles when email confirmation is required but user already exists.
+        // Supabase returns a user object but no identity.
+         toast({
+          title: "Confirme o seu e-mail",
+          description: "Um e-mail de confirmação foi enviado. Verifique a sua caixa de entrada para continuar.",
         });
+        // Clear form or show a success message without redirecting
       } else {
         toast({
           title: "Conta criada com sucesso!",
