@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -15,33 +16,6 @@ const HeatmapFilter = ({ label, children }: { label: string, children: React.Rea
         <Label className="text-xs text-muted-foreground">{label}</Label>
         {children}
     </div>
-);
-
-const HeatmapSuggestions = () => (
-    <Card>
-        <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-                <Sparkles className="text-primary" />
-                Sugestões da IA
-            </CardTitle>
-            <CardDescription>Otimizações baseadas nos dados de comportamento.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-            <div className="p-3 bg-muted/50 rounded-lg">
-                <p className="font-semibold text-sm">Mover depoimentos para cima</p>
-                <p className="text-xs text-muted-foreground">Aumentaria a atenção na seção em <span className="font-bold text-green-400">+31%</span>.</p>
-            </div>
-             <div className="p-3 bg-muted/50 rounded-lg">
-                <p className="font-semibold text-sm">Destacar garantia após o vídeo</p>
-                <p className="text-xs text-muted-foreground">Aumentaria a confiança do usuário em <span className="font-bold text-green-400">+18%</span>.</p>
-            </div>
-             <div className="p-3 bg-muted/50 rounded-lg">
-                <p className="font-semibold text-sm">Testar cor do botão: Verde vs. Laranja</p>
-                <p className="text-xs text-muted-foreground">Potencial de aumento de <span className="font-bold text-green-400">2.1%</span> na conversão final.</p>
-                <Button size="sm" variant="outline" className="mt-2 text-xs h-7">Criar Teste A/B</Button>
-            </div>
-        </CardContent>
-    </Card>
 );
 
 const HeatmapOverlay = ({ type, data }: { type: 'click' | 'scroll', data: any[] }) => {
@@ -237,7 +211,7 @@ export default function HeatmapsPage() {
                     </Link>
                 </div>
             </header>
-            <div className="flex-1 grid md:grid-cols-[1fr_350px] min-h-0">
+            <div className="flex-1 grid md:grid-cols-[1fr] min-h-0">
                 <main className="flex-1 flex flex-col min-h-0 bg-muted/30 relative">
                      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 bg-background/50 backdrop-blur-sm p-1 rounded-lg border border-border/20 flex gap-1">
                         <Button variant={heatmapType === 'click' ? 'secondary' : 'ghost'} size="sm" onClick={() => setHeatmapType('click')}>
@@ -264,9 +238,6 @@ export default function HeatmapsPage() {
                         </div>
                     </div>
                 </main>
-                 <aside className="hidden md:flex flex-col gap-6 p-6 border-l border-border/20 bg-card overflow-y-auto">
-                    <HeatmapSuggestions />
-                </aside>
             </div>
         </div>
     );
