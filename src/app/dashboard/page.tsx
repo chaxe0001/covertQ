@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useState } from 'react';
 
-// Dados estáticos removidos para simular um ambiente real
+// Os dados estáticos foram removidos. A API seria chamada aqui.
 const chartData: any[] = [];
 const hotLeadsData: any[] = [];
 
@@ -144,33 +144,6 @@ export default function DashboardPage() {
                             </ChartContainer>
                         </CardContent>
                     </Card>
-                     <div>
-                        <h2 className="text-xl font-bold font-headline mb-4 flex items-center gap-2"><Sparkles className="text-primary"/> Sugestões da IA</h2>
-                        <div className="grid gap-4 md:grid-cols-2">
-                             <Card className="border-border/20 bg-card/30 backdrop-blur-sm hover:border-primary/50 transition-colors">
-                                <CardHeader>
-                                    <CardTitle className="text-md font-semibold flex items-center gap-2"><AlertTriangle className="text-yellow-400" /> Abandono no checkout mobile</CardTitle>
-                                    <CardDescription className="text-xs">89% dos abandonos no checkout mobile ocorrem no campo "telefone". Considere torná-lo opcional.</CardDescription>
-                                </CardHeader>
-                                <CardContent>
-                                    <Button variant="link" asChild className="p-0 h-auto text-xs">
-                                        <Link href="/dashboard/heatmaps">Ver Heatmap <ArrowRight className="ml-1 h-3 w-3" /></Link>
-                                    </Button>
-                                </CardContent>
-                            </Card>
-                            <Card className="border-border/20 bg-card/30 backdrop-blur-sm hover:border-primary/50 transition-colors">
-                                <CardHeader>
-                                    <CardTitle className="text-md font-semibold flex items-center gap-2"><GitBranch className="text-green-400" /> Teste A/B vencedor</CardTitle>
-                                    <CardDescription className="text-xs">O teste "Cor do Botão" mostra que verde converte 89% a mais. Implemente a variante vencedora para todos os visitantes.</CardDescription>
-                                </CardHeader>
-                                <CardContent>
-                                     <Button variant="link" asChild className="p-0 h-auto text-xs">
-                                        <Link href="/dashboard/ab-tests">Ver Testes A/B <ArrowRight className="ml-1 h-3 w-3" /></Link>
-                                    </Button>
-                                </CardContent>
-                            </Card>
-                        </div>
-                    </div>
                 </div>
 
                 <div className="lg:col-span-1 space-y-8">
