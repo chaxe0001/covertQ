@@ -38,7 +38,7 @@ const DemoForm = () => (
 );
 
 const VisitorFeed = () => {
-    const [visitors, setVisitors] = useState([]);
+    const [visitors, setVisitors] = useState<any[]>([]);
     
     useEffect(() => {
         const interval = setInterval(() => {
@@ -148,7 +148,7 @@ function TestPageContent() {
                     </p>
                     <ul className="mt-6 space-y-3 text-gray-300">
                         <li className="flex items-center gap-3"><CheckCircle className="h-5 w-5 text-primary"/> Acesso vitalício ao curso e atualizações.</li>
-                        <li className="flex items-center gap-3"><CheckCircle className="h-5 w-s text-primary"/> Certificado de conclusão reconhecido.</li>
+                        <li className="flex items-center gap-3"><CheckCircle className="h-5 w-5 text-primary"/> Certificado de conclusão reconhecido.</li>
                         <li className="flex items-center gap-3"><CheckCircle className="h-5 w-5 text-primary"/> Comunidade exclusiva de alunos.</li>
                          <li className="flex items-center gap-3"><CheckCircle className="h-5 w-5 text-primary"/> Garantia incondicional de 7 dias.</li>
                     </ul>
@@ -171,7 +171,7 @@ function TestPageContent() {
   );
 }
 
-const PlayIcon = (props) => (
+const PlayIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
     <path d="M8 5v14l11-7z" />
   </svg>
