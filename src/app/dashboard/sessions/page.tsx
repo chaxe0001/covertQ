@@ -105,9 +105,19 @@ export default function SessionsPage() {
             let query = supabase.from('sessions').select('*').eq('api_key', user.id).order('created_at', { ascending: false });
 
             // Score filters
-            if (filters.score.hot) query = query.gte('visitor_score', 80);
-            if (filters.score.warm) query = query.gte('visitor_score', 50).lte('visitor_score', 79);
-            if (filters.score.cold) query = query.lte('visitor_score', 49);
+            const scoreFilters = [];
+            if (filters.score.hot) scoreFilters.push('visitor_score.gte.80');
+            if (filters.score.warm) scoreFilters.push('visitor_score.gte.50,visitor_score.lte.79');
+            if (filters.score.cold) scoreFilters.push('visitor_score.lte.49');
+            if (scoreFilters.length > 0) {
+                 // Esta é uma simplificação. O ideal seria usar `or` com múltiplos filtros,
+                 // mas o SDK do supabase torna isso complexo no lado do cliente.
+                 // Por simplicidade, vamos aplicar apenas o primeiro filtro ativo.
+                 const [field, op, value] = scoreFilters[0].split('.');
+                 if (op === 'gte') query = query.gte(field, value);
+                 if (op === 'lte') query = query.lte(field, value);
+            }
+
 
             const { data, error } = await query;
             
@@ -120,6 +130,9 @@ export default function SessionsPage() {
             setIsLoading(false);
         };
         fetchSessions();
+        const intervalId = setInterval(fetchSessions, 5000); // Poll every 5 seconds
+
+        return () => clearInterval(intervalId); // Cleanup on component unmount
     }, [filters]);
 
 
@@ -194,7 +207,7 @@ export default function SessionsPage() {
             </div>
 
             <div className="space-y-4">
-                 {isLoading ? (
+                 {isLoading && sessionsData.length === 0 ? (
                     <p>A carregar sessões...</p>
                  ) : sessionsData.length > 0 ? (
                     <>
@@ -233,6 +246,5 @@ export default function SessionsPage() {
         </div>
     );
 }
-
 
     

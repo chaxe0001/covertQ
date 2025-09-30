@@ -88,7 +88,7 @@ export default function DashboardPage() {
             // Fetch sessions
             const { data: sessions, error: sessionError } = await supabase
                 .from('sessions')
-                .select('session_id, visitor_score, utm_source, visitor_name')
+                .select('session_id, visitor_score, utm_source, visitor_name, created_at')
                 .eq('api_key', user.id)
                 .gte('created_at', fromDate);
 
@@ -97,7 +97,7 @@ export default function DashboardPage() {
             // Fetch events
             const { data: events, error: eventsError } = await supabase
                 .from('events')
-                .select('session_id, event_type, created_at')
+                .select('session_id, event_type, created_at, page_url')
                 .eq('api_key', user.id)
                 .gte('created_at', fromDate);
             
@@ -158,6 +158,9 @@ export default function DashboardPage() {
         };
 
         fetchData();
+        const intervalId = setInterval(fetchData, 5000); // Poll every 5 seconds
+
+        return () => clearInterval(intervalId); // Cleanup on component unmount
         
     }, [timeRange]);
 
