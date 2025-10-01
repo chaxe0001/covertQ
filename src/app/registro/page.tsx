@@ -13,7 +13,6 @@ import { useRouter } from 'next/navigation';
 import { Separator } from '@/components/ui/separator';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/lib/supabase-client';
 
 export default function RegistroPage() {
   const router = useRouter();
@@ -24,79 +23,44 @@ export default function RegistroPage() {
   const [fullName, setFullName] = useState('');
   const [businessType, setBusinessType] = useState('');
 
-  /*
-  Inserir via código (frontend/backend)
-
-  Se você quiser controlar isso pelo seu app, pode fazer algo como:
-
-  import { createClient } from '@supabase/supabase-js'
-
-  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-
-  async function signUp(email, password, name) {
-    // cria usuário no auth
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-    })
-
-    if (error) {
-      console.error(error)
-      return
-    }
-
-    const user = data.user
-
-    // insere também na tabela users
-    await supabase.from('users').insert([
-      {
-        id: user.id,        // mesmo id do auth
-        email: user.email,
-        name: name,
-        created_at: new Date(),
-      }
-    ])
-  }
-  */
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          full_name: fullName,
-          business_type: businessType,
-        }
-      }
-    });
-
-    setIsLoading(false);
-
-    if (error) {
-      toast({
-        title: "Erro ao criar conta",
-        description: error.message || "Não foi possível criar a sua conta. Tente novamente.",
-        variant: "destructive",
-      });
-    } else if (data.user) {
-      if (data.user.identities?.length === 0) {
-        // This case handles when email confirmation is required but user already exists.
-        // Supabase returns a user object but no identity.
-         toast({
-          title: "Confirme o seu e-mail",
-          description: "Um e-mail de confirmação foi enviado. Verifique a sua caixa de entrada para continuar.",
+    try {
+        const response = await fetch('/api/auth/signup', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                email,
+                password,
+                full_name: fullName,
+                business_type: businessType,
+            }),
         });
-        // Clear form or show a success message without redirecting
-      } else {
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || 'Não foi possível criar a sua conta.');
+        }
+        
         toast({
-          title: "Conta criada com sucesso!",
-          description: "Bem-vindo ao ConvertIQ. A redirecionar...",
+            title: "Conta criada com sucesso!",
+            description: "Bem-vindo ao ConvertIQ. A redirecionar...",
         });
         router.push('/dashboard');
-      }
+
+    } catch (error: any) {
+        toast({
+            title: "Erro ao criar conta",
+            description: error.message || "Tente novamente.",
+            variant: "destructive",
+        });
+    } finally {
+        setIsLoading(false);
     }
   }
 
