@@ -13,6 +13,8 @@ import { useRouter } from 'next/navigation';
 import { Separator } from '@/components/ui/separator';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
+// Exemplo de como usar o Supabase no lado do cliente, que estamos substituindo pela API route.
+// import { supabase } from '@/lib/supabase-client';
 
 export default function RegistroPage() {
   const router = useRouter();
@@ -49,9 +51,10 @@ export default function RegistroPage() {
         
         toast({
             title: "Conta criada com sucesso!",
-            description: "Bem-vindo ao ConvertIQ. A redirecionar...",
+            description: "Verifique o seu e-mail para confirmar a conta antes de fazer login.",
         });
-        router.push('/dashboard');
+        // Redireciona para a página de login, onde o usuário pode entrar após a confirmação.
+        router.push('/login');
 
     } catch (error: any) {
         toast({
