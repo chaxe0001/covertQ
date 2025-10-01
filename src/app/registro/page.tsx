@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -25,7 +24,40 @@ export default function RegistroPage() {
   const [fullName, setFullName] = useState('');
   const [businessType, setBusinessType] = useState('');
 
+  /*
+  Inserir via código (frontend/backend)
 
+  Se você quiser controlar isso pelo seu app, pode fazer algo como:
+
+  import { createClient } from '@supabase/supabase-js'
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+
+  async function signUp(email, password, name) {
+    // cria usuário no auth
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+    })
+
+    if (error) {
+      console.error(error)
+      return
+    }
+
+    const user = data.user
+
+    // insere também na tabela users
+    await supabase.from('users').insert([
+      {
+        id: user.id,        // mesmo id do auth
+        email: user.email,
+        name: name,
+        created_at: new Date(),
+      }
+    ])
+  }
+  */
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
